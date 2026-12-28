@@ -63,6 +63,11 @@ fun BacktestScreen(
     onMarketChange: (Market) -> Unit,
     store: TestaStore,
     onOpenUrl: (String) -> Unit,
+    liveQuotes: Map<String, LiveQuote>,
+    liveMeta: LiveMeta?,
+    refreshing: Boolean,
+    refreshFailed: Boolean,
+    onRefresh: () -> Unit,
 ) {
     val c = finColors
     val context = LocalContext.current
@@ -83,7 +88,25 @@ fun BacktestScreen(
 
     val principal = Fmt.parseNumber(principalText) ?: 0.0
     val manual = remember(market, manualVersion) { store.manualDays(market) }
-    val data = remember(snapshot, principal, manual) { BacktestCalc.compute(snapshot, principal, manual) }
+    // 갱신 버튼으로 받아온 공개 시세 — 추천일 이후 날짜이고 전 종목 값이 있으면 그 달의 시세로 반영한다.
+    val liveDay = remember(snapshot, liveQuotes, liveMeta) {
+        val meta = liveMeta
+        if (meta != null && meta.quoteDate > snapshot.recDate && spec.picks.all { liveQuotes.containsKey(it.code) }) {
+            val anyOpen = spec.picks.any { liveQuotes.getValue(it.code).marketOpen }
+            BacktestDay(
+                date = meta.quoteDate,
+                tag = if (anyOpen) DayTag.LIVE else DayTag.CLOSE,
+                noteRes = null,
+                noteText = res.getString(R.string.note_refresh_time_fmt, Fmt.timeHm(meta.fetchedAtMillis)),
+                prices = spec.picks.associate { it.code to liveQuotes.getValue(it.code).price },
+                high = spec.picks.mapNotNull { p -> liveQuotes[p.code]?.dayHigh?.let { p.code to it } }.toMap(),
+                low = spec.picks.mapNotNull { p -> liveQuotes[p.code]?.dayLow?.let { p.code to it } }.toMap(),
+            )
+        } else {
+            null
+        }
+    }
+    val data = remember(snapshot, principal, manual, liveDay) { BacktestCalc.compute(snapshot, principal, manual, liveDay) }
     val selectedIndex = data.days.indexOfFirst { it.date == selectedDate }.let { if (it >= 0) it else data.days.lastIndex }
     val latest = data.latest
 
@@ -103,6 +126,50 @@ fun BacktestScreen(
             .testTag("backtest_screen"),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // ───── 상단: 최신 시세 갱신 버튼 ─────
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("bt_refresh_bar"),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                if (refreshFailed) {
+                    Text(
+                        text = stringResource(R.string.refresh_fail),
+                        color = c.up,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 18.sp,
+                        modifier = Modifier.testTag("bt_refresh_error"),
+                    )
+                    if (liveMeta != null) Spacer(Modifier.height(3.dp))
+                }
+                if (liveMeta != null) {
+                    Text(
+                        text = stringResource(R.string.refresh_success_fmt, Fmt.shortDateTime(liveMeta.fetchedAtMillis)),
+                        color = c.blueDeep,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 18.sp,
+                        modifier = Modifier.testTag("bt_refresh_status"),
+                    )
+                } else if (!refreshFailed) {
+                    Text(
+                        text = stringResource(R.string.refresh_source_note),
+                        color = c.sub,
+                        fontSize = 12.5.sp,
+                        lineHeight = 18.sp,
+                        modifier = Modifier.testTag("bt_refresh_status"),
+                    )
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            RefreshChip(
+                refreshing = refreshing,
+                onClick = onRefresh,
+                modifier = Modifier.testTag("btn_refresh_backtest"),
+            )
+        }
+
         DisclaimerCard(
             text = stringResource(R.string.disclaimer_line),
             modifier = Modifier.testTag("bt_disclaimer"),
@@ -149,7 +216,7 @@ fun BacktestScreen(
             val basisParts = ArrayList<String>()
             basisParts += res.getString(R.string.bt_basis_rec, snapshot.recDate, res.getString(snapshot.recNoteRes))
             if (latest != null) {
-                val note = latest.noteRes?.let { res.getString(it) }
+                val note = latest.noteText ?: latest.noteRes?.let { res.getString(it) }
                 basisParts += if (note != null) {
                     res.getString(R.string.bt_basis_latest, latest.date, dayTagText(latest.tag), note)
                 } else {
@@ -435,7 +502,7 @@ fun BacktestScreen(
                 val parts = data.stats.mapIndexed { i, st ->
                     st.stock.name + " " + Fmt.formatSignedPct(sel.rets.getOrNull(i) ?: 0.0)
                 }
-                val note = sel.noteRes?.let { " " + res.getString(it) } ?: ""
+                val note = (sel.noteText ?: sel.noteRes?.let { res.getString(it) })?.let { " $it" } ?: ""
                 val label = Fmt.shortDate(sel.date) + " " + dayTagText(sel.tag) + note
                 val pnlSel = principal * sel.port / 100.0
                 Text(
@@ -494,7 +561,7 @@ fun BacktestScreen(
                                     fontWeight = FontWeight.ExtraBold,
                                 )
                                 Spacer(Modifier.width(7.dp))
-                                val note = d.noteRes?.let { " · " + res.getString(it) } ?: ""
+                                val note = (d.noteText ?: d.noteRes?.let { res.getString(it) })?.let { " · $it" } ?: ""
                                 SmallBadge(
                                     text = dayTagText(d.tag) + note,
                                     fg = when (d.tag) {

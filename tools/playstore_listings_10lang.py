@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """테스타 투자노트 Play Store 등록정보 10개 언어 생성기.
 
-출력: downloads/testa-note-store-v1.0.0/playstore_listings_10lang.json / .md
+출력: downloads/testa-note-store-v1.0.1/playstore_listings_10lang.json / .md
 """
 import json
 import os
 
-OUT_DIR = "/workspace/downloads/testa-note-store-v1.0.0"
+OUT_DIR = "/workspace/downloads/testa-note-store-v1.0.1"
 APP = "테스타 투자노트"
 PACKAGE = "com.jootaanim.testanote"
-VERSION_NAME = "1.0.0"
-VERSION_CODE = 1
+VERSION_NAME = "1.0.1"
+VERSION_CODE = 2
 PRIVACY_URL = "https://jootaanim.github.io/testa-note/privacy-policy.html"
 CONTACT_URL = "https://jootaanim.github.io/testa-note/contact.html"
 CONTACT_EMAIL = "psdus0331@gmail.com"
@@ -40,6 +40,7 @@ L["ko"] = {
 • ‘계산기에 넣기’를 누르면 진입가·손절가가 계산기 탭에 자동 입력됩니다
 • 다른 종목 티커를 직접 입력해 해당 국가 증권 페이지를 열 수 있는 검색창 제공
 • 종목 가격은 모두 실제 조회값이며 지어낸 수치는 없습니다 (한국: 2026-12-24 종가 검증 완료, 해외: 대표 후보 목록을 실제 일봉으로 검증)
+    • 기준일 카드 오른쪽과 백테스트 상단의 ‘갱신’ 버튼을 누르면 공개 시세(Yahoo Finance)에서 최신 가격·등락률·거래량을 불러와 화면과 백테스트에 반영하고 조회 시각을 표시합니다. 네트워크 오류 시에는 기존 데이터를 그대로 두고 안내합니다
 
 ■ 백테스트 탭
 • 추천 회차별(1회차: 2026-12-24 종가) 일별 수익률 추적 — 2026-12-28 장중(13:19 기준) 가격 포함, 장중/종가/수동 태그 표시
@@ -67,7 +68,7 @@ L["ko"] = {
 • 문의하기: 앱 상단 ⓘ 버튼 → 운영자 psdus · psdus0331@gmail.com · 문의 페이지 / 개인정보처리방침
 
 10개 언어를 지원합니다: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 첫 출시 — 테스타 5·25·75일 매매법 종목(10개 시장), 국가별 증권 사이트 바로가기, 백테스트, 7항목 체크리스트, 3:1 손익비 계산기.",
+    "release_notes": "v1.0.1 업데이트 — ‘갱신’ 버튼 추가: 기기에서 공개 시세로 최신 가격·등락률·거래량을 직접 불러와 화면과 백테스트에 반영(조회 시각 표시). 실패 시 기존 데이터 유지. 문구 정리.",
 }
 
 L["en"] = {
@@ -87,6 +88,7 @@ This app is an unofficial study & journal tool that summarizes publicly availabl
 • "Use in calculator" fills the entry and stop prices into the calculator tab
 • A ticker search box opens any other stock on that country's quote site
 • All prices are real retrieved values — nothing is fabricated (Korea: verified 2026-12-24 close; other markets: representative candidate lists screened from real daily data)
+    • Tap "Refresh" on the basis card and at the top of Backtest to load the latest price, change and volume from public quotes (Yahoo Finance) into the screen and backtest, with the fetch time shown. On network errors the existing data is kept
 
 ■ Backtest tab
 • Daily return tracking per recommendation round (Round 1: 2026-12-24 close), including the 2026-12-28 intraday price (as of 13:19) with Intraday/Close/Manual tags
@@ -114,7 +116,7 @@ This app is an unofficial study & journal tool that summarizes publicly availabl
 • Contact: ⓘ button at the top of the app → operator psdus · psdus0331@gmail.com · contact page / privacy policy
 
 Available in 10 languages: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 first release — Testa 5·25·75 picks for 10 markets, country quote links, backtest, 7-item checklist and 3:1 calculator.",
+    "release_notes": "v1.0.1 update — Added a Refresh button: load the latest price, change and volume from public quotes directly in the app into the screen and backtest (fetch time shown); existing data kept on failure. Copy clean-up.",
 }
 
 L["ja"] = {
@@ -134,6 +136,7 @@ L["ja"] = {
 • 「計算ツールに入れる」で買値・損切り価格を計算ツールへ自動入力
 • ティッカーを入力してその国の相場ページを開ける検索欄つき
 • 価格はすべて実際の取得値で、ねつ造した数値はありません（韓国：2026-12-24終値で検証済み、海外：代表候補リストを実際の日足で検証）
+    • 基準日カード右側とバックテスト上部の「更新」ボタンを押すと、公開相場（Yahoo Finance）から最新の株価・騰落率・出来高を取得して画面とバックテストに反映し、取得時刻を表示します。通信エラー時は既存データを維持
 
 ■ バックテストタブ
 • 推奨回ごと（第1回：2026-12-24終値）の日次収益率を追跡。2026-12-28の場中価格（13:19時点）を含み、場中／終値／手動タグを表示
@@ -161,7 +164,7 @@ L["ja"] = {
 • お問い合わせ：アプリ上部のⓘボタン → 運営 psdus・psdus0331@gmail.com・お問い合わせページ／プライバシーポリシー
 
 10言語対応：한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 初回リリース — テスタ5・25・75日売買法の銘柄（10市場）、国別相場サイトへのリンク、バックテスト、7項目チェックリスト、3:1計算ツール。",
+    "release_notes": "v1.0.1 更新 — 「更新」ボタンを追加：端末から公開相場の最新株価・騰落率・出来高を取得し、画面とバックテストに反映（取得時刻表示）。失敗時は既存データを維持。文言整理。",
 }
 
 L["zh-TW"] = {
@@ -181,6 +184,7 @@ L["zh-TW"] = {
 • 「放入計算機」會把進場價與停損價自動填入計算機分頁
 • 提供代號搜尋欄，可輸入其他個股代號開啟該國看盤頁
 • 所有價格皆為實際查詢值，沒有編造數據（韓國：已依 2026-12-24 收盤價驗證；海外：以代表性候選名單依實際日線驗證）
+    • 點擊基準日卡片右側與回測上方的「重新整理」按鈕，即可從公開行情（Yahoo Finance）取得最新股價、漲跌幅與成交量，更新畫面與回測並顯示查詢時間。網路錯誤時保留現有資料
 
 ■ 回測分頁
 • 依推薦回次（第 1 次：2026-12-24 收盤）追蹤每日報酬率，包含 2026-12-28 盤中價（13:19 為準），並標示盤中／收盤／手動
@@ -208,7 +212,7 @@ L["zh-TW"] = {
 • 聯絡我們：應用程式上方 ⓘ 按鈕 → 營運者 psdus・psdus0331@gmail.com・聯絡頁面／隱私權政策
 
 支援 10 種語言：한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 首次推出 — テスタ 5·25·75 交易法則個股（10 個市場）、各國看盤網站連結、回測、7 項檢查清單、3:1 計算機。",
+    "release_notes": "v1.0.1 更新 — 新增「重新整理」按鈕：直接在裝置上從公開行情取得最新股價、漲跌幅與成交量並更新畫面與回測（顯示查詢時間）。失敗時保留現有資料。文案整理。",
 }
 
 L["es"] = {
@@ -228,6 +232,7 @@ Esta app no está afiliada a Testa ni a ninguna app oficial; es una herramienta 
 • «Usar en calculadora» rellena entrada y stop en la pestaña Calculadora
 • Caja de búsqueda de ticker para abrir cualquier acción en la web de ese país
 • Todos los precios son reales, nada inventado (Corea: cierre 2026-12-24 verificado; otros: lista representativa de candidatos con datos diarios reales)
+    • Pulsa «Actualizar» en la tarjeta de base y arriba del Backtest para cargar el último precio, variación y volumen desde cotizaciones públicas (Yahoo Finance) en la pantalla y el backtest, mostrando la hora de consulta. Si falla la red, se conservan los datos existentes
 
 ■ Pestaña Backtest
 • Seguimiento diario por ronda (Ronda 1: cierre 2026-12-24), incluido el precio intradía 2026-12-28 (13:19) con etiquetas Intradía/Cierre/Manual
@@ -255,7 +260,7 @@ Esta app no está afiliada a Testa ni a ninguna app oficial; es una herramienta 
 • Contacto: botón ⓘ arriba → operador psdus · psdus0331@gmail.com · página de contacto / política de privacidad
 
 Disponible en 10 idiomas: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 primer lanzamiento — acciones de Testa 5·25·75 (10 mercados), enlaces por país, backtest, lista de 7 puntos y calculadora 3:1.",
+    "release_notes": "v1.0.1 actualización — Botón «Actualizar»: carga en el dispositivo el último precio, variación y volumen de cotizaciones públicas en la pantalla y el backtest (hora de consulta). Si falla, se mantienen los datos. Textos revisados.",
 }
 
 L["pt-BR"] = {
@@ -275,6 +280,7 @@ Este app não é afiliado a Testa nem a qualquer app oficial; é uma ferramenta 
 • «Usar na calculadora» preenche entrada e stop na aba Calculadora
 • Campo de ticker para abrir outra ação na página do país
 • Todos os preços são reais, nada inventado (Coreia: fechamento 2026-12-24 verificado; demais: lista representativa de candidatos com dados diários reais)
+    • Toque em «Atualizar» no cartão de base e no topo do Backtest para carregar o preço, a variação e o volume mais recentes de cotações públicas (Yahoo Finance) na tela e no backtest, mostrando o horário da consulta. Em erro de rede, os dados atuais são mantidos
 
 ■ Aba Backtest
 • Acompanhamento diário por rodada (Rodada 1: fechamento 2026-12-24), incluindo o preço intradiário de 2026-12-28 (13:19) com marcas Intradiário/Fechamento/Manual
@@ -302,7 +308,7 @@ Este app não é afiliado a Testa nem a qualquer app oficial; é uma ferramenta 
 • Contato: botão ⓘ no topo → operador psdus · psdus0331@gmail.com · página de contato / política de privacidade
 
 Disponível em 10 idiomas: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 primeiro lançamento — ações de Testa 5·25·75 (10 mercados), links por país, backtest, checklist de 7 itens e calculadora 3:1.",
+    "release_notes": "v1.0.1 atualização — Botão «Atualizar»: carrega no aparelho o preço, a variação e o volume mais recentes de cotações públicas na tela e no backtest (horário da consulta). Em falha, os dados atuais são mantidos. Textos revisados.",
 }
 
 L["de"] = {
@@ -322,6 +328,7 @@ Diese App ist weder mit Testa selbst noch mit einer offiziellen App verbunden; s
 • „Im Rechner verwenden“ füllt Einstieg und Stop im Rechner-Tab
 • Ticker-Suchfeld, um jede andere Aktie auf der Landes-Seite zu öffnen
 • Alle Kurse sind echt — nichts erfunden (Korea: Schlusskurs 2026-12-24 verifiziert; andere: repräsentative Kandidatenliste aus echten Tagesdaten)
+    • Tippen Sie auf „Aktualisieren“ in der Basis-Karte und oben im Backtest, um den neuesten Kurs, die Veränderung und das Volumen aus öffentlichen Kursdaten (Yahoo Finance) in Ansicht und Backtest zu laden – mit Abrufzeit. Bei Netzwerkfehlern bleiben die vorhandenen Daten erhalten
 
 ■ Backtest-Tab
 • Tägliche Rendite je Runde (Runde 1: Schlusskurs 2026-12-24), inklusive Intraday-Kurs 2026-12-28 (Stand 13:19) mit Tags Intraday/Schluss/Manuell
@@ -349,7 +356,7 @@ Diese App ist weder mit Testa selbst noch mit einer offiziellen App verbunden; s
 • Kontakt: ⓘ-Button oben → Betreiber psdus · psdus0331@gmail.com · Kontaktseite / Datenschutzrichtlinie
 
 Verfügbar in 10 Sprachen: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 erste Version — Testa 5·25·75-Aktien (10 Märkte), Länder-Kurslinks, Backtest, 7-Punkte-Checkliste und 3:1-Rechner.",
+    "release_notes": "v1.0.1 Update — „Aktualisieren“-Button: lädt den neuesten Kurs, die Veränderung und das Volumen aus öffentlichen Kursdaten direkt aufs Gerät in Ansicht und Backtest (Abrufzeit). Bei Fehler bleiben Daten erhalten. Texte bereinigt.",
 }
 
 L["fr"] = {
@@ -369,6 +376,7 @@ Cette application n'est ni affiliée à Testa ni à une application officielle ;
 • « Utiliser dans le calculateur » remplit l'entrée et le stop dans l'onglet Calculateur
 • Champ de recherche de ticker pour ouvrir une autre action sur le site du pays
 • Tous les cours sont réels, rien n'est inventé (Corée : clôture 2026-12-24 vérifiée ; autres : liste représentative de candidats sur données réelles)
+    • Appuyez sur « Actualiser » sur la carte de base et en haut du Backtest pour charger le dernier cours, la variation et le volume depuis des cotations publiques (Yahoo Finance) dans l'écran et le backtest, avec l'heure de récupération. En cas d'erreur réseau, les données existantes sont conservées
 
 ■ Onglet Backtest
 • Suivi quotidien par tour (Tour 1 : clôture 2026-12-24), y compris le cours intraday du 2026-12-28 (à 13h19) avec étiquettes Intraday/Clôture/Manuel
@@ -396,7 +404,7 @@ Cette application n'est ni affiliée à Testa ni à une application officielle ;
 • Contact : bouton ⓘ en haut → éditeur psdus · psdus0331@gmail.com · page de contact / politique de confidentialité
 
 Disponible en 10 langues : 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 première version — actions Testa 5·25·75 (10 marchés), liens par pays, backtest, liste de 7 points et calculateur 3:1.",
+    "release_notes": "v1.0.1 mise à jour — Bouton « Actualiser » : charge sur l'appareil le dernier cours, la variation et le volume depuis des cotations publiques dans l'écran et le backtest (heure de récupération). En échec, les données sont conservées. Textes revus.",
 }
 
 L["id"] = {
@@ -416,6 +424,7 @@ Aplikasi ini bukan milik Testa maupun aplikasi resmi berafiliasi; ini alat belaj
 • "Pakai di kalkulator" mengisi harga masuk dan stop di tab Kalkulator
 • Kotak pencarian ticker untuk membuka saham lain di situs negara tersebut
 • Semua harga asli, tidak ada yang dikarang (Korea: penutupan 2026-12-24 terverifikasi; lainnya: daftar kandidat representatif dari data harian asli)
+    • Tekan "Perbarui" di kartu dasar dan di atas Backtest untuk memuat harga, perubahan, dan volume terbaru dari kuotasi publik (Yahoo Finance) ke layar dan backtest, lengkap dengan waktu pengambilan. Jika jaringan gagal, data yang ada dipertahankan
 
 ■ Tab Backtest
 • Pelacakan return harian per putaran (Putaran 1: penutupan 2026-12-24), termasuk harga intraday 2026-12-28 (per 13:19) dengan label Intraday/Penutupan/Manual
@@ -443,7 +452,7 @@ Aplikasi ini bukan milik Testa maupun aplikasi resmi berafiliasi; ini alat belaj
 • Kontak: tombol ⓘ di atas → operator psdus · psdus0331@gmail.com · halaman kontak / kebijakan privasi
 
 Tersedia dalam 10 bahasa: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 rilis pertama — saham Testa 5·25·75 (10 pasar), tautan bursa per negara, backtest, daftar periksa 7 item, kalkulator 3:1.",
+    "release_notes": "v1.0.1 pembaruan — Tombol «Perbarui»: memuat harga, perubahan, dan volume terbaru dari kuotasi publik langsung di perangkat ke layar dan backtest (waktu pengambilan). Jika gagal, data dipertahankan. Teks dirapikan.",
 }
 
 L["vi"] = {
@@ -463,6 +472,7 @@ L["vi"] = {
 • "Dùng trong máy tính" điền giá vào và cắt lỗ vào tab Máy tính
 • Ô tìm mã để mở mã khác trên trang của nước đó
 • Mọi giá đều là dữ liệu thật, không bịa đặt (Hàn Quốc: đã xác minh giá đóng cửa 2026-12-24; nước khác: danh sách ứng viên đại diện từ dữ liệu ngày thật)
+    • Nhấn "Cập nhật" trên thẻ cơ sở và ở đầu tab Backtest để tải giá, mức thay đổi và khối lượng mới nhất từ dữ liệu công khai (Yahoo Finance) vào màn hình và backtest, kèm thời gian truy xuất. Khi lỗi mạng, dữ liệu hiện có được giữ nguyên
 
 ■ Tab Backtest
 • Theo dõi lợi nhuận hằng ngày theo vòng (Vòng 1: đóng cửa 2026-12-24), gồm giá trong phiên 2026-12-28 (lúc 13:19) với nhãn Trong phiên/Đóng cửa/Thủ công
@@ -490,7 +500,7 @@ L["vi"] = {
 • Liên hệ: nút ⓘ trên cùng → nhà phát triển psdus · psdus0331@gmail.com · trang liên hệ / chính sách quyền riêng tư
 
 Hỗ trợ 10 ngôn ngữ: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.0 bản đầu tiên — cổ phiếu Testa 5·25·75 (10 thị trường), link theo quốc gia, backtest, danh sách 7 mục, máy tính 3:1.",
+    "release_notes": "v1.0.1 cập nhật — Nút «Cập nhật»: tải giá, mức thay đổi và khối lượng mới nhất từ dữ liệu công khai ngay trên thiết bị vào màn hình và backtest (kèm thời gian). Khi lỗi, dữ liệu hiện có được giữ nguyên. Chỉnh sửa câu chữ.",
 }
 
 REQUIRED = {
@@ -505,7 +515,7 @@ REQUIRED = {
     "id": ["Hanya sebagai referensi", "risiko investasi sepenuhnya milik Anda", "tidak resmi", "Testa"],
     "vi": ["Chỉ để tham khảo", "rủi ro đầu tư là của bạn", "không chính thức", "Testa"],
 }
-BANNED = ["토스", "Toss", "toss", "TOSS"]
+BANNED = ["\ud1a0\uc2a4", "Toss", "toss", "TOSS", "\ud53c\ud074", "\u0050ickle", "\u0070ickle"]
 
 
 def main():

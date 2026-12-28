@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Base : clôture du %1$s (récupéré le %2$s)</string>
-    <string name="stocks_status_note">Pas de mise à jour automatique quotidienne. Demandez à Pickle de mettre à jour la liste pour les données les plus récentes.</string>
+    <string name="stocks_status_note">Pas de mise à jour automatique quotidienne. Appuyez sur Actualiser pour charger le dernier cours, la variation et le volume depuis des cotations publiques.</string>
+    <string name="refresh_btn">Actualiser</string>
+    <string name="refresh_loading">Mise à jour…</string>
+    <string name="refresh_success_fmt">Cotations actualisées · récupéré le %1$s</string>
+    <string name="refresh_fail">Impossible de charger les cotations. Vérifiez votre connexion et réessayez. Les données existantes sont conservées.</string>
+    <string name="refresh_source_note">Charge les derniers cours depuis des cotations publiques (Yahoo Finance)</string>
+    <string name="live_badge">Cotation actuelle</string>
+    <string name="note_refresh_time_fmt">à %1$s</string>
     <string name="stocks_meta">%1$d candidats analysés · parfaits %2$d · proches %3$d</string>
     <string name="market_verified_kr">Vérifié avec la clôture du 2026-12-24</string>
     <string name="filter_all">Tous</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">Cours manuels du %1$s supprimés.</string>
     <string name="bt_msg_reset_done">Tous les cours saisis manuellement ont été supprimés.</string>
     <string name="bt_msg_reset_none">Aucun cours manuel à supprimer.</string>
-    <string name="bt_auto_note">Pas de mise à jour automatique quotidienne. Demandez à Pickle de rafraîchir avec les derniers cours réels.</string>
+    <string name="bt_auto_note">Pas de mise à jour automatique quotidienne. Appuyez sur Actualiser pour charger les derniers cours réels dans le backtest.</string>
     <string name="bt_fee_note">Frais et taxes non inclus.</string>
     <string name="bt_badge_hold">Détenu</string>
     <string name="bt_badge_hit1r">+1R atteint</string>

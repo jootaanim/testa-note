@@ -234,4 +234,56 @@ class TestaLogicTest {
         assertEquals("삼성에스디에스", AppData.KR_PICKS[0].name)
         assertEquals(305_500.0, AppData.KR_PICKS[0].entry, 0.001)
     }
+
+    // ───────────── 공개 시세 갱신 (QuoteFetcher · liveDay) ─────────────
+
+    @Test
+    fun yahooSymbols_coverAllTenMarkets() {
+        assertEquals(listOf("018260.KS", "018260.KQ"), QuoteFetcher.symbolCandidates(Market.KR, "018260"))
+        assertEquals(listOf("5108.T"), QuoteFetcher.symbolCandidates(Market.JP, "5108"))
+        assertEquals(listOf("RTX"), QuoteFetcher.symbolCandidates(Market.US, "rtx"))
+        assertEquals(listOf("2207.TW"), QuoteFetcher.symbolCandidates(Market.TW, "2207"))
+        assertEquals(listOf("VIVT3.SA"), QuoteFetcher.symbolCandidates(Market.BR, "VIVT3"))
+        assertEquals(listOf("SHL.DE"), QuoteFetcher.symbolCandidates(Market.DE, "SHL"))
+        assertEquals(listOf("CAP.PA"), QuoteFetcher.symbolCandidates(Market.FR, "CAP"))
+        assertEquals(listOf("GEST.MC"), QuoteFetcher.symbolCandidates(Market.ES, "GEST"))
+        assertEquals(listOf("PWON.JK"), QuoteFetcher.symbolCandidates(Market.ID, "PWON"))
+        assertEquals(listOf("VJC.VN"), QuoteFetcher.symbolCandidates(Market.VN, "VJC"))
+        for (m in Market.displayOrder) {
+            for (p in AppData.spec(m).picks) {
+                val sym = QuoteFetcher.symbolCandidates(m, p.code).first()
+                assertEquals("https://query1.finance.yahoo.com/v8/finance/chart/$sym?interval=1d&range=1mo", QuoteFetcher.chartUrl(sym))
+            }
+        }
+    }
+
+    @Test
+    fun liveDay_refreshesLatestDay_andManualStillWins() {
+        val snap = AppData.spec(Market.KR).snapshot
+        val live = BacktestDay(
+            date = "2026-12-28", tag = DayTag.CLOSE, noteRes = null, noteText = "17:20 기준",
+            prices = mapOf("018260" to 303_500.0, "086280" to 223_500.0, "218410" to 94_100.0),
+            high = mapOf("018260" to 311_000.0, "086280" to 234_500.0, "218410" to 95_000.0),
+            low = mapOf("018260" to 299_500.0, "086280" to 221_500.0, "218410" to 86_800.0),
+        )
+        val data = BacktestCalc.compute(snap, 10_000_000.0, emptyMap(), live)
+        assertEquals(2, data.days.size)
+        assertEquals("2026-12-28", data.latest!!.date)
+        assertEquals(DayTag.CLOSE, data.latest!!.tag)
+        assertEquals("17:20 기준", data.latest!!.noteText)
+        assertEquals(303_500.0, data.latest!!.prices["018260"]!!, 0.001)
+        // (-0.6547% -4.6908% +4.6719%) / 3 = -0.2245%
+        assertEquals(-0.2245, data.portRet, 0.001)
+
+        // 추천일과 같거나 이전 날짜의 갱신 시세는 무시한다
+        val sameDay = live.copy(date = "2026-12-24", prices = mapOf("018260" to 1.0, "086280" to 1.0, "218410" to 1.0))
+        val ignored = BacktestCalc.compute(snap, 10_000_000.0, emptyMap(), sameDay)
+        assertEquals(302_500.0, ignored.days.last().prices["018260"]!!, 0.001)
+
+        // 같은 날짜의 수동 입력이 있으면 수동 입력이 우선한다
+        val manual = mapOf("2026-12-28" to mapOf("018260" to 305_500.0, "086280" to 234_500.0, "218410" to 89_900.0))
+        val m = BacktestCalc.compute(snap, 10_000_000.0, manual, live)
+        assertEquals(DayTag.MANUAL, m.latest!!.tag)
+        assertEquals(0.0, m.portRet, 0.0001)
+    }
 }

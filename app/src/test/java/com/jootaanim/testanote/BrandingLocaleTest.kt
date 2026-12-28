@@ -59,7 +59,7 @@ class BrandingLocaleTest {
         File(root, "docs").walkTopDown().filter { it.isFile && it.extension in exts }.forEach { targets += it }
         File(root, "README.md").takeIf { it.isFile }?.let { targets += it }
         // 생성된 스토어 문구(작업 환경에 있을 때)
-        File("/workspace/downloads/testa-note-store-v1.0.0").listFiles()?.forEach {
+        File("/workspace/downloads/testa-note-store-v1.0.1").listFiles()?.forEach {
             if (it.isFile && it.extension in setOf("json", "md", "txt")) targets += it
         }
         assertTrue("scanned files: ${targets.size}", targets.size >= 25)
@@ -71,6 +71,32 @@ class BrandingLocaleTest {
             }
         }
         assertEquals("금지 브랜드 단어 0건이어야 한다: $hits", emptyList<String>(), hits)
+    }
+
+    /** 앱·문서·스토어 문구 어디에도 '피클'/'Pickle' 언급이 0건이어야 한다. */
+    @Test
+    fun noPickleMentions_inAppResourcesCodeDocsListingsAndTools() {
+        val banned = listOf("피클", "Pickle", "pickle")
+        val exts = setOf("kt", "xml", "html", "md", "json", "txt", "py")
+        val targets = ArrayList<File>()
+        File(root, "app/src/main").walkTopDown().filter { it.isFile && it.extension in exts }.forEach { targets += it }
+        File(root, "docs").walkTopDown().filter { it.isFile && it.extension in exts }.forEach { targets += it }
+        File(root, "tools").walkTopDown().filter { it.isFile && it.extension in exts }.forEach { targets += it }
+        File(root, "README.md").takeIf { it.isFile }?.let { targets += it }
+        for (dir in listOf("testa-note-store-v1.0.1")) {
+            File("/workspace/downloads/$dir").listFiles()?.forEach {
+                if (it.isFile && it.extension in setOf("json", "md", "txt")) targets += it
+            }
+        }
+        assertTrue("scanned files: ${targets.size}", targets.size >= 35)
+        val hits = ArrayList<String>()
+        for (f in targets) {
+            val text = f.readText()
+            for (b in banned) {
+                if (text.contains(b)) hits += "${f.absolutePath}: $b"
+            }
+        }
+        assertEquals("피클/Pickle 언급 0건이어야 한다: $hits", emptyList<String>(), hits)
     }
 
     /** 기본 strings.xml 에만 두는 비번역 항목 (단위·버전·광고 ID). */
@@ -169,17 +195,31 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.0\""))
-        assertTrue(gradle.contains("versionCode = 1"))
+        assertTrue(gradle.contains("versionName = \"1.0.1\""))
+        assertTrue(gradle.contains("versionCode = 2"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.0", mainStrings["app_version_label"])
+        assertEquals("v1.0.1", mainStrings["app_version_label"])
+    }
+
+    @Test
+    fun refreshButtonTexts_inAllTenLocales() {
+        for ((lang, dir) in locales) {
+            val map = parseStrings(dir)
+            for (key in listOf("refresh_btn", "refresh_loading", "refresh_success_fmt", "refresh_fail", "refresh_source_note", "live_badge", "note_refresh_time_fmt")) {
+                assertTrue("$lang/$key missing", map.containsKey(key))
+                assertTrue("$lang/$key blank", map.getValue(key).isNotBlank())
+            }
+            val note = map.getValue("stocks_status_note") + map.getValue("bt_auto_note")
+            val refreshWord = map.getValue("refresh_btn")
+            assertTrue("$lang status note mentions the refresh button: $note", note.contains(refreshWord))
+        }
     }
 
     @Test
     fun storeListings_whenPresent_haveTenLanguagesDisclaimerAndNoBannedWords() {
-        val json = File("/workspace/downloads/testa-note-store-v1.0.0/playstore_listings_10lang.json")
+        val json = File("/workspace/downloads/testa-note-store-v1.0.1/playstore_listings_10lang.json")
         if (!json.isFile) return
         val text = json.readText()
         for (lang in listOf("en", "ko", "ja", "zh-TW", "es", "pt-BR", "de", "fr", "id", "vi")) {
@@ -189,7 +229,11 @@ class BrandingLocaleTest {
         assertTrue(text.contains("テスタ投資ノート"))
         assertTrue(text.contains("참고용으로만 활용해 주세요"))
         assertTrue(text.contains("公式提携アプリではありません"))
-        for (b in listOf("토스", "Toss", "toss")) {
+        // 갱신 버튼 언급 (한국어·영어)
+        assertTrue(text.contains("갱신"))
+        assertTrue(text.contains("Refresh"))
+        assertTrue(text.contains("\"version_name\": \"1.0.1\""))
+        for (b in listOf("토스", "Toss", "toss", "피클", "Pickle", "pickle")) {
             assertFalse("banned $b in listings", text.contains(b))
         }
     }

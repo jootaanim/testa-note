@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">基準日：%1$s 終値（%2$s 取得）</string>
-    <string name="stocks_status_note">毎日自動更新はしません。最新データが必要なときは、Pickle に更新を依頼してください。</string>
+    <string name="stocks_status_note">毎日自動更新はしません。「更新」ボタンを押すと、公開相場から最新の株価・騰落率・出来高を取得します。</string>
+    <string name="refresh_btn">更新</string>
+    <string name="refresh_loading">更新中…</string>
+    <string name="refresh_success_fmt">最新相場に更新しました · %1$s 取得</string>
+    <string name="refresh_fail">相場を取得できませんでした。ネットワーク接続を確認して再度お試しください。既存のデータはそのまま表示しています。</string>
+    <string name="refresh_source_note">公開相場（Yahoo!ファイナンス）から最新株価を取得します</string>
+    <string name="live_badge">最新相場</string>
+    <string name="note_refresh_time_fmt">%1$s 時点</string>
     <string name="stocks_meta">候補 %1$d銘柄を検証・完全一致 %2$d・近似 %3$d</string>
     <string name="market_verified_kr">2026-12-24 終値で検証済み</string>
     <string name="filter_all">すべて</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">%1$s の手動価格を削除しました。</string>
     <string name="bt_msg_reset_done">手動入力した価格をすべて削除しました。</string>
     <string name="bt_msg_reset_none">削除する手動価格はありません。</string>
-    <string name="bt_auto_note">毎日自動更新はしません。必要なときに Pickle に最新の実株価での更新を依頼してください。</string>
+    <string name="bt_auto_note">毎日自動更新はしません。「更新」ボタンを押すと、最新の実株価を取得してバックテストに反映します。</string>
     <string name="bt_fee_note">手数料・税金は含みません。</string>
     <string name="bt_badge_hold">保有中</string>
     <string name="bt_badge_hit1r">+1R 到達</string>

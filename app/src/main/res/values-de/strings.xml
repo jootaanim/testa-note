@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Basis: Schlusskurs %1$s (abgerufen %2$s)</string>
-    <string name="stocks_status_note">Wird nicht täglich automatisch aktualisiert. Bitte Pickle um eine Aktualisierung, wenn Sie die neuesten Daten möchten.</string>
+    <string name="stocks_status_note">Wird nicht täglich automatisch aktualisiert. Tippen Sie auf Aktualisieren, um den neuesten Kurs, die Veränderung und das Volumen aus öffentlichen Kursdaten zu laden.</string>
+    <string name="refresh_btn">Aktualisieren</string>
+    <string name="refresh_loading">Wird geladen…</string>
+    <string name="refresh_success_fmt">Kurse aktualisiert · abgerufen %1$s</string>
+    <string name="refresh_fail">Kurse konnten nicht geladen werden. Prüfen Sie die Netzwerkverbindung und versuchen Sie es erneut. Vorhandene Daten bleiben erhalten.</string>
+    <string name="refresh_source_note">Lädt die neuesten Kurse aus öffentlichen Kursdaten (Yahoo Finance)</string>
+    <string name="live_badge">Aktueller Kurs</string>
+    <string name="note_refresh_time_fmt">Stand %1$s</string>
     <string name="stocks_meta">%1$d Kandidaten geprüft · perfekt %2$d · knapp %3$d</string>
     <string name="market_verified_kr">Mit Schlusskurs vom 2026-12-24 verifiziert</string>
     <string name="filter_all">Alle</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">Manuelle Kurse für %1$s gelöscht.</string>
     <string name="bt_msg_reset_done">Alle manuellen Kurse gelöscht.</string>
     <string name="bt_msg_reset_none">Keine manuellen Kurse zum Löschen.</string>
-    <string name="bt_auto_note">Wird nicht täglich automatisch aktualisiert. Bitten Sie Pickle bei Bedarf um Aktualisierung mit den neuesten echten Kursen.</string>
+    <string name="bt_auto_note">Wird nicht täglich automatisch aktualisiert. Tippen Sie auf Aktualisieren, um die neuesten echten Kurse in den Backtest zu laden.</string>
     <string name="bt_fee_note">Ohne Gebühren und Steuern.</string>
     <string name="bt_badge_hold">Gehalten</string>
     <string name="bt_badge_hit1r">+1R erreicht</string>

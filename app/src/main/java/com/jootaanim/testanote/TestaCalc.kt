@@ -47,6 +47,20 @@ object Fmt {
         return "$m/$d"
     }
 
+    /** 밀리초 타임스탬프 → 기기 시간대 기준 "12/28 17:20" */
+    fun shortDateTime(epochMillis: Long): String {
+        val fmt = java.text.SimpleDateFormat("M/d HH:mm", Locale.US)
+        fmt.timeZone = java.util.TimeZone.getDefault()
+        return fmt.format(java.util.Date(epochMillis))
+    }
+
+    /** 밀리초 타임스탬프 → 기기 시간대 기준 "17:20" */
+    fun timeHm(epochMillis: Long): String {
+        val fmt = java.text.SimpleDateFormat("HH:mm", Locale.US)
+        fmt.timeZone = java.util.TimeZone.getDefault()
+        return fmt.format(java.util.Date(epochMillis))
+    }
+
     fun parseNumber(text: String): Double? {
         val raw = text.trim().replace(",", "")
         if (raw.isEmpty()) return null
@@ -196,6 +210,7 @@ object BacktestCalc {
         val date: String,
         val tag: DayTag,
         val noteRes: Int?,
+        val noteText: String?,
         val tradeCount: Int?,
         val prices: Map<String, Double>,
         val high: Map<String, Double>,
@@ -208,20 +223,29 @@ object BacktestCalc {
         snapshot: BacktestSnapshot,
         principal: Double,
         manual: Map<String, Map<String, Double>>,
+        liveDay: BacktestDay? = null,
     ): BacktestData {
         val stocks = snapshot.stocks
         val dayMap = LinkedHashMap<String, RawDay>()
         for (d in snapshot.days) {
             dayMap[d.date] = RawDay(
-                date = d.date, tag = d.tag, noteRes = d.noteRes, tradeCount = d.tradeCount,
+                date = d.date, tag = d.tag, noteRes = d.noteRes, noteText = d.noteText, tradeCount = d.tradeCount,
                 prices = d.prices, high = d.high, low = d.low, manual = false,
                 isBase = d.date == snapshot.recDate,
+            )
+        }
+        // 갱신 버튼으로 받은 최신 시세 — 추천일 이후 날짜면 그 날의 시세로 반영한다.
+        if (liveDay != null && liveDay.date > snapshot.recDate) {
+            dayMap[liveDay.date] = RawDay(
+                date = liveDay.date, tag = liveDay.tag, noteRes = liveDay.noteRes, noteText = liveDay.noteText,
+                tradeCount = liveDay.tradeCount, prices = liveDay.prices, high = liveDay.high, low = liveDay.low,
+                manual = false, isBase = false,
             )
         }
         for ((date, prices) in manual) {
             if (date <= snapshot.recDate) continue
             dayMap[date] = RawDay(
-                date = date, tag = DayTag.MANUAL, noteRes = R.string.note_manual, tradeCount = null,
+                date = date, tag = DayTag.MANUAL, noteRes = R.string.note_manual, noteText = null, tradeCount = null,
                 prices = prices, high = emptyMap(), low = emptyMap(), manual = true, isBase = false,
             )
         }
@@ -234,7 +258,7 @@ object BacktestCalc {
             }
             val port = if (stocks.isEmpty()) 0.0 else rets.sum() / stocks.size
             BacktestDayComputed(
-                date = d.date, tag = d.tag, noteRes = d.noteRes, tradeCount = d.tradeCount,
+                date = d.date, tag = d.tag, noteRes = d.noteRes, noteText = d.noteText, tradeCount = d.tradeCount,
                 prices = d.prices, high = d.high, low = d.low,
                 manual = d.manual, isBase = d.isBase, rets = rets, port = port,
             )

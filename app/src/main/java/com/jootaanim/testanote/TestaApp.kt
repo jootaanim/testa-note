@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class AppTab(val key: String, val labelRes: Int) {
     STOCKS("stocks", R.string.tab_stocks),
@@ -59,6 +63,10 @@ fun TestaApp(store: TestaStore) {
     var filter by remember { mutableStateOf(StockFilter.ALL) }
     var showContact by remember { mutableStateOf(false) }
     var checks by remember { mutableStateOf((1..TestaStore.CHECK_COUNT).map { store.isChecked(it) }) }
+    var liveVersion by remember { mutableStateOf(0) }
+    var refreshing by remember { mutableStateOf(false) }
+    var refreshFailed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     val initialSpec = AppData.spec(store.selectedMarket(locale))
     var calcAccount by remember {
@@ -74,6 +82,7 @@ fun TestaApp(store: TestaStore) {
         if (m == market) return
         market = m
         store.setMarket(m)
+        refreshFailed = false
         // 다른 시장 통화가 섞이지 않게 계산기 입력 초기화
         calcEntry = ""
         calcStop = ""
@@ -83,6 +92,33 @@ fun TestaApp(store: TestaStore) {
     }
 
     val openUrl: (String) -> Unit = { url -> openExternalUrl(context, url) }
+
+    // 현재 시장의 갱신된 공개 시세(SharedPreferences) — refreshVersion 이 바뀌면 다시 읽는다.
+    val liveQuotes = remember(market, liveVersion) { store.liveQuotes(market) }
+    val liveMeta = remember(market, liveVersion) { store.liveMeta(market) }
+
+    fun refreshQuotes() {
+        if (refreshing) return
+        val target = market
+        val targetPicks = AppData.spec(target).picks
+        refreshing = true
+        refreshFailed = false
+        // 상태 갱신은 반드시 메인 스레드에서 — Compose 가 즉시 리컴포지션할 수 있게 한다.
+        scope.launch(Dispatchers.Main) {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { QuoteFetcher.fetch(target, targetPicks) }.getOrNull()
+            }
+            if (result != null) {
+                store.saveLiveQuotes(target, result)
+                liveVersion++
+                if (market == target) refreshFailed = false
+            } else {
+                // 실패: 기존 검증 데이터를 그대로 두고 솔직한 실패 안내만 보여 준다.
+                if (market == target) refreshFailed = true
+            }
+            refreshing = false
+        }
+    }
 
     TestaTheme {
         val c = finColors
@@ -115,12 +151,22 @@ fun TestaApp(store: TestaStore) {
                                         tab = AppTab.CALC
                                     },
                                     onOpenUrl = openUrl,
+                                    liveQuotes = liveQuotes,
+                                    liveMeta = liveMeta,
+                                    refreshing = refreshing,
+                                    refreshFailed = refreshFailed,
+                                    onRefresh = { refreshQuotes() },
                                 )
                                 AppTab.BACKTEST -> BacktestScreen(
                                     market = market,
                                     onMarketChange = { switchMarket(it) },
                                     store = store,
                                     onOpenUrl = openUrl,
+                                    liveQuotes = liveQuotes,
+                                    liveMeta = liveMeta,
+                                    refreshing = refreshing,
+                                    refreshFailed = refreshFailed,
+                                    onRefresh = { refreshQuotes() },
                                 )
                                 AppTab.PRINCIPLES -> PrinciplesScreen(
                                     checks = checks,

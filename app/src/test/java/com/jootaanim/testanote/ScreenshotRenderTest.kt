@@ -25,7 +25,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.0/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.1/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -42,7 +42,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.0/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.1/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -55,6 +55,7 @@ class ScreenshotRenderTest {
     @Before
     fun setUp() {
         AdBannerTestOverride.reset()
+        QuoteFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
@@ -63,6 +64,7 @@ class ScreenshotRenderTest {
     @After
     fun tearDown() {
         AdBannerTestOverride.reset()
+        QuoteFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
     }
 
@@ -86,18 +88,18 @@ class ScreenshotRenderTest {
 
     @Test
     fun renderStoreScreens() {
-        // 01 종목 탭 (한국 · 기본) — 종목 카드가 보이도록 살짝 스크롤
+        // 01 종목 탭 (한국 · 기본) — 소개 카드가 위에 오도록 스크롤해 기준일 카드의 갱신 버튼까지 보여 준다
         compose.onNodeWithTag("stocks_screen").fetchSemanticsNode()
         runCatching { compose.onNodeWithTag("stocks_intro").performScrollTo() }
         compose.waitForIdle()
         println("SCREENSHOT_BOUNDS intro=" + compose.onNodeWithTag("stocks_intro").getUnclippedBoundsInRoot())
         capture("01_stocks.png")
 
-        // 02 백테스트 탭
+        // 02 백테스트 탭 — 상단의 갱신 버튼과 요약 카드가 함께 보이도록 스크롤
         compose.onNodeWithTag("tab_backtest").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("backtest_screen").fetchSemanticsNode()
-        runCatching { compose.onNodeWithTag("bt_mfe").performScrollTo() }
+        runCatching { compose.onNodeWithTag("btn_refresh_backtest").performScrollTo() }
         compose.waitForIdle()
         capture("02_backtest.png")
 

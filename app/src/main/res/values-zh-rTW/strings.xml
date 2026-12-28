@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">基準日：%1$s 收盤（%2$s 查詢）</string>
-    <string name="stocks_status_note">不會每天自動更新。需要最新資料時，請向 Pickle 提出更新要求。</string>
+    <string name="stocks_status_note">不會每天自動更新。按下「重新整理」即可從公開行情取得最新股價、漲跌幅與成交量。</string>
+    <string name="refresh_btn">重新整理</string>
+    <string name="refresh_loading">更新中…</string>
+    <string name="refresh_success_fmt">已更新最新行情 · %1$s 查詢</string>
+    <string name="refresh_fail">無法取得行情。請檢查網路連線後再試一次，現有資料維持不變。</string>
+    <string name="refresh_source_note">從公開行情（Yahoo Finance）取得最新股價</string>
+    <string name="live_badge">最新行情</string>
+    <string name="note_refresh_time_fmt">%1$s 查詢</string>
     <string name="stocks_meta">已篩選 %1$d 檔候選 · 完全符合 %2$d · 接近 %3$d</string>
     <string name="market_verified_kr">已依 2026-12-24 收盤價驗證</string>
     <string name="filter_all">全部</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">已刪除 %1$s 的手動價格。</string>
     <string name="bt_msg_reset_done">已清除所有手動輸入的價格。</string>
     <string name="bt_msg_reset_none">沒有可刪除的手動價格。</string>
-    <string name="bt_auto_note">不會每天自動更新。需要時請向 Pickle 提出以最新實際股價更新的要求。</string>
+    <string name="bt_auto_note">不會每天自動更新。按下「重新整理」即可取得最新實際股價並套用到回測。</string>
     <string name="bt_fee_note">未計手續費與稅金。</string>
     <string name="bt_badge_hold">持有中</string>
     <string name="bt_badge_hit1r">觸及 +1R</string>

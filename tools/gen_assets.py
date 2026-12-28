@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 ROOT = "/workspace/tmp/testa-note"
 RES = os.path.join(ROOT, "app/src/main/res")
-OUT_STORE = "/workspace/downloads/testa-note-store-v1.0.0"
+OUT_STORE = "/workspace/downloads/testa-note-store-v1.0.1"
 SRC = "/workspace/downloads/testa-note-icons-v2/01-master-glasses-white-3lines.png"
 PREVIEW_DIR = "/workspace/work/testa-note-icon-preview"
 

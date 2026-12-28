@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Basis: %1$s close (retrieved %2$s)</string>
-    <string name="stocks_status_note">Not updated automatically every day. Ask Pickle to update the list when you want the latest data.</string>
+    <string name="stocks_status_note">Not updated automatically every day. Tap Refresh to load the latest price, change and volume from public quotes.</string>
+    <string name="refresh_btn">Refresh</string>
+    <string name="refresh_loading">Updating…</string>
+    <string name="refresh_success_fmt">Quotes updated · fetched %1$s</string>
+    <string name="refresh_fail">Couldn\'t load quotes. Check your network connection and try again. Existing data is kept as is.</string>
+    <string name="refresh_source_note">Loads latest prices from public quotes (Yahoo Finance)</string>
+    <string name="live_badge">Live quote</string>
+    <string name="note_refresh_time_fmt">as of %1$s</string>
     <string name="stocks_meta">Screened %1$d candidates · perfect %2$d · near %3$d</string>
     <string name="market_verified_kr">Verified 2026-12-24 close screening</string>
     <string name="filter_all">All</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">%1$s manual prices deleted.</string>
     <string name="bt_msg_reset_done">Deleted all manually entered prices.</string>
     <string name="bt_msg_reset_none">No manual prices to delete.</string>
-    <string name="bt_auto_note">Not updated automatically every day. Ask Pickle to refresh with the latest real prices when you want.</string>
+    <string name="bt_auto_note">Not updated automatically every day. Tap Refresh to load the latest real prices into the backtest.</string>
     <string name="bt_fee_note">Fees and taxes not included.</string>
     <string name="bt_badge_hold">Holding</string>
     <string name="bt_badge_hit1r">+1R reached</string>
@@ -224,7 +231,7 @@
     <string name="calc_formula">R = entry − stop. Quantity = max loss ÷ R (rounded down within the account limit).</string>
     <string name="calc_context">%1$s filled entry and stop. Change the numbers to test other stocks.</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/3083008926</string>
-    <string name="app_version_label" translatable="false">v1.0.0</string>
+    <string name="app_version_label" translatable="false">v1.0.1</string>
     <string name="unit_kr" translatable="false">원</string>
     <string name="unit_jp" translatable="false">円</string>
     <string name="unit_us" translatable="false">$</string>

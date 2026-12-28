@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.time.LocalDate
 import java.util.Locale
 
-/** 기기 내부 SharedPreferences 저장소 — 시장 선택, 체크리스트, 백테스트 원금·수동 가격. */
+/** 기기 내부 SharedPreferences 저장소 — 시장 선택, 체크리스트, 백테스트 원금·수동 가격, 최신 공개 시세. */
 class TestaStore(context: Context) {
 
     private val appContext = context.applicationContext
@@ -17,6 +17,8 @@ class TestaStore(context: Context) {
         const val KEY_CHECK_PREFIX = "check_"
         const val KEY_PRINCIPAL_PREFIX = "bt_principal_"
         const val KEY_MANUAL_PREFIX = "bt_manual_"
+        const val KEY_LIVE_PREFIX = "live_q_"
+        const val KEY_LIVE_META_PREFIX = "live_meta_"
         const val CHECK_COUNT = 7
 
         fun isValidDate(date: String): Boolean {
@@ -116,6 +118,86 @@ class TestaStore(context: Context) {
         val e = prefs.edit()
         for (key in prefs.all.keys) {
             if (key.startsWith(prefix)) e.remove(key)
+        }
+        e.commit()
+    }
+
+    // ───── 갱신 버튼으로 받아온 공개 시세 ─────
+    private fun livePrefix(market: Market) = KEY_LIVE_PREFIX + market.id + "_"
+
+    /** 시장의 갱신 시세를 통째로 교체해 저장한다. 저장된 값은 기존 검증 데이터 위에 덮어 보여 준다. */
+    fun saveLiveQuotes(market: Market, result: QuoteFetchResult) {
+        val e = prefs.edit()
+        val prefix = livePrefix(market)
+        for (key in prefs.all.keys) {
+            if (key.startsWith(prefix)) e.remove(key)
+        }
+        for ((code, q) in result.quotes) {
+            val obj = JSONObject()
+            obj.put("price", q.price)
+            obj.put("changePct", q.changePct)
+            q.volumeRatio?.let { obj.put("volumeRatio", it) }
+            obj.put("quoteDate", q.quoteDate)
+            q.dayHigh?.let { obj.put("dayHigh", it) }
+            q.dayLow?.let { obj.put("dayLow", it) }
+            obj.put("marketOpen", q.marketOpen)
+            e.putString(prefix + code, obj.toString())
+        }
+        val meta = JSONObject()
+        meta.put("fetchedAtMillis", result.fetchedAtMillis)
+        meta.put("quoteDate", result.quotes.values.map { it.quoteDate }.maxOrNull() ?: "")
+        meta.put("count", result.quotes.size)
+        e.putString(KEY_LIVE_META_PREFIX + market.id, meta.toString())
+        e.commit()
+    }
+
+    fun liveQuotes(market: Market): Map<String, LiveQuote> {
+        val out = LinkedHashMap<String, LiveQuote>()
+        val prefix = livePrefix(market)
+        for ((key, value) in prefs.all) {
+            if (!key.startsWith(prefix)) continue
+            val code = key.substring(prefix.length)
+            val raw = value as? String ?: continue
+            try {
+                val obj = JSONObject(raw)
+                val price = obj.optDouble("price", Double.NaN)
+                val changePct = obj.optDouble("changePct", Double.NaN)
+                val quoteDate = obj.optString("quoteDate", "")
+                if (price.isNaN() || price <= 0.0 || changePct.isNaN() || quoteDate.isEmpty()) continue
+                out[code] = LiveQuote(
+                    price = price,
+                    changePct = changePct,
+                    volumeRatio = if (obj.has("volumeRatio")) obj.optDouble("volumeRatio", Double.NaN).takeIf { !it.isNaN() } else null,
+                    quoteDate = quoteDate,
+                    dayHigh = if (obj.has("dayHigh")) obj.optDouble("dayHigh", Double.NaN).takeIf { !it.isNaN() } else null,
+                    dayLow = if (obj.has("dayLow")) obj.optDouble("dayLow", Double.NaN).takeIf { !it.isNaN() } else null,
+                    marketOpen = obj.optBoolean("marketOpen", false),
+                )
+            } catch (_: Exception) {
+                // 깨진 값은 건너뛴다
+            }
+        }
+        return out
+    }
+
+    fun liveMeta(market: Market): LiveMeta? {
+        val raw = prefs.getString(KEY_LIVE_META_PREFIX + market.id, null) ?: return null
+        return try {
+            val obj = JSONObject(raw)
+            val t = obj.optLong("fetchedAtMillis", 0L)
+            val date = obj.optString("quoteDate", "")
+            val count = obj.optInt("count", 0)
+            if (t <= 0L || date.isEmpty() || count <= 0) null else LiveMeta(t, date, count)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun clearLiveQuotes(market: Market) {
+        val prefix = livePrefix(market)
+        val e = prefs.edit()
+        for (key in prefs.all.keys) {
+            if (key.startsWith(prefix) || key == KEY_LIVE_META_PREFIX + market.id) e.remove(key)
         }
         e.commit()
     }

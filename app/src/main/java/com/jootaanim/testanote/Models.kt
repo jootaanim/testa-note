@@ -49,6 +49,28 @@ data class BacktestDay(
     val prices: Map<String, Double>,
     val high: Map<String, Double> = emptyMap(),
     val low: Map<String, Double> = emptyMap(),
+    /** 동적으로 만든 메모(예: 갱신 시각 "17:20 기준"). noteRes 보다 우선한다. */
+    val noteText: String? = null,
+)
+
+/** 공개 시세에서 받아온 종목 1개의 최신 값. */
+data class LiveQuote(
+    val price: Double,
+    val changePct: Double,
+    val volumeRatio: Double?,
+    /** 거래소 현지 날짜 (yyyy-MM-dd). */
+    val quoteDate: String,
+    val dayHigh: Double? = null,
+    val dayLow: Double? = null,
+    /** 조회 시점이 정규장 시간 안이었는지. */
+    val marketOpen: Boolean = false,
+)
+
+/** 시장별 마지막 시세 갱신 정보. */
+data class LiveMeta(
+    val fetchedAtMillis: Long,
+    val quoteDate: String,
+    val count: Int,
 )
 
 data class BacktestSnapshot(
@@ -125,6 +147,7 @@ data class BacktestDayComputed(
     val tag: DayTag,
     val noteRes: Int?,
     val tradeCount: Int?,
+    val noteText: String? = null,
     val prices: Map<String, Double>,
     val high: Map<String, Double>,
     val low: Map<String, Double>,

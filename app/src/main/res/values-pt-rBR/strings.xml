@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Base: fechamento de %1$s (consultado %2$s)</string>
-    <string name="stocks_status_note">Não é atualizado automaticamente todo dia. Peça ao Pickle para atualizar quando quiser os dados mais recentes.</string>
+    <string name="stocks_status_note">Não é atualizado automaticamente todo dia. Toque em Atualizar para buscar o preço, a variação e o volume mais recentes em cotações públicas.</string>
+    <string name="refresh_btn">Atualizar</string>
+    <string name="refresh_loading">Atualizando…</string>
+    <string name="refresh_success_fmt">Cotações atualizadas · consultado %1$s</string>
+    <string name="refresh_fail">Não foi possível carregar as cotações. Verifique sua conexão e tente novamente. Os dados atuais foram mantidos.</string>
+    <string name="refresh_source_note">Carrega os preços mais recentes de cotações públicas (Yahoo Finance)</string>
+    <string name="live_badge">Cotação atual</string>
+    <string name="note_refresh_time_fmt">às %1$s</string>
     <string name="stocks_meta">%1$d candidatos analisados · exatos %2$d · próximos %3$d</string>
     <string name="market_verified_kr">Verificado com fechamento de 2026-12-24</string>
     <string name="filter_all">Todos</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">Preços manuais de %1$s excluídos.</string>
     <string name="bt_msg_reset_done">Todos os preços manuais foram excluídos.</string>
     <string name="bt_msg_reset_none">Não há preços manuais para excluir.</string>
-    <string name="bt_auto_note">Não é atualizado automaticamente todo dia. Peça ao Pickle para atualizar com os preços reais mais recentes.</string>
+    <string name="bt_auto_note">Não é atualizado automaticamente todo dia. Toque em Atualizar para carregar os preços reais mais recentes no backtest.</string>
     <string name="bt_fee_note">Não inclui taxas nem impostos.</string>
     <string name="bt_badge_hold">Em carteira</string>
     <string name="bt_badge_hit1r">+1R atingido</string>

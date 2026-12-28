@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">기준일: %1$s 종가 (%2$s 조회)</string>
-    <string name="stocks_status_note">매일 자동 갱신하지 않아요. 피클에게 \'테스타 종목 업데이트해 줘\'라고 말씀하시면 최신 기준으로 바꿔 드려요.</string>
+    <string name="stocks_status_note">매일 자동 갱신하지 않아요. 갱신 버튼을 누르면 공개 시세에서 최신 가격·등락률·거래량을 불러와요.</string>
+    <string name="refresh_btn">갱신</string>
+    <string name="refresh_loading">불러오는 중…</string>
+    <string name="refresh_success_fmt">최신 시세 갱신 완료 · %1$s 조회</string>
+    <string name="refresh_fail">시세를 불러오지 못했어요. 네트워크 상태를 확인하고 다시 시도해 주세요. 기존 데이터는 그대로 유지해요.</string>
+    <string name="refresh_source_note">공개 시세(Yahoo Finance)에서 최신 가격을 불러옵니다</string>
+    <string name="live_badge">최신 시세</string>
+    <string name="note_refresh_time_fmt">%1$s 기준</string>
     <string name="stocks_meta">후보 %1$d개 조회 · 완벽 일치 %2$d · 근접 %3$d</string>
     <string name="market_verified_kr">2026-12-24 종가 기준 검증 완료</string>
     <string name="filter_all">전체</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">%1$s 수동 가격을 삭제했어요.</string>
     <string name="bt_msg_reset_done">직접 입력한 수동 가격을 모두 지웠어요.</string>
     <string name="bt_msg_reset_none">지울 수동 가격이 없어요.</string>
-    <string name="bt_auto_note">매일 자동 갱신하지 않아요. 원하실 때 피클에게 \'테스타 백테스트 업데이트해 줘\'라고 말씀하시면 최신 실제 주가로 반영해 드려요.</string>
+    <string name="bt_auto_note">매일 자동 갱신하지 않아요. 갱신 버튼을 누르면 최신 실제 주가를 불러와 백테스트에 반영해요.</string>
     <string name="bt_fee_note">수수료·세금 미반영 기준입니다.</string>
     <string name="bt_badge_hold">보유 중</string>
     <string name="bt_badge_hit1r">+1R 도달</string>

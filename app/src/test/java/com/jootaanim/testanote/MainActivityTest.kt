@@ -18,6 +18,7 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -40,6 +41,7 @@ class MainActivityTest {
     @Before
     fun setUp() {
         AdBannerTestOverride.reset()
+        QuoteFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
@@ -48,6 +50,7 @@ class MainActivityTest {
     @After
     fun tearDown() {
         AdBannerTestOverride.reset()
+        QuoteFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
     }
 
@@ -76,6 +79,24 @@ class MainActivityTest {
 
     private fun exists(tag: String): Boolean =
         compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+
+    /** Dispatchers.IO 작업 완료를 기다리며 Robolectric 메인 루퍼와 Compose 를 번갈아 진행시킨다. */
+    private fun waitUntil(timeoutMs: Long = 6000, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (!cond() && System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+            compose.waitForIdle()
+        }
+        compose.waitForIdle()
+        assertTrue("condition not met within ${timeoutMs}ms", cond())
+    }
+
+    private fun krLiveQuotes(): Map<String, LiveQuote> = mapOf(
+        "018260" to LiveQuote(303500.0, -0.817, 0.58, "2026-12-28", 311000.0, 299500.0, false),
+        "086280" to LiveQuote(223500.0, -4.894, 0.66, "2026-12-28", 234500.0, 221500.0, false),
+        "218410" to LiveQuote(94100.0, 4.905, 1.10, "2026-12-28", 95000.0, 86800.0, false),
+    )
 
     // ───────────── 레이아웃 · 광고 ID ─────────────
 
@@ -438,7 +459,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.0")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.1")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
@@ -447,5 +468,116 @@ class MainActivityTest {
         compose.waitForIdle()
         assertFalse(exists("contact_screen"))
         assertShown("stocks_screen")
+    }
+
+    // ───────────── 공개 시세 갱신 버튼 ─────────────
+
+    @Test
+    fun refreshButton_stocksTab_fetchesLiveQuotesShowsTimestampAndPersists() {
+        QuoteFetcher.testOverride = { _, _ -> krLiveQuotes() }
+        scrollTo("btn_refresh_stocks")
+        compose.onNodeWithTag("btn_refresh_stocks").assertTextContains("갱신", substring = true)
+        assertFalse(exists("stock_live_018260"))
+
+        click("btn_refresh_stocks")
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+
+        // 화면 값이 실제 조회값으로 바뀌고 최신 시세 배지·조회 시각이 표시된다
+        assertShown("stock_live_018260")
+        compose.onNodeWithTag("stock_price_018260").assertTextContains("303,500원")
+        compose.onNodeWithTag("stock_change_018260").assertTextContains("-0.82%")
+        compose.onNodeWithTag("stock_vol_018260").assertTextContains("0.58배")
+        scrollTo("stocks_last_updated")
+        compose.onNodeWithTag("stocks_last_updated").assertTextContains("최신 시세 갱신 완료", substring = true)
+        compose.onNodeWithTag("stocks_last_updated").assertTextContains("조회", substring = true)
+        assertFalse(exists("stocks_refresh_error"))
+
+        // SharedPreferences 에 저장된다 (종목별 값 + 시장 메타)
+        val store = TestaStore(ctx)
+        val saved = store.liveQuotes(Market.KR)
+        assertEquals(3, saved.size)
+        assertEquals(303500.0, saved.getValue("018260").price, 0.001)
+        assertEquals(-0.817, saved.getValue("018260").changePct, 0.001)
+        assertEquals(0.58, saved.getValue("018260").volumeRatio!!, 0.001)
+        assertEquals("2026-12-28", store.liveMeta(Market.KR)!!.quoteDate)
+        // 다른 시장에는 섞이지 않는다
+        assertTrue(store.liveQuotes(Market.JP).isEmpty())
+
+        // 재생성(앱 재시작) 후에도 유지된다
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertShown("stock_live_018260")
+        compose.onNodeWithTag("stock_price_018260").assertTextContains("303,500원")
+    }
+
+    @Test
+    fun refreshButton_failure_keepsVerifiedDataAndShowsHonestMessage() {
+        QuoteFetcher.testOverride = { _, _ -> null }
+        click("btn_refresh_stocks")
+        waitUntil { exists("stocks_refresh_error") }
+        compose.onNodeWithTag("stocks_refresh_error").assertTextContains("네트워크 상태를 확인하고 다시 시도해 주세요", substring = true)
+        compose.onNodeWithTag("stocks_refresh_error").assertTextContains("기존 데이터는 그대로 유지", substring = true)
+        // 기존 검증 데이터 유지 — 가짜 가격을 넣지 않는다
+        compose.onNodeWithTag("stock_price_018260").assertTextContains("305,500원")
+        assertFalse(exists("stock_live_018260"))
+        assertTrue(TestaStore(ctx).liveQuotes(Market.KR).isEmpty())
+        assertNull(TestaStore(ctx).liveMeta(Market.KR))
+
+        // 이어서 성공하면 오류가 사라지고 갱신 값이 보인다
+        QuoteFetcher.testOverride = { _, _ -> krLiveQuotes() }
+        click("btn_refresh_stocks")
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+        assertFalse(exists("stocks_refresh_error"))
+        assertShown("stock_live_018260")
+    }
+
+    @Test
+    fun refreshButton_showsLoadingWhileFetching() {
+        val gate = java.util.concurrent.CountDownLatch(1)
+        QuoteFetcher.testOverride = { _, _ ->
+            gate.await(5, java.util.concurrent.TimeUnit.SECONDS)
+            krLiveQuotes()
+        }
+        try {
+            click("btn_refresh_stocks")
+            waitUntil { compose.onAllNodesWithTag("btn_refresh_stocks").fetchSemanticsNodes().isNotEmpty() }
+            // 로딩 중 문구
+            compose.onNodeWithTag("btn_refresh_stocks").assertTextContains("불러오는 중", substring = true)
+        } finally {
+            gate.countDown()
+        }
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+        compose.onNodeWithTag("btn_refresh_stocks").assertTextContains("갱신", substring = true)
+        assertShown("stock_live_018260")
+    }
+
+    @Test
+    fun refreshButton_backtestTab_updatesLatestDayWithLiveQuote() {
+        QuoteFetcher.testOverride = { _, _ -> krLiveQuotes() }
+        click("tab_backtest")
+        assertShown("btn_refresh_backtest")
+        scrollTo("bt_refresh_status")
+        compose.onNodeWithTag("bt_refresh_status").assertTextContains("공개 시세", substring = true)
+        // 갱신 전: 13:19 장중 스냅샷 -0.36%
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-0.36%")
+
+        click("btn_refresh_backtest")
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+
+        scrollTo("bt_refresh_status")
+        compose.onNodeWithTag("bt_refresh_status").assertTextContains("최신 시세 갱신 완료", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-28", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("종가", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("기준", substring = true)
+        // (-0.6547% -4.6908% +4.6719%)/3 = -0.2245% → -0.22%
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-0.22%")
+        scrollTo("bt_day_2026-12-28")
+        compose.onNodeWithTag("bt_day_price_018260_2026-12-28", useUnmergedTree = true).assertTextContains("303,500원")
+
+        // 다른 시장으로 바꾸면 갱신 시세가 없어 기본 검증 데이터(수익률 0.00%)로 돌아간다
+        click("bt_market_chip_US")
+        assertShown("bt_no_track")
+        compose.onNodeWithTag("bt_refresh_status").assertTextContains("공개 시세", substring = true)
+        compose.onNodeWithTag("bt_port_return").assertTextContains("0.00%")
     }
 }

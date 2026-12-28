@@ -48,7 +48,14 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Base: cierre del %1$s (consultado %2$s)</string>
-    <string name="stocks_status_note">No se actualiza solo cada día. Pide a Pickle que actualice la lista cuando quieras datos recientes.</string>
+    <string name="stocks_status_note">No se actualiza solo cada día. Pulsa Actualizar para cargar el último precio, la variación y el volumen desde cotizaciones públicas.</string>
+    <string name="refresh_btn">Actualizar</string>
+    <string name="refresh_loading">Actualizando…</string>
+    <string name="refresh_success_fmt">Cotizaciones actualizadas · consultado %1$s</string>
+    <string name="refresh_fail">No se pudieron cargar las cotizaciones. Revisa tu conexión e inténtalo de nuevo. Se mantienen los datos existentes.</string>
+    <string name="refresh_source_note">Carga los últimos precios de cotizaciones públicas (Yahoo Finance)</string>
+    <string name="live_badge">Cotización actual</string>
+    <string name="note_refresh_time_fmt">a las %1$s</string>
     <string name="stocks_meta">%1$d candidatos analizados · exactos %2$d · cercanos %3$d</string>
     <string name="market_verified_kr">Verificado con cierre del 2026-12-24</string>
     <string name="filter_all">Todos</string>
@@ -125,7 +132,7 @@
     <string name="bt_msg_deleted">Precios manuales de %1$s eliminados.</string>
     <string name="bt_msg_reset_done">Se eliminaron todos los precios manuales.</string>
     <string name="bt_msg_reset_none">No hay precios manuales para borrar.</string>
-    <string name="bt_auto_note">No se actualiza solo cada día. Pide a Pickle actualizar con los precios reales más recientes cuando quieras.</string>
+    <string name="bt_auto_note">No se actualiza solo cada día. Pulsa Actualizar para cargar los últimos precios reales en el backtest.</string>
     <string name="bt_fee_note">No incluye comisiones ni impuestos.</string>
     <string name="bt_badge_hold">En cartera</string>
     <string name="bt_badge_hit1r">+1R alcanzado</string>
