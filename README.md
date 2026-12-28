@@ -1,0 +1,84 @@
+# 테스타 투자노트 (Testa Trading Note)
+
+일본 슈퍼개미 테스타의 매매법(5·25·75일 이평선 · 3:1 손익비)을 정리한 **안드로이드 학습·기록 앱**입니다.
+공개 시장 데이터를 실제로 조회해 정리한 참고용 도구이며, 테스타 본인·공식 제휴 앱이 아닙니다.
+투자 판단과 책임은 본인에게 있습니다.
+
+- 앱 이름: 테스타 투자노트 (기본 영어: Testa Trading Note, 日本語: テスタ投資ノート)
+- 패키지: `com.jootaanim.testanote` · 버전 `1.0.0` (versionCode 1) · minSdk 26 / targetSdk 36
+- 웹: https://jootaanim.github.io/testa-note/ · [문의](https://jootaanim.github.io/testa-note/contact.html) · [개인정보처리방침](https://jootaanim.github.io/testa-note/privacy-policy.html)
+- 문의: 운영자 `psdus` · psdus0331@gmail.com
+
+## 기능
+
+| 탭 | 내용 |
+|---|---|
+| 종목 | 10개 시장(한국·일본·미국·대만·브라질·독일·프랑스·스페인·인도네시아·베트남) 선택 칩, 기기 언어에 맞는 시장 자동 선택, 필터(전체/완벽 일치/근접), 종목 카드 → 나라별 증권 사이트 바로가기, `계산기에 넣기`, 티커 검색 |
+| 백테스트 | 추천 회차별 일별 수익률(한국 1회차: 2026-12-24 종가 → 2026-12-28 장중 13:19), 원금 입력, 동일비중 포트폴리오 수익률·평가손익·MFE/MAE, 상태 배지, Canvas 차트, 수동 일별 가격 추가/수정/삭제 |
+| 원칙 | 매수 전 7항목 인터랙티브 체크리스트(진행률·초기화), A. 5·25·75일 정형화 룰, B. 일본 원문 인터뷰 실전 원칙 7가지, 사실 보완 안내, 원문 출처 |
+| 계산기 | 총 계좌·허용 손실 %·진입가·손절가·저항대(선택) → 최대 허용 손실액, 손절폭, 권장 수량, 투입금(%), +1R 본전선, +3R 목표가, 예상 수익금, 저항대 절반 익절 안내 |
+
+- 상단 헤더 ⓘ 버튼 → `문의하기 / 앱 정보` 화면(운영자 psdus, 이메일 mailto·복사, 문의 페이지, 개인정보처리방침, 투자 주의·비공식 안내)
+- 10개 언어: en(기본), ko, ja, zh-TW, es, pt-BR, de, fr, id, vi + `locales_config.xml`
+- Google AdMob 배너: 루트 세로 3단 `Column`(본문 weight=1 / 배너 슬롯 / 하단 탭바 60dp) — 배너 로드 전후 모두 본문·탭바를 가리지 않음
+- 모든 입력·설정은 기기 내부 SharedPreferences에만 저장, 서버 없음
+
+## 시장별 데이터 기준
+
+| 시장 | 기준일 | 통화/단위 | 후보 수 | 완벽/근접 | 비고 |
+|---|---|---|---|---|---|
+| KR | 2026-12-24 종가 | 원 | 67 | 1 / 2 | 2026-12-24 종가 검증 완료, 12-28 13:19 장중 스냅샷 |
+| JP | 2026-12-28 종가 | 円 | 71 | 0 / 3 | Yahoo Finance 일봉 |
+| US | 2026-12-24 종가 | $ | 91 | 0 / 3 | 〃 |
+| TW | 2026-12-28 종가 | NT$ | 155 | 0 / 2 | 〃 |
+| BR | 2026-12-23 종가 | R$ | 116 | 0 / 1 | 조건 충족 1개뿐 → 티커 검색 안내 |
+| DE | 2026-12-23 종가 | € | 56 | 1 / 2 | 〃 |
+| FR | 2026-12-24 종가 | € | 47 | 0 / 3 | 〃 |
+| ES | 2026-12-24 종가 | € | 42 | 1 / 2 | 〃 |
+| ID | 2026-12-28 종가 | Rp | 129 | 0 / 3 | 〃 |
+| VN | 2026-12-28 종가 | ₫ | 137 | 0 / 2 | TradingView 링크 |
+
+가격은 모두 실제 조회값이며 지어낸 수치는 없습니다. 추천일이 최신 거래일인 해외 시장은 추천 이후 추적일이 없어 수익률 0.00%·`보유 중`으로 표시하고, 수동 가격을 추가하면 추적을 시작합니다.
+
+## 빌드 · 테스트
+
+```bash
+export JAVA_HOME=... ANDROID_HOME=... ANDROID_SDK_ROOT=...
+./gradlew testDebugUnitTest testReleaseUnitTest --no-daemon
+./gradlew assembleDebug --no-daemon
+RELEASE_SIGNING_PROPERTIES=/path/to/keystore.properties ./gradlew assembleRelease bundleRelease --no-daemon
+```
+
+- Robolectric API 35 · 오프라인 캐시 설정은 `app/build.gradle.kts`의 `testOptions` 참고
+- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면), `BrandingLocaleTest`(브랜드명 0건·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
+- 서명 키와 비밀번호는 저장소에 커밋하지 않습니다(`.gitignore`의 `*.jks`, `keystore.properties`).
+
+## 구조
+
+```
+app/src/main/java/com/jootaanim/testanote/
+  TestaApp.kt        루트 3단 레이아웃·헤더·탭바·상태
+  StocksScreen.kt    종목 탭(+시장 칩·검색)
+  BacktestScreen.kt  백테스트 탭(+Canvas 차트)
+  PrinciplesScreen.kt 원칙 탭(체크리스트·룰·출처)
+  CalculatorScreen.kt 계산기 탭
+  ContactScreen.kt   문의하기 / 앱 정보
+  AppData.kt         10개 시장 실제 데이터·원칙·출처
+  TestaCalc.kt       포맷·링크·계산기·백테스트 계산
+  TestaStore.kt      SharedPreferences 저장
+  AdBanner.kt        AdMob 배너 슬롯
+  Theme.kt / Ui.kt   팔레트·공용 UI
+app/src/main/res/values*/strings.xml   10개 언어 (tools/gen_strings.py)
+docs/                GitHub Pages (index · contact · privacy-policy)
+tools/               gen_strings.py · gen_assets.py · gen_feature.py · playstore_listings_10lang.py
+```
+
+## 산출물
+
+- 스토어 자료: `downloads/testa-note-store-v1.0.0/` (`icon-512.png`, `feature-graphic-1024x500.png`, `screenshots/`, `playstore_listings_10lang.json/.md`, `NOTES.md`)
+- 키스토어(로컬 전용): `downloads/testa-note-keystore/` (`testa-note-upload.jks`, `keystore.properties`, `upload_certificate.pem`, `README.txt`)
+
+## 고지
+
+⚠️ 투자 주의 · 참고용으로만 활용해 주세요. 투자 판단과 책임은 본인에게 있습니다.
+※ 본 앱은 테스타 본인 및 공식 제휴 앱이 아닌, 공개된 매매 원칙을 정리한 비공식 학습·기록 도구입니다.

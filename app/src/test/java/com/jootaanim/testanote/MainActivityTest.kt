@@ -1,0 +1,451 @@
+package com.jootaanim.testanote
+
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class MainActivityTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private val ctx: Context get() = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun setUp() {
+        AdBannerTestOverride.reset()
+        ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+    }
+
+    @After
+    fun tearDown() {
+        AdBannerTestOverride.reset()
+        ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+    }
+
+    private fun scrollTo(tag: String) {
+        runCatching { compose.onNodeWithTag(tag).performScrollTo() }
+        compose.waitForIdle()
+    }
+
+    private fun click(tag: String) {
+        scrollTo(tag)
+        val node = compose.onNodeWithTag(tag)
+        val displayed = runCatching { node.assertIsDisplayed() }.isSuccess
+        if (displayed) {
+            node.performClick()
+        } else {
+            // 가로 스크롤 줄 안의 칩처럼 세로 화면 밖에 있는 노드는 시맨틱 클릭(action)으로 누른다.
+            node.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        }
+        compose.waitForIdle()
+    }
+
+    private fun assertShown(tag: String) {
+        scrollTo(tag)
+        compose.onNodeWithTag(tag).assertIsDisplayed()
+    }
+
+    private fun exists(tag: String): Boolean =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+
+    // ───────────── 레이아웃 · 광고 ID ─────────────
+
+    @Test
+    fun layout_verticalColumn_bannerSlotNeverCoversContent() {
+        assertShown("stocks_screen")
+        val content = compose.onNodeWithTag("content_host").getUnclippedBoundsInRoot()
+        val slot = compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot()
+        val bar = compose.onNodeWithTag("bottom_bar").getUnclippedBoundsInRoot()
+        assertEquals("로드 전·실패 시 배너 슬롯 높이 0", 0f, (slot.bottom - slot.top).value, 0.5f)
+        assertTrue("본문이 탭바 위에서 끝난다", content.bottom <= bar.top + 0.5.dp)
+        assertTrue("탭바는 화면 안", bar.bottom.value <= 640f + 0.5f)
+
+        // 배너 로드 상태: 슬롯이 배너 높이만큼 자리를 차지하고 본문은 그만큼 줄어든다.
+        AdBannerTestOverride.forceLoaded = true
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertShown("stocks_screen")
+        val content2 = compose.onNodeWithTag("content_host").getUnclippedBoundsInRoot()
+        val slot2 = compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot()
+        val bar2 = compose.onNodeWithTag("bottom_bar").getUnclippedBoundsInRoot()
+        val slotHeight = slot2.bottom - slot2.top
+        assertTrue("배너 슬롯이 배너 높이(60dp) 이상 차지: $slotHeight", slotHeight >= 60.dp)
+        assertTrue("본문이 배너 위에서 끝난다(겹침 없음)", content2.bottom <= slot2.top + 0.5.dp)
+        assertTrue("배너가 탭바 위에서 끝난다", slot2.bottom <= bar2.top + 0.5.dp)
+        assertEquals(
+            "배너가 차지한 높이만큼 본문이 줄어든다",
+            ((content.bottom - content.top) - (content2.bottom - content2.top)).value,
+            slotHeight.value,
+            1.5f,
+        )
+        assertEquals("탭바는 배너 유무와 무관하게 화면 아래 고정", bar.bottom.value, bar2.bottom.value, 0.5f)
+
+        // 다른 탭에서도 같은 3단 구조
+        click("tab_backtest")
+        assertTrue(compose.onNodeWithTag("content_host").getUnclippedBoundsInRoot().bottom <= compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot().top + 0.5.dp)
+        click("tab_principles")
+        assertTrue(compose.onNodeWithTag("content_host").getUnclippedBoundsInRoot().bottom <= compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot().top + 0.5.dp)
+        click("tab_calc")
+        assertTrue(compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot().bottom <= compose.onNodeWithTag("bottom_bar").getUnclippedBoundsInRoot().top + 0.5.dp)
+    }
+
+    @Test
+    fun admobIds_matchBuildVariant() {
+        val appInfo = ctx.packageManager.getApplicationInfo(ctx.packageName, android.content.pm.PackageManager.GET_META_DATA)
+        val appId = appInfo.metaData?.getString("com.google.android.gms.ads.APPLICATION_ID")
+        val bannerId = ctx.getString(R.string.admob_banner_unit_id)
+        if (BuildConfig.DEBUG) {
+            assertEquals("ca-app-pub-3940256099942544~3347511713", appId)
+            assertEquals("ca-app-pub-3940256099942544/6300978111", bannerId)
+        } else {
+            assertEquals("ca-app-pub-4656291081553950~6287280434", appId)
+            assertEquals("ca-app-pub-4656291081553950/3083008926", bannerId)
+        }
+    }
+
+    @Test
+    fun manifest_declaresAdMobPermissionsOnly() {
+        val perms = ctx.packageManager
+            .getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+            .requestedPermissions?.toList() ?: emptyList()
+        assertTrue(perms.contains("android.permission.INTERNET"))
+        assertTrue(perms.contains("android.permission.ACCESS_NETWORK_STATE"))
+        assertTrue(perms.contains("com.google.android.gms.permission.AD_ID"))
+        assertFalse("알림 권한 없음", perms.contains("android.permission.POST_NOTIFICATIONS"))
+        assertFalse("부팅 수신 없음", perms.contains("android.permission.RECEIVE_BOOT_COMPLETED"))
+    }
+
+    // ───────────── 종목 탭 ─────────────
+
+    @Test
+    fun stocksTab_showsIntroDisclaimerThreeStocksAndFilter() {
+        assertShown("stocks_screen")
+        compose.onNodeWithTag("header_title").assertTextContains("테스타 투자노트")
+        compose.onNodeWithTag("stocks_intro").assertTextContains("일본 슈퍼개미 테스타의 매매법")
+        compose.onNodeWithTag("stocks_disclaimer").assertTextContains("참고용으로만 활용해 주세요", substring = true)
+        compose.onNodeWithTag("stocks_disclaimer").assertTextContains("투자 판단과 책임은 본인에게 있습니다", substring = true)
+        assertShown("stock_card_018260")
+        assertShown("stock_card_086280")
+        assertShown("stock_card_218410")
+        compose.onNodeWithTag("stock_price_018260").assertTextContains("305,500원")
+        compose.onNodeWithTag("stock_site_018260").assertTextContains("네이버 증권 ↗")
+        compose.onNodeWithTag("stock_badge_018260").assertTextContains("완벽 일치", substring = true)
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-24", substring = true)
+        compose.onNodeWithTag("stocks_meta").assertTextContains("후보 67개", substring = true)
+
+        // 필터: 완벽 일치 → 1개, 근접 → 2개, 전체 → 3개
+        click("filter_perfect")
+        assertShown("stock_card_018260")
+        assertFalse(exists("stock_card_086280"))
+        assertFalse(exists("stock_card_218410"))
+        click("filter_near")
+        assertFalse(exists("stock_card_018260"))
+        assertShown("stock_card_086280")
+        assertShown("stock_card_218410")
+        click("filter_all")
+        assertShown("stock_card_018260")
+        assertShown("stock_card_086280")
+    }
+
+    @Test
+    fun marketChips_switchAndPersist_siteBadgeAndDataFollow() {
+        val store = TestaStore(ctx)
+        assertEquals(Market.KR, store.selectedMarket())
+
+        click("market_chip_JP")
+        assertEquals(Market.JP, store.selectedMarket())
+        assertShown("stock_card_5108")
+        compose.onNodeWithTag("stock_site_5108").assertTextContains("Yahoo! 파이낸스 재팬 ↗")
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-28", substring = true)
+        assertFalse(exists("stock_card_018260"))
+        click("market_chip_US")
+        assertShown("stock_card_RTX")
+        assertShown("stock_card_MA")
+        assertShown("stock_card_GE")
+        compose.onNodeWithTag("stock_price_RTX").assertTextContains("$211.38")
+        compose.onNodeWithTag("stock_site_RTX").assertTextContains("Yahoo 파이낸스 ↗")
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-24", substring = true)
+
+        click("market_chip_BR")
+        assertShown("stock_card_VIVT3")
+        assertShown("picks_few")
+        compose.onNodeWithTag("stock_price_VIVT3").assertTextContains("R$36.10")
+
+        click("market_chip_VN")
+        assertShown("stock_card_VJC")
+        assertShown("stock_card_PET")
+        compose.onNodeWithTag("stock_site_VJC").assertTextContains("TradingView ↗")
+        compose.onNodeWithTag("stock_price_VJC").assertTextContains("141,000₫")
+
+        // 재생성 후에도 선택한 시장이 유지된다
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertShown("stock_card_VJC")
+        assertEquals(Market.VN, TestaStore(ctx).selectedMarket())
+
+        // 검색창으로 다른 티커를 입력해 열기
+        compose.onNodeWithTag("stocks_search_input").performTextInput("vnm")
+        click("btn_search_open")
+        assertFalse(exists("search_error"))
+        compose.onNodeWithTag("stocks_search_input").performTextReplacement("한글")
+        click("btn_search_open")
+        assertShown("search_error")
+    }
+
+    @Test
+    fun useInCalculator_fillsEntryStopAndNavigates() {
+        click("stock_calc_018260")
+        assertShown("calc_screen")
+        compose.onNodeWithTag("calc_context").assertTextContains("삼성에스디에스", substring = true)
+        compose.onNodeWithTag("calc_entry").assertTextContains("305,500")
+        compose.onNodeWithTag("calc_stop").assertTextContains("267,000")
+        compose.onNodeWithTag("calc_qty").assertTextContains("5주")
+        compose.onNodeWithTag("calc_invest").assertTextContains("1,527,500원")
+        compose.onNodeWithTag("calc_weight").assertTextContains("15.3%", substring = true)
+        compose.onNodeWithTag("calc_max_loss").assertTextContains("200,000원")
+        compose.onNodeWithTag("calc_stop_pct").assertTextContains("12.6%")
+        compose.onNodeWithTag("calc_r1").assertTextContains("344,000원")
+        compose.onNodeWithTag("calc_target").assertTextContains("421,000원")
+        compose.onNodeWithTag("calc_profit").assertTextContains("577,500원")
+        compose.onNodeWithTag("calc_ratio_badge").assertTextContains("3 : 1", substring = true)
+    }
+
+    @Test
+    fun calculator_validationLimitAndResistance() {
+        click("tab_calc")
+        assertShown("calc_screen")
+        compose.onNodeWithTag("calc_hint").assertTextContains("진입가와 손절가를 입력하면", substring = true)
+
+        compose.onNodeWithTag("calc_entry").performTextReplacement("10000")
+        compose.onNodeWithTag("calc_stop").performTextReplacement("12000")
+        compose.waitForIdle()
+        compose.onNodeWithTag("calc_hint").assertTextContains("손절가는 진입가보다 낮아야", substring = true)
+
+        compose.onNodeWithTag("calc_stop").performTextReplacement("9000")
+        compose.waitForIdle()
+        // R=1,000 · maxLoss=200,000 → 200주 (afford 1000주)
+        compose.onNodeWithTag("calc_qty").assertTextContains("200주")
+        compose.onNodeWithTag("calc_target").assertTextContains("13,000원")
+
+        compose.onNodeWithTag("calc_resist").performTextReplacement("11000")
+        compose.waitForIdle()
+        assertShown("calc_resist_warn")
+        compose.onNodeWithTag("calc_resist_warn").assertTextContains("절반", substring = true)
+
+        compose.onNodeWithTag("calc_resist").performTextReplacement("20000")
+        compose.waitForIdle()
+        assertShown("calc_resist_ok")
+        assertFalse(exists("calc_resist_warn"))
+
+        // 허용 손실이 1주당 손절폭보다 작으면 0주 안내 (손실 0.01%=1,000원 < R=2,000원)
+        compose.onNodeWithTag("calc_stop").performTextReplacement("8000")
+        compose.onNodeWithTag("calc_loss_pct").performTextReplacement("0.01")
+        compose.waitForIdle()
+        compose.onNodeWithTag("calc_limit_note").assertTextContains("0주", substring = true)
+        compose.onNodeWithTag("calc_qty").assertTextContains("0주")
+    }
+
+    // ───────────── 원칙 탭 ─────────────
+
+    @Test
+    fun checklist_togglePersistProgressAndReset() {
+        click("tab_principles")
+        assertShown("principles_screen")
+        compose.onNodeWithTag("principles_disclaimer").assertTextContains("참고용으로만", substring = true)
+        compose.onNodeWithTag("checklist_progress").assertTextContains("0 / 7 확인 완료")
+
+        click("check_1")
+        compose.onNodeWithTag("checklist_progress").assertTextContains("1 / 7 확인 완료")
+        assertTrue(TestaStore(ctx).isChecked(1))
+        assertFalse(exists("checklist_done"))
+
+        for (i in 2..7) click("check_$i")
+        compose.onNodeWithTag("checklist_progress").assertTextContains("7 / 7 확인 완료")
+        assertShown("checklist_done")
+
+        // 재생성 후에도 유지
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        click("tab_principles")
+        compose.onNodeWithTag("checklist_progress").assertTextContains("7 / 7 확인 완료")
+
+        // 초기화
+        click("btn_checklist_reset")
+        compose.onNodeWithTag("checklist_progress").assertTextContains("0 / 7 확인 완료")
+        assertEquals(0, TestaStore(ctx).checkedCount())
+        assertFalse(exists("checklist_done"))
+
+        // 규칙·사실 보완·출처
+        assertShown("rules_a")
+        assertShown("rules_b")
+        compose.onNodeWithText("A. 5·25·75일 정형화 룰", substring = true).assertExists()
+        compose.onNodeWithText("B. 일본 원문 인터뷰 실전 원칙", substring = true).assertExists()
+        assertShown("fact_box")
+        assertShown("source_1")
+        assertShown("source_3")
+    }
+
+    // ───────────── 백테스트 탭 ─────────────
+
+    @Test
+    fun backtest_krOverview_manualAddEditDeleteValidationReset() {
+        click("tab_backtest")
+        assertShown("backtest_screen")
+        compose.onNodeWithTag("bt_disclaimer").assertTextContains("참고용으로만", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-24", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("13:19 기준", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("12/25", substring = true)
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-0.36%")
+        compose.onNodeWithTag("bt_pnl").assertTextContains("-36,457원")
+        compose.onNodeWithTag("bt_value").assertTextContains("9,963,543원")
+        compose.onNodeWithTag("bt_mfe").assertTextContains("-0.36%", substring = true)
+        compose.onNodeWithTag("bt_mae").assertTextContains("-0.36%", substring = true)
+        assertShown("bt_stock_018260")
+        assertShown("bt_stock_218410")
+        assertShown("bt_chart")
+        assertShown("bt_day_2026-12-24")
+        assertShown("bt_day_2026-12-28")
+        assertFalse(exists("bt_no_track"))
+
+        // 유효성 검사: 잘못된 날짜
+        compose.onNodeWithTag("bt_date_input").performTextReplacement("2026-13-99")
+        click("btn_bt_save")
+        compose.onNodeWithTag("bt_msg").assertTextContains("YYYY-MM-DD", substring = true)
+        // 추천일 당일·이전
+        compose.onNodeWithTag("bt_date_input").performTextReplacement("2026-12-24")
+        click("btn_bt_save")
+        compose.onNodeWithTag("bt_msg").assertTextContains("추천일(2026-12-24) 다음 날짜부터", substring = true)
+        // 가격 누락
+        compose.onNodeWithTag("bt_date_input").performTextReplacement("2026-12-29")
+        click("btn_bt_save")
+        compose.onNodeWithTag("bt_msg").assertTextContains("삼성에스디에스 가격을 숫자로", substring = true)
+
+        // 수동 추가
+        compose.onNodeWithTag("bt_price_018260").performTextInput("310000")
+        compose.onNodeWithTag("bt_price_086280").performTextInput("240000")
+        compose.onNodeWithTag("bt_price_218410").performTextInput("95000")
+        click("btn_bt_save")
+        compose.onNodeWithTag("bt_msg").assertTextContains("2026-12-29 가격을 저장했어요", substring = true)
+        assertShown("bt_day_2026-12-29")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+3.16%")
+        assertEquals(1, TestaStore(ctx).manualDays(Market.KR).size)
+        assertEquals(310000.0, TestaStore(ctx).manualDays(Market.KR)["2026-12-29"]!!["018260"]!!, 0.001)
+
+        // 같은 날짜 다시 저장 → 수정
+        compose.onNodeWithTag("bt_price_018260").performTextInput("320000")
+        compose.onNodeWithTag("bt_price_086280").performTextInput("240000")
+        compose.onNodeWithTag("bt_price_218410").performTextInput("95000")
+        click("btn_bt_save")
+        compose.onNodeWithTag("bt_day_price_018260_2026-12-29", useUnmergedTree = true).assertTextContains("320,000원")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+4.25%")
+
+        // 삭제
+        click("bt_delete_2026-12-29")
+        compose.onNodeWithTag("bt_msg").assertTextContains("2026-12-29 수동 가격을 삭제했어요", substring = true)
+        assertFalse(exists("bt_day_2026-12-29"))
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-0.36%")
+        assertTrue(TestaStore(ctx).manualDays(Market.KR).isEmpty())
+
+        // 추가 후 초기화
+        compose.onNodeWithTag("bt_date_input").performTextReplacement("2026-12-30")
+        compose.onNodeWithTag("bt_price_018260").performTextReplacement("310000")
+        compose.onNodeWithTag("bt_price_086280").performTextReplacement("240000")
+        compose.onNodeWithTag("bt_price_218410").performTextReplacement("95000")
+        click("btn_bt_save")
+        assertShown("bt_day_2026-12-30")
+        click("btn_bt_reset")
+        compose.onNodeWithTag("bt_msg").assertTextContains("모두 지웠어요", substring = true)
+        assertFalse(exists("bt_day_2026-12-30"))
+        click("btn_bt_reset")
+        compose.onNodeWithTag("bt_msg").assertTextContains("지울 수동 가격이 없어요", substring = true)
+    }
+
+    @Test
+    fun backtest_marketSwitch_otherMarketsHaveNoFabricatedTrackData() {
+        click("tab_backtest")
+        click("bt_market_chip_US")
+        assertShown("bt_no_track")
+        assertShown("bt_stock_RTX")
+        assertShown("bt_stock_MA")
+        assertShown("bt_stock_GE")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("0.00%")
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-24", substring = true)
+        compose.onNodeWithTag("bt_principal_input").assertTextContains("10,000.00")
+
+        // 원금 변경 → 평가금액·손익 반영
+        compose.onNodeWithTag("bt_principal_input").performTextReplacement("20000")
+        compose.waitForIdle()
+        assertEquals(20000.0, TestaStore(ctx).principal(Market.US), 0.001)
+
+        // 수동 가격 추가 → 추적 시작
+        compose.onNodeWithTag("bt_date_input").performTextReplacement("2026-12-28")
+        compose.onNodeWithTag("bt_price_RTX").performTextReplacement("220")
+        compose.onNodeWithTag("bt_price_MA").performTextReplacement("700")
+        compose.onNodeWithTag("bt_price_GE").performTextReplacement("370")
+        click("btn_bt_save")
+        assertShown("bt_day_2026-12-28")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+2.98%")
+        assertFalse(exists("bt_no_track"))
+
+        // 시장을 바꾸면 그 시장의 저장분만 보인다
+        click("bt_market_chip_KR")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-0.36%")
+        assertShown("bt_day_2026-12-24")
+        click("bt_market_chip_US")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+2.98%")
+    }
+
+    // ───────────── 문의하기 / 앱 정보 ─────────────
+
+    @Test
+    fun contactScreen_showsOperatorEmailDisclaimerUnofficialAndCopy() {
+        click("btn_info")
+        assertShown("contact_screen")
+        compose.onNodeWithTag("contact_operator").assertTextContains("psdus", substring = true)
+        compose.onNodeWithTag("contact_email").assertTextContains("psdus0331@gmail.com")
+        compose.onNodeWithTag("contact_disclaimer").assertTextContains("참고용으로만 활용해 주세요", substring = true)
+        compose.onNodeWithTag("contact_disclaimer").assertTextContains("투자 판단과 책임은 본인에게 있습니다", substring = true)
+        compose.onNodeWithTag("contact_unofficial").assertTextContains("테스타 본인 및 공식 제휴 앱이 아닌", substring = true)
+        assertShown("btn_email_open")
+        assertShown("btn_contact_page")
+        assertShown("btn_privacy_page")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.0")
+
+        click("btn_email_copy")
+        assertShown("contact_email_copied")
+
+        click("contact_close")
+        compose.waitForIdle()
+        assertFalse(exists("contact_screen"))
+        assertShown("stocks_screen")
+    }
+}

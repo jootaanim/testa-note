@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 테스타 투자노트 기본(en) 문자열 — tools/gen_strings.py 로 생성 -->
+    <string name="app_name">Testa Trading Note</string>
+    <string name="app_subtitle">5·25·75 moving averages, 3:1 risk/reward &amp; backtest</string>
+    <string name="tab_stocks">Stocks</string>
+    <string name="tab_backtest">Backtest</string>
+    <string name="tab_principles">Principles</string>
+    <string name="tab_calc">Calculator</string>
+    <string name="contact_title">Contact &amp; App info</string>
+    <string name="contact_close">Close</string>
+    <string name="contact_operator_label">Operator</string>
+    <string name="contact_operator_value">psdus · Independent developer</string>
+    <string name="contact_operator_desc">Investment information &amp; learning journal app. Not an investment adviser or brokerage.</string>
+    <string name="contact_email_label">Email</string>
+    <string name="contact_email_open">Send email</string>
+    <string name="contact_email_copy">Copy</string>
+    <string name="contact_email_copied">Email copied</string>
+    <string name="contact_web_label">Contact page</string>
+    <string name="contact_web_title">Open contact page</string>
+    <string name="contact_privacy_label">Privacy policy</string>
+    <string name="contact_privacy_title">Open privacy policy</string>
+    <string name="contact_note_title">About this app</string>
+    <string name="contact_note_body">This app summarizes publicly available Testa trading principles and helps you keep a trading journal, backtest and position sizing. It is for study and reference only and does not provide investment advice or recommendations.</string>
+    <string name="contact_unofficial">This app is an unofficial study &amp; journal tool that summarizes publicly available trading principles. It is not affiliated with Testa himself or any official app.</string>
+    <string name="disclaimer_line">⚠️ Disclaimer · For reference only. All investment decisions and risks are your own.</string>
+    <string name="intro_badge">Japanese super-investor Testa\'s trading rules</string>
+    <string name="intro_sub">5·25·75-day moving averages · 3:1 risk/reward · daily tracking</string>
+    <string name="market_kr">Korea</string>
+    <string name="market_jp">Japan</string>
+    <string name="market_us">US</string>
+    <string name="market_tw">Taiwan</string>
+    <string name="market_br">Brazil</string>
+    <string name="market_de">Germany</string>
+    <string name="market_fr">France</string>
+    <string name="market_es">Spain</string>
+    <string name="market_id">Indonesia</string>
+    <string name="market_vn">Vietnam</string>
+    <string name="site_naver">Naver Finance</string>
+    <string name="site_yahoo_jp">Yahoo! Finance Japan</string>
+    <string name="site_yahoo_us">Yahoo Finance</string>
+    <string name="site_yahoo_tw">Yahoo! Taiwan Finance</string>
+    <string name="site_yahoo_es">Yahoo Finance Spain</string>
+    <string name="site_yahoo_br">Yahoo Finance Brazil</string>
+    <string name="site_yahoo_de">Yahoo Finance Germany</string>
+    <string name="site_yahoo_fr">Yahoo Finance France</string>
+    <string name="site_yahoo_id">Yahoo Finance</string>
+    <string name="site_tradingview">TradingView</string>
+    <string name="site_badge">%1$s ↗</string>
+    <string name="stocks_asof">Basis: %1$s close (retrieved %2$s)</string>
+    <string name="stocks_status_note">Not updated automatically every day. Ask Pickle to update the list when you want the latest data.</string>
+    <string name="stocks_meta">Screened %1$d candidates · perfect %2$d · near %3$d</string>
+    <string name="market_verified_kr">Verified 2026-12-24 close screening</string>
+    <string name="filter_all">All</string>
+    <string name="filter_perfect">Perfect match</string>
+    <string name="filter_near">Near</string>
+    <string name="badge_perfect">Perfect</string>
+    <string name="badge_near">Near</string>
+    <string name="badge_weak">Weak volume</string>
+    <string name="label_volume">Volume ratio</string>
+    <string name="vol_ratio_fmt">%1$.2fx</string>
+    <string name="label_stop">Stop loss</string>
+    <string name="stop_pct_fmt">Stop width %1$s</string>
+    <string name="label_target">3:1 target</string>
+    <string name="caution_title">Watch-out</string>
+    <string name="note_perfect">Perfect match. Keep your planned entry and stop, and consider taking half off if resistance sits below the 3:1 target.</string>
+    <string name="note_near">Near signal. Re-check the 5-day line recovery, bullish candle and alignment on the chart before entering.</string>
+    <string name="note_weak_vol">Volume is weak. It may be a low-liquidity stock moved by a single large player — wait for volume before entering.</string>
+    <string name="note_below75">The price closed below the 75-day line recently; a fast rebound after that is not a valid entry.</string>
+    <string name="note_trend_ok">5·25·75 alignment holds, but today\'s candle did not fully confirm the entry signal.</string>
+    <string name="empty_filter">No stocks match this filter.</string>
+    <string name="btn_add_to_calc">Use in calculator</string>
+    <string name="picks_few">Only %1$d stocks met the rule in today\'s scan (%2$s). Search any ticker below to open its chart.</string>
+    <string name="search_title">Look up another stock</string>
+    <string name="search_desc">Enter a ticker to open the quote page on %1$s.</string>
+    <string name="search_hint">Ticker (e.g. %1$s)</string>
+    <string name="search_button">Open</string>
+    <string name="search_invalid">Enter a ticker.</string>
+    <string name="stocks_footer_note">All prices are real, retrieved from public market data. Foreign markets are screened from a representative candidate list and may differ from a full-market scan.</string>
+    <string name="rec_note_close">Close recommendation</string>
+    <string name="holiday_kr">12/25 (Christmas) and weekends excluded</string>
+    <string name="note_basis_close">basis close</string>
+    <string name="tag_base">Rec. day</string>
+    <string name="tag_close">Close</string>
+    <string name="tag_live">Intraday</string>
+    <string name="tag_manual">Manual</string>
+    <string name="note_intraday_1319">as of 13:19</string>
+    <string name="note_manual">manual entry</string>
+    <string name="bt_title">Backtest after recommendation</string>
+    <string name="bt_sub">What if you had invested equal weight (1/N) at the recommended close?</string>
+    <string name="bt_round_fmt">Round %1$d · %2$s %3$s</string>
+    <string name="bt_basis_rec">Recommended %1$s %2$s</string>
+    <string name="bt_basis_latest">latest %1$s %2$s (%3$s)</string>
+    <string name="bt_basis_latest_nonote">latest %1$s %2$s</string>
+    <string name="bt_principal_label">Investment amount</string>
+    <string name="bt_port_return">Portfolio total return</string>
+    <string name="bt_pnl">Unrealized P&amp;L</string>
+    <string name="bt_value_label">Value</string>
+    <string name="bt_port_caption">%1$s %2$s basis · Principal %3$s · Equal weight 1/%4$d</string>
+    <string name="bt_mfe">Portfolio MFE (max gain)</string>
+    <string name="bt_mae">Portfolio MAE (max drawdown)</string>
+    <string name="bt_stocks_title">Stock status</string>
+    <string name="bt_stocks_sub">MFE·MAE use daily high·low since the recommendation day. Badges use daily high·low too.</string>
+    <string name="bt_stat_mfe">MFE max gain</string>
+    <string name="bt_stat_mae">MAE max drawdown</string>
+    <string name="bt_levels">Entry %1$s · Stop %2$s · +1R %3$s · 3R target %4$s</string>
+    <string name="bt_no_track">No trading day after the recommendation yet. Add a daily price below to start tracking.</string>
+    <string name="bt_chart_title">Daily return</string>
+    <string name="bt_chart_sub" formatted="false">The 0% dashed line is the recommended close. Thick line = equal-weight portfolio. Tap the chart to inspect a day.</string>
+    <string name="bt_legend_port">Portfolio</string>
+    <string name="bt_tip_fmt">%1$s · Portfolio %2$s (%3$s) · %4$s</string>
+    <string name="bt_days_title">Daily details</string>
+    <string name="bt_days_sub">Trading days only. Days you entered manually are tagged \'Manual\'.</string>
+    <string name="bt_delete_day">Delete this date</string>
+    <string name="bt_form_title">Add / edit a daily price manually</string>
+    <string name="bt_form_sub">Enter closing prices to simulate right away. Re-entering the same date edits it.</string>
+    <string name="bt_date_label">Date (YYYY-MM-DD)</string>
+    <string name="bt_price_label">%1$s price</string>
+    <string name="bt_save">Save prices for this date</string>
+    <string name="bt_reset">Reset</string>
+    <string name="bt_msg_date_invalid">Enter a valid date (YYYY-MM-DD).</string>
+    <string name="bt_msg_date_early">Enter a date after the recommendation day (%1$s).</string>
+    <string name="bt_msg_price_invalid">Enter %1$s price as a number.</string>
+    <string name="bt_msg_saved">%1$s prices saved. Re-entering the same date edits them.</string>
+    <string name="bt_msg_deleted">%1$s manual prices deleted.</string>
+    <string name="bt_msg_reset_done">Deleted all manually entered prices.</string>
+    <string name="bt_msg_reset_none">No manual prices to delete.</string>
+    <string name="bt_auto_note">Not updated automatically every day. Ask Pickle to refresh with the latest real prices when you want.</string>
+    <string name="bt_fee_note">Fees and taxes not included.</string>
+    <string name="bt_badge_hold">Holding</string>
+    <string name="bt_badge_hit1r">+1R reached</string>
+    <string name="bt_badge_hit3r">+3R target reached</string>
+    <string name="bt_badge_stop">Stop hit</string>
+    <string name="checklist_title">Pre-purchase interactive checklist</string>
+    <string name="checklist_progress">%1$d / %2$d checked</string>
+    <string name="checklist_done_badge">Entry conditions met ✅</string>
+    <string name="checklist_reset">Reset</string>
+    <string name="check_1">5&gt;25&gt;75 alignment and all three lines rising</string>
+    <string name="check_2">Volume is sufficient (exclude low-liquidity single-player stocks)</string>
+    <string name="check_3">Pullback below the 5-day line &amp; no close below the 75-day line</string>
+    <string name="check_4">Recovered the 5-day line with a bullish candle today (not a bearish candle!)</string>
+    <string name="check_5">Not a fast surge candle after closing below the 75-day line</string>
+    <string name="check_6">Checked resistance level &amp; partial-exit plan</string>
+    <string name="check_7" formatted="false">Stop price and max loss % per trade fixed in advance</string>
+    <string name="rules_a_title">A. 5·25·75-day rule</string>
+    <string name="rules_a_sub">A simplified version for beginners</string>
+    <string name="rule_a1_title">Trend condition (alignment)</string>
+    <string name="rule_a1_body">5 &gt; 25 &gt; 75-day alignment with all three lines rising (avoid tangled or sideways ranges)</string>
+    <string name="rule_a2_title">Volume condition</string>
+    <string name="rule_a2_body">Confirm meaningful volume inflow during the rise (exclude neglected, low-liquidity stocks)</string>
+    <string name="rule_a3_title">Pullback condition</string>
+    <string name="rule_a3_body">Short-term pullback below the 5-day line (but no close below the 75-day line)</string>
+    <string name="rule_a4_title">Entry timing</string>
+    <string name="rule_a4_body">Enter at the close of the day a bullish candle breaks back above the 5-day line</string>
+    <string name="rule_a5_title">Two entry traps</string>
+    <string name="rule_a5_b1">Even if the close is above the 5-day line, do not enter if the candle is bearish</string>
+    <string name="rule_a5_b2" formatted="false">Do not enter a fast surge candle (even +30%) after a close below the 75-day line during the pullback</string>
+    <string name="rule_a6_title">Stop, target &amp; partial exit</string>
+    <string name="rule_a6_b1">Stop: when the prior pullback low breaks</string>
+    <string name="rule_a6_b2">Target: 3:1 risk/reward or a trailing stop (move to break-even after +1R, then follow each new high)</string>
+    <string name="rule_a6_b3">Partial exit: if resistance from a past big rally sits below the 3:1 target, take half off there first</string>
+    <string name="rule_a7_title">3 checks before buying &amp; position sizing</string>
+    <string name="rule_a7_body" formatted="false">① Why buy ② Where to sell if the reason breaks ③ What % of the account is the max loss per trade</string>
+    <string name="rule_a7_example" formatted="false">e.g. account 10,000,000 · max loss 2% (200,000) → with a 10% stop buy 2,000,000; with a 5% stop buy 4,000,000</string>
+    <string name="rules_b_title">B. Real-world principles from Japanese interviews</string>
+    <string name="rules_b_sub">Principles Testa himself stressed in primary Japanese interviews</string>
+    <string name="rule_b1_title">Expectancy &amp; repeatability</string>
+    <string name="rule_b1_body" formatted="false">Prioritize expectancy (probability × payoff) and repeatability over win rate. He himself cuts losses on 30–40% of trades (half when scalping) — not cutting losses equals unlimited loss.</string>
+    <string name="rule_b2_title">Sell immediately when the reason disappears</string>
+    <string name="rule_b2_body">Entered with the chart, exit with the chart. Do not turn into a value investor after getting stuck, and do not cling to your average purchase price.</string>
+    <string name="rule_b3_title">Sense of discomfort (違和感) check</string>
+    <string name="rule_b3_body">If the price falls or fails to rise despite good news or an upgrade, be alert or exit at once (conversely, not falling on bad news is a bullish sign).</string>
+    <string name="rule_b4_title">Volume credibility &amp; catalyst durability</string>
+    <string name="rule_b4_body">Exclude low-volume stocks moved by a single big player. Distinguish one-off catalysts from ones that fuel earnings for years.</string>
+    <string name="rule_b5_title">Risk limit &amp; shock preparation</string>
+    <string name="rule_b5_body" formatted="false">Simulate past crashes. Cap total drawdown around 10% (never above 20%). No leverage, no all-in, no averaging down.</string>
+    <string name="rule_b6_title">Mental reset</string>
+    <string name="rule_b6_body">Fully reset losses the next day — drop the urge to \'win it back\'.</string>
+    <string name="rule_b7_title">Swing vs medium/long-term</string>
+    <string name="rule_b7_body">Day trading: no overnight loss, focus on news/volatility. Medium/long term: check earnings, durability and dividend stability.</string>
+    <string name="fact_title">Fact-check note</string>
+    <string name="fact_body">In the original Japanese interviews, Testa himself emphasized \'5·25-day defaults + volume/flows + flexible mood trading\'. This note\'s 5·25·75 alignment + 3:1 formula is a beginner-friendly formalization by Korean channels. Apply both with that distinction in mind.</string>
+    <string name="sources_title">Original sources</string>
+    <string name="source_1_name">월가의 매매노트</string>
+    <string name="source_1_meta">YouTube · 2026-12-15</string>
+    <string name="source_2_name">日経CNBC</string>
+    <string name="source_2_meta">“Tell me! Investment Master” aired 2025-07-14</string>
+    <string name="source_3_name">三菱UFJモルガン・スタンレー証券</string>
+    <string name="source_3_meta">Testa-style “How to grow an investment brain” · 2022-12</string>
+    <string name="sources_extra">Also referenced: FX外国為替Online (2023-11/2024-03) · ダイヤモンド・ザイ (2021-05/2025-05) · Forbes JAPAN (2026-10) · 松井証券セミナー (2019-11)</string>
+    <string name="calc_title">Calculation inputs</string>
+    <string name="calc_sub">Sized by stop width, with a 3:1 target.</string>
+    <string name="calc_account">Total account</string>
+    <string name="calc_loss_pct">Max loss per trade</string>
+    <string name="calc_entry">Entry price</string>
+    <string name="calc_stop">Stop price</string>
+    <string name="calc_resist">Resistance (optional)</string>
+    <string name="calc_resist_hint">e.g. 350,000</string>
+    <string name="calc_result_title">Result</string>
+    <string name="calc_ratio_badge">Risk/reward 3 : 1</string>
+    <string name="calc_hint">Enter entry and stop prices to get position size and targets.</string>
+    <string name="calc_qty">Recommended quantity</string>
+    <string name="calc_qty_fmt">%1$s shares</string>
+    <string name="calc_invest">Recommended investment</string>
+    <string name="calc_weight_fmt">of account %1$s</string>
+    <string name="calc_max_loss">Max allowed loss</string>
+    <string name="calc_stop_pct">Stop width</string>
+    <string name="calc_r1">Break-even line (+1R)</string>
+    <string name="calc_target">3:1 target (+3R)</string>
+    <string name="calc_profit">Expected profit (at 3:1 target)</string>
+    <string name="calc_limit_riskqty0">Max loss (%1$s) is smaller than the per-share risk (%2$s), so 0 shares.</string>
+    <string name="calc_limit_afford0">One share (%1$s) costs more than the total account.</string>
+    <string name="calc_limit_zero">No shares can be bought under these conditions.</string>
+    <string name="calc_limit_adjust">Risk limit allows %1$s shares; adjusted to %2$s by the account limit.</string>
+    <string name="calc_err_account">Enter the total account amount.</string>
+    <string name="calc_err_losspct">Enter max loss ％ greater than 0 and up to 100.</string>
+    <string name="calc_err_entry_stop">Enter entry and stop prices to calculate size and targets.</string>
+    <string name="calc_err_stop_ge">Stop price must be lower than the entry price.</string>
+    <string name="calc_resist_err_title">Check resistance</string>
+    <string name="calc_resist_err_text">Resistance %1$s is at or below entry %2$s. Check the value.</string>
+    <string name="calc_resist_warn_title">Take half off at resistance</string>
+    <string name="calc_resist_warn_text">Resistance %1$s is below the 3:1 target %2$s. Take half off there and plan the rest to the 3:1 target.</string>
+    <string name="calc_resist_ok_text">Resistance %1$s is at or above the 3:1 target %2$s, so it does not block the plan.</string>
+    <string name="calc_formula">R = entry − stop. Quantity = max loss ÷ R (rounded down within the account limit).</string>
+    <string name="calc_context">%1$s filled entry and stop. Change the numbers to test other stocks.</string>
+    <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/3083008926</string>
+    <string name="app_version_label" translatable="false">v1.0.0</string>
+    <string name="unit_kr" translatable="false">원</string>
+    <string name="unit_jp" translatable="false">円</string>
+    <string name="unit_us" translatable="false">$</string>
+    <string name="unit_tw" translatable="false">NT$</string>
+    <string name="unit_br" translatable="false">R$</string>
+    <string name="unit_de" translatable="false">€</string>
+    <string name="unit_fr" translatable="false">€</string>
+    <string name="unit_es" translatable="false">€</string>
+    <string name="unit_id" translatable="false">Rp</string>
+    <string name="unit_vn" translatable="false">₫</string>
+</resources>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="테스타 투자노트 — 일본 슈퍼개미 테스타의 매매법(5·25·75일 이평선), 3:1 손익비 계산기, 추천 이후 백테스트. 투자 판단과 책임은 본인에게 있습니다.">
+<title>테스타 투자노트 (Testa Trading Note)</title>
+<style>
+  :root { --ground:#F2F4F6; --card:#FFFFFF; --text:#191F28; --sub:#6B7684; --muted:#8B95A1; --blue:#3182F6; --blue-soft:#E8F3FF; --line:#E5E8EB; --amber-bg:#FFF4E5; --amber-border:#F59E0B; --amber-text:#B45309; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; line-height:1.7; word-break:keep-all; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 36px 18px 72px; }
+  .hero { display:flex; gap:20px; align-items:center; flex-wrap:wrap; background:var(--card); border-radius:26px; padding:26px 24px; box-shadow:0 2px 10px rgba(25,31,40,.04); }
+  .hero img { width:104px; height:104px; border-radius:24px; }
+  h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.02em; }
+  .sub { color:var(--sub); margin:0; font-size:15px; }
+  .card { background:var(--card); border-radius:24px; padding:24px 24px; margin-top:16px; box-shadow:0 2px 10px rgba(25,31,40,.04); }
+  h2 { font-size:19px; margin:0 0 10px; letter-spacing:-.01em; }
+  p, li { font-size:15px; color:#333D4B; }
+  ul { margin:8px 0 0; padding-left:20px; }
+  li { margin:5px 0; }
+  a { color:var(--blue); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .pill { display:inline-block; background:var(--blue-soft); color:#1B64DA; font-weight:700; font-size:13px; padding:5px 12px; border-radius:999px; margin-bottom:10px; }
+  .warn { background:var(--amber-bg); border:2px solid var(--amber-border); color:var(--amber-text); font-weight:700; border-radius:18px; padding:14px 16px; margin-top:16px; font-size:14px; }
+  .links { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .links a { background:var(--blue-soft); color:#1B64DA; font-weight:700; border-radius:999px; padding:9px 16px; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:12px; }
+  .tile { background:var(--ground); border-radius:16px; padding:16px; }
+  .tile strong { display:block; font-size:15px; margin-bottom:4px; }
+  .tile span { color:var(--sub); font-size:13.5px; }
+  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="icon-512.png" alt="테스타 투자노트 아이콘">
+    <div>
+      <div class="pill">테스타 투자노트 v1.0.0</div>
+      <h1>테스타 투자노트</h1>
+      <p class="sub">일본 슈퍼개미 테스타의 매매법 — 5·25·75일 이평선, 3:1 손익비 계산기, 추천 이후 일별 백테스트</p>
+    </div>
+  </div>
+
+  <div class="warn">⚠️ 투자 주의 · 참고용으로만 활용해 주세요. 투자 판단과 책임은 본인에게 있습니다.</div>
+
+  <div class="card">
+    <h2>이 앱은 무엇인가요?</h2>
+    <p>공개된 테스타(テスタ)의 매매 원칙을 정리해 학습·기록을 돕는 <strong>비공식 학습·기록 도구</strong>입니다. 테스타 본인 및 공식 제휴 앱이 아니며, 투자 자문사·증권사가 아닙니다. 투자 권유나 자문을 제공하지 않습니다.</p>
+    <div class="grid">
+      <div class="tile"><strong>📊 종목</strong><span>나라별 시장(한국·일본·미국·대만·브라질·독일·프랑스·스페인·인도네시아·베트남) 선택. 실제 시세로 5·25·75일 룰을 적용한 종목과 국가별 최적 증권 사이트 바로가기(네이버 증권·Yahoo Finance·TradingView 등).</span></div>
+      <div class="tile"><strong>📈 백테스트</strong><span>추천일 종가에 동일비중 투자하면 지금 수익률은? 일별 수익률 그래프·MFE/MAE·상태 배지, 수동 일별 가격 추가·수정·삭제.</span></div>
+      <div class="tile"><strong>📋 원칙</strong><span>매수 전 7항목 인터랙티브 체크리스트, A. 5·25·75일 정형화 룰, B. 일본 원문 인터뷰 실전 원칙 7가지, 사실 보완 안내와 원문 출처.</span></div>
+      <div class="tile"><strong>🧮 계산기</strong><span>총 계좌 금액·허용 손실 %·진입가·손절가·저항대(선택)로 최대 허용 손실액, 손절폭, 권장 수량, 투입금, +1R 본전선, +3R 목표가, 예상 수익금을 계산.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>앱 정보</h2>
+    <ul>
+      <li>앱 이름: 테스타 투자노트 (Testa Trading Note) · 日本語: テスタ投資ノート</li>
+      <li>패키지명: com.jootaanim.testanote · 버전 1.0.0 · Android 8.0(API 26) 이상</li>
+      <li>운영자: psdus (개인 개발자)</li>
+      <li>지원 언어: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt (그 외 언어는 영어로 표시)</li>
+      <li>데이터 저장: 시장 선택, 체크리스트, 투자 원금, 수동 일별 가격은 기기 내부에만 저장됩니다.</li>
+      <li>광고: Google AdMob 배너 광고(하단 전용 슬롯, 본문을 가리지 않는 3단 레이아웃)</li>
+    </ul>
+    <div class="links">
+      <a href="contact.html">문의하기</a>
+      <a href="privacy-policy.html">개인정보처리방침</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>면책 안내</h2>
+    <p>이 앱의 종목·수치·수익률은 공개 시장 데이터를 바탕으로 정리한 참고 자료이며, 미래의 수익을 보장하지 않습니다. 수수료·세금은 반영되지 않았습니다. 종목 추천은 투자 자문이 아니며, 모든 투자 판단과 책임은 이용자 본인에게 있습니다.</p>
+    <p style="font-size:13px;color:var(--muted)">※ 본 앱은 테스타 본인 및 공식 제휴 앱이 아닌, 공개된 매매 원칙을 정리한 비공식 학습·기록 도구입니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>Contact</h2>
+    <p>문의: <a href="mailto:psdus0331@gmail.com">psdus0331@gmail.com</a> · <a href="contact.html">문의 페이지</a></p>
+  </div>
+
+  <footer>© 2026 psdus · 테스타 투자노트</footer>
+</div>
+</body>
+</html>

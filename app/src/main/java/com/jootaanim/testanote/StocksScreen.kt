@@ -1,0 +1,439 @@
+package com.jootaanim.testanote
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+enum class StockFilter(val key: String, val labelRes: Int) {
+    ALL("all", R.string.filter_all),
+    PERFECT("perfect", R.string.filter_perfect),
+    NEAR("near", R.string.filter_near),
+}
+
+@Composable
+fun MarketChipsRow(
+    selected: Market,
+    onSelect: (Market) -> Unit,
+    tagPrefix: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (m in Market.displayOrder) {
+            val spec = AppData.spec(m)
+            PillChip(
+                text = stringResource(spec.nameRes),
+                selected = m == selected,
+                onClick = { onSelect(m) },
+                modifier = Modifier.testTag("${tagPrefix}_${m.id}"),
+            )
+        }
+    }
+}
+
+@Composable
+fun StocksScreen(
+    market: Market,
+    filter: StockFilter,
+    onFilterChange: (StockFilter) -> Unit,
+    onMarketChange: (Market) -> Unit,
+    onUseInCalculator: (StockPick) -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
+    val c = finColors
+    val spec = AppData.spec(market)
+    val siteName = stringResource(spec.siteNameRes)
+    var searchText by remember(market) { mutableStateOf("") }
+    var searchError by remember(market) { mutableStateOf(false) }
+
+    val filtered = spec.picks.filter {
+        when (filter) {
+            StockFilter.ALL -> true
+            StockFilter.PERFECT -> it.match == MatchLevel.PERFECT
+            StockFilter.NEAR -> it.match == MatchLevel.NEAR
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 28.dp)
+            .testTag("stocks_screen"),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // 소개 배지 + 투자 주의 문구
+        FinCard(padding = 18.dp) {
+            Text(
+                text = stringResource(R.string.intro_badge),
+                color = c.text,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold,
+                lineHeight = 24.sp,
+                modifier = Modifier.testTag("stocks_intro"),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.intro_sub),
+                color = c.sub,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+            )
+        }
+        DisclaimerCard(
+            text = stringResource(R.string.disclaimer_line),
+            modifier = Modifier.testTag("stocks_disclaimer"),
+        )
+
+        // 시장 선택 칩
+        MarketChipsRow(
+            selected = market,
+            onSelect = onMarketChange,
+            tagPrefix = "market_chip",
+            modifier = Modifier.testTag("market_chips"),
+        )
+
+        // 기준일 안내 카드
+        FinCard(padding = 18.dp) {
+            Text(
+                text = stringResource(R.string.stocks_asof, spec.asOfDate, spec.retrievedDate),
+                color = c.text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("stocks_asof"),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.stocks_status_note),
+                color = c.sub,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(
+                        R.string.stocks_meta,
+                        spec.candidatesCount,
+                        spec.perfectCount,
+                        spec.nearCount,
+                    ),
+                    color = c.sub,
+                    fontSize = 12.5.sp,
+                    modifier = Modifier.weight(1f).testTag("stocks_meta"),
+                )
+            }
+            if (spec.verifiedNoteRes != null) {
+                Spacer(Modifier.height(8.dp))
+                SmallBadge(
+                    text = stringResource(spec.verifiedNoteRes),
+                    fg = c.green,
+                    bg = c.greenSoft,
+                    modifier = Modifier.testTag("stocks_verified"),
+                )
+            }
+        }
+
+        // 필터 칩
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (f in StockFilter.entries) {
+                PillChip(
+                    text = stringResource(f.labelRes),
+                    selected = f == filter,
+                    onClick = { onFilterChange(f) },
+                    modifier = Modifier.testTag("filter_${f.key}"),
+                )
+            }
+        }
+
+        // 종목 카드
+        if (filtered.isEmpty()) {
+            Text(
+                text = stringResource(R.string.empty_filter),
+                color = c.sub,
+                fontSize = 13.5.sp,
+                modifier = Modifier.padding(vertical = 12.dp).testTag("stocks_empty"),
+            )
+        } else {
+            for (pick in filtered) {
+                StockCard(
+                    market = market,
+                    spec = spec,
+                    pick = pick,
+                    siteName = siteName,
+                    onOpenUrl = { onOpenUrl(StockLinks.quoteUrl(market, pick.code)) },
+                    onUseInCalculator = { onUseInCalculator(pick) },
+                )
+            }
+        }
+
+        if (spec.picks.size < 3) {
+            Text(
+                text = stringResource(R.string.picks_few, spec.picks.size, spec.asOfDate),
+                color = c.sub,
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+                modifier = Modifier.testTag("picks_few"),
+            )
+        }
+
+        // 다른 종목 검색
+        FinCard(padding = 18.dp) {
+            Text(
+                text = stringResource(R.string.search_title),
+                color = c.text,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.search_desc, siteName),
+                color = c.sub,
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FinTextField(
+                    value = searchText,
+                    onValueChange = {
+                        searchText = it.uppercase()
+                        searchError = false
+                    },
+                    hint = stringResource(R.string.search_hint, spec.searchExample),
+                    modifier = Modifier.weight(1f).testTag("stocks_search_input"),
+                    keyboardType = KeyboardType.Ascii,
+                )
+                Spacer(Modifier.width(8.dp))
+                FinButton(
+                    text = stringResource(R.string.search_button),
+                    onClick = {
+                        if (StockLinks.isPlausibleTicker(searchText)) {
+                            onOpenUrl(StockLinks.quoteUrl(market, searchText))
+                        } else {
+                            searchError = true
+                        }
+                    },
+                    modifier = Modifier.testTag("btn_search_open"),
+                    compact = true,
+                )
+            }
+            if (searchError) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.search_invalid),
+                    color = c.up,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag("search_error"),
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.stocks_footer_note),
+            color = c.muted,
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            modifier = Modifier.padding(horizontal = 4.dp).testTag("stocks_footer_note"),
+        )
+    }
+}
+
+@Composable
+private fun StockCard(
+    market: Market,
+    spec: MarketSpec,
+    pick: StockPick,
+    siteName: String,
+    onOpenUrl: () -> Unit,
+    onUseInCalculator: () -> Unit,
+) {
+    val c = finColors
+    FinCard(modifier = Modifier.testTag("stock_card_${pick.code}")) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+        ) {
+            // 종목명 + 코드 + 증권사 배지 → 클릭 시 국가별 증권 사이트 열기
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable { onOpenUrl() }
+                    .testTag("stock_link_${pick.code}")
+                    .padding(vertical = 2.dp),
+            ) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = pick.name,
+                        color = c.text,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        lineHeight = 23.sp,
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        text = pick.code,
+                        color = c.sub,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                SmallBadge(
+                    text = stringResource(R.string.site_badge, siteName),
+                    fg = c.blueDeep,
+                    bg = c.blueSoft,
+                    modifier = Modifier.testTag("stock_site_${pick.code}"),
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                when (pick.match) {
+                    MatchLevel.PERFECT -> SmallBadge(
+                        text = "● " + stringResource(R.string.badge_perfect),
+                        fg = c.green,
+                        bg = c.greenSoft,
+                        modifier = Modifier.testTag("stock_badge_${pick.code}"),
+                    )
+                    MatchLevel.NEAR -> SmallBadge(
+                        text = "● " + stringResource(R.string.badge_near),
+                        fg = c.amberText,
+                        bg = c.amberBg,
+                        modifier = Modifier.testTag("stock_badge_${pick.code}"),
+                    )
+                }
+                if (pick.weakVolume) {
+                    Spacer(Modifier.height(4.dp))
+                    SmallBadge(
+                        text = stringResource(R.string.badge_weak),
+                        fg = c.amberText,
+                        bg = c.amberBg,
+                        modifier = Modifier.testTag("stock_badge_weak_${pick.code}"),
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = moneyText(spec, pick.entry),
+                color = c.text,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.testTag("stock_price_${pick.code}"),
+            )
+            Spacer(Modifier.width(9.dp))
+            Text(
+                text = Fmt.formatSignedPct(pick.changePct),
+                color = if (pick.changePct > 0) c.up else if (pick.changePct < 0) c.down else c.sub,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(c.fill)
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.label_volume), color = c.sub, fontSize = 11.5.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = stringResource(R.string.vol_ratio_fmt, pick.volRatio),
+                    color = if (pick.weakVolume) c.amberText else c.text,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.label_stop), color = c.sub, fontSize = 11.5.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = moneyText(spec, pick.stop),
+                    color = c.text,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.stop_pct_fmt,
+                        Fmt.formatPct((pick.entry - pick.stop) / pick.entry * 100.0),
+                    ),
+                    color = c.sub,
+                    fontSize = 11.sp,
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.label_target), color = c.sub, fontSize = 11.5.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = moneyText(spec, pick.target),
+                    color = c.text,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.caution_title) + " · " + stringResource(stockNoteRes(pick)),
+            color = c.sub,
+            fontSize = 12.5.sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.testTag("stock_note_${pick.code}"),
+        )
+
+        Spacer(Modifier.height(12.dp))
+        FinButton(
+            text = stringResource(R.string.btn_add_to_calc),
+            onClick = onUseInCalculator,
+            modifier = Modifier.fillMaxWidth().testTag("stock_calc_${pick.code}"),
+        )
+    }
+}

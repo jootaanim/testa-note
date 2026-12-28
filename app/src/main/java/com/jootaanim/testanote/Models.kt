@@ -1,0 +1,164 @@
+package com.jootaanim.testanote
+
+import java.util.Locale
+
+/** 나라별 시장 — 앱 상단 시장 선택 칩과 종목·백테스트 데이터의 단위. */
+enum class Market(val id: String) {
+    KR("KR"),
+    JP("JP"),
+    US("US"),
+    TW("TW"),
+    BR("BR"),
+    DE("DE"),
+    FR("FR"),
+    ES("ES"),
+    ID("ID"),
+    VN("VN");
+
+    companion object {
+        val displayOrder: List<Market> = listOf(KR, JP, US, TW, BR, DE, FR, ES, ID, VN)
+        fun fromId(id: String?): Market? = entries.firstOrNull { it.id == id }
+    }
+}
+
+enum class MatchLevel { PERFECT, NEAR }
+
+/** 테스타 5·25·75일 룰로 실제 시세를 걸러 뽑은 종목 1개. */
+data class StockPick(
+    val code: String,
+    val name: String,
+    val entry: Double,
+    val stop: Double,
+    val target: Double,
+    val changePct: Double,
+    val volRatio: Double,
+    val match: MatchLevel,
+    val weakVolume: Boolean = false,
+    val below75: Boolean = false,
+    val notConfirmed: Boolean = false,
+    val ma5: Double? = null,
+)
+
+enum class DayTag { BASE, CLOSE, LIVE, MANUAL }
+
+data class BacktestDay(
+    val date: String,
+    val tag: DayTag,
+    val noteRes: Int? = null,
+    val tradeCount: Int? = null,
+    val prices: Map<String, Double>,
+    val high: Map<String, Double> = emptyMap(),
+    val low: Map<String, Double> = emptyMap(),
+)
+
+data class BacktestSnapshot(
+    val id: String,
+    val market: Market,
+    val round: Int,
+    val recDate: String,
+    val recNoteRes: Int,
+    val holidayNoteRes: Int? = null,
+    val stocks: List<StockPick>,
+    val days: List<BacktestDay>,
+)
+
+/** 시장 1개의 화면용 메타데이터. */
+data class MarketSpec(
+    val market: Market,
+    val nameRes: Int,
+    val siteNameRes: Int,
+    val asOfDate: String,
+    val retrievedDate: String,
+    val unitRes: Int,
+    val prefixUnit: Boolean,
+    val decimals: Int,
+    val trimZeros: Boolean,
+    val defaultPrincipal: Double,
+    val candidatesCount: Int,
+    val perfectCount: Int,
+    val nearCount: Int,
+    val picks: List<StockPick>,
+    val snapshot: BacktestSnapshot,
+    val searchExample: String,
+    val verifiedNoteRes: Int? = null,
+)
+
+/** 계산기 결과. */
+enum class CalcError { NONE, ACCOUNT, LOSS_PCT, ENTRY_STOP, STOP_GE }
+
+enum class LimitMode { NONE, RISK_ZERO, AFFORD_ZERO, ZERO, ADJUSTED }
+
+enum class ResistMode { NONE, CHECK_VALUE, HALF_EXIT, OK }
+
+data class CalcResult(
+    val error: CalcError = CalcError.NONE,
+    val qty: Long = 0,
+    val invested: Double = 0.0,
+    val weightPct: Double = 0.0,
+    val maxLoss: Double = 0.0,
+    val stopPct: Double = 0.0,
+    val r1: Double = 0.0,
+    val target: Double = 0.0,
+    val profit: Double = 0.0,
+    val riskPerShare: Double = 0.0,
+    val limitMode: LimitMode = LimitMode.NONE,
+    val riskQty: Long = 0,
+    val affordQty: Long = 0,
+    val resistMode: ResistMode = ResistMode.NONE,
+    val resist: Double = 0.0,
+)
+
+data class BacktestStockStat(
+    val stock: StockPick,
+    val r1: Double,
+    val mfe: Double?,
+    val mae: Double?,
+    val hitStop: Boolean,
+    val hit1R: Boolean,
+    val hit3R: Boolean,
+    val lastPrice: Double,
+    val lastRet: Double,
+)
+
+data class BacktestDayComputed(
+    val date: String,
+    val tag: DayTag,
+    val noteRes: Int?,
+    val tradeCount: Int?,
+    val prices: Map<String, Double>,
+    val high: Map<String, Double>,
+    val low: Map<String, Double>,
+    val manual: Boolean,
+    val isBase: Boolean,
+    val rets: List<Double>,
+    val port: Double,
+)
+
+data class BacktestData(
+    val days: List<BacktestDayComputed>,
+    val trackDays: List<BacktestDayComputed>,
+    val stats: List<BacktestStockStat>,
+    val latest: BacktestDayComputed?,
+    val portRet: Double,
+    val value: Double,
+    val pnl: Double,
+    val pMfe: Double?,
+    val pMae: Double?,
+)
+
+/** 기기 언어에 맞는 기본 시장. */
+fun defaultMarketForLocale(locale: Locale): Market {
+    val lang = locale.language.lowercase(Locale.ROOT)
+    return when (lang) {
+        "ko" -> Market.KR
+        "ja" -> Market.JP
+        "zh" -> Market.TW
+        "es" -> Market.ES
+        "pt" -> Market.BR
+        "de" -> Market.DE
+        "fr" -> Market.FR
+        "id", "in" -> Market.ID
+        "vi" -> Market.VN
+        else -> Market.US
+    }
+}
