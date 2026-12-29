@@ -17,6 +17,7 @@ import argparse
 import concurrent.futures
 import datetime as dt
 import json
+import math
 import os
 import sys
 import time
@@ -54,6 +55,10 @@ MIN_HISTORY = 75
 PULLBACK_WINDOW = 10   # 직전 눌림 저점(손절가) 탐색 구간
 BELOW75_WINDOW = 10    # 최근 75일선 아래 마감 이력 탐색 구간
 WEAK_VOLUME_RATIO = 0.8
+
+# 누적 히스토리(history): 새 추천이 나와도 이전 회차를 지우지 않고 계속 백테스팅한다.
+HISTORY_MAX_ROUNDS_PER_MARKET = 15   # 시장별로 보존하는 최근 회차 수(오래된 것부터 정리)
+HISTORY_MAX_TRACK_DAYS = 60          # 회차별 일별 종가 추적 최대 거래일(도달하면 동결)
 
 
 class FetchError(Exception):
@@ -351,6 +356,331 @@ def load_previous(out_path: Path):
     return None
 
 
+def is_valid_date_str(value) -> bool:
+    if not isinstance(value, str) or len(value) != 10:
+        return False
+    try:
+        dt.date.fromisoformat(value)
+        return True
+    except ValueError:
+        return False
+
+
+def _finite_number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    f = float(value)
+    return f if math.isfinite(f) else None
+
+
+def history_id(source: str, market: str, as_of: str) -> str:
+    """회차 id — 내장 검증값은 r1-<시장>-<기준일>, 스캔은 scan-<시장>-<기준일>."""
+    return ("r1-" if source == "builtin" else "scan-") + f"{market}-{as_of}"
+
+
+def compact_history_pick(p) -> dict | None:
+    """history에는 백테스팅에 필요한 필드만 담아 크기를 줄인다."""
+    if not isinstance(p, dict):
+        return None
+    ticker = p.get("ticker")
+    name = p.get("name")
+    if not isinstance(ticker, str) or not ticker.strip() or not isinstance(name, str) or not name.strip():
+        return None
+    price = _finite_number(p.get("price"))
+    stop = _finite_number(p.get("stopPrice"))
+    target = _finite_number(p.get("targetPrice"))
+    if price is None or stop is None or target is None:
+        return None
+    if not (price > 0 and 0 < stop < price < target):
+        return None
+    out = {
+        "ticker": ticker.strip(),
+        "name": name.strip(),
+        "price": price,
+        "stopPrice": stop,
+        "targetPrice": target,
+    }
+    for key in ("changePct", "volRatio", "ma5"):
+        v = _finite_number(p.get(key))
+        if v is not None:
+            out[key] = v
+    match = p.get("match")
+    out["match"] = "PERFECT" if isinstance(match, str) and match.upper() == "PERFECT" else "NEAR"
+    return out
+
+
+def normalize_track(raw, n_picks: int) -> list:
+    """track: [{date, close:[..], high:[..], low:[..]}] — 날짜 오름차순, all-or-nothing."""
+    out = []
+    if not isinstance(raw, list):
+        return out
+    seen = set()
+    for day in raw:
+        if not isinstance(day, dict):
+            continue
+        date = day.get("date")
+        if not is_valid_date_str(date) or date in seen:
+            continue
+        row = {"date": date}
+        ok = True
+        for key in ("close", "high", "low"):
+            arr = day.get(key)
+            if not isinstance(arr, list) or len(arr) != n_picks:
+                ok = False
+                break
+            vals = []
+            for v in arr:
+                f = _finite_number(v)
+                if f is None or f <= 0:
+                    ok = False
+                    break
+                vals.append(f)
+            if not ok:
+                break
+            row[key] = vals
+        if not ok:
+            continue
+        seen.add(date)
+        out.append(row)
+    out.sort(key=lambda r: r["date"])
+    return out
+
+
+def normalize_history(raw) -> list:
+    """기존 picks.json의 history를 검증·정규화한다. 깨진 항목은 조용히 버린다."""
+    out = []
+    if not isinstance(raw, list):
+        return out
+    for h in raw:
+        if not isinstance(h, dict):
+            continue
+        market = h.get("market")
+        as_of = h.get("asOfDate")
+        if market not in MARKET_ORDER or not is_valid_date_str(as_of):
+            continue
+        picks = [cp for cp in (compact_history_pick(p) for p in (h.get("picks") or [])) if cp]
+        if not picks:
+            continue
+        source = h.get("source") if h.get("source") in ("builtin", "scan") else "scan"
+        hid = h.get("id") if isinstance(h.get("id"), str) and h.get("id") else history_id(source, market, as_of)
+        candidates = h.get("candidatesCount")
+        qualified = h.get("qualifiedCount")
+        out.append({
+            "id": hid,
+            "market": market,
+            "asOfDate": as_of,
+            "source": source,
+            "note": h.get("note") if isinstance(h.get("note"), str) else "",
+            "updatedAt": h.get("updatedAt") if isinstance(h.get("updatedAt"), str) else "",
+            "candidatesCount": candidates if isinstance(candidates, int) and not isinstance(candidates, bool) else None,
+            "qualifiedCount": qualified if isinstance(qualified, int) and not isinstance(qualified, bool) else None,
+            "picks": picks,
+            "track": normalize_track(h.get("track"), len(picks)),
+        })
+    return out
+
+
+def seed_history_from_markets(prev_markets: dict) -> list:
+    """history가 없는 기존 picks.json이면 지금 markets의 회차를 첫 history 회차로 편입한다."""
+    out = []
+    for market in MARKET_ORDER:
+        entry = prev_markets.get(market)
+        if not isinstance(entry, dict):
+            continue
+        as_of = entry.get("asOfDate")
+        if not is_valid_date_str(as_of):
+            continue
+        picks = [cp for cp in (compact_history_pick(p) for p in (entry.get("picks") or [])) if cp]
+        if not picks:
+            continue
+        candidates = entry.get("candidatesCount")
+        qualified = entry.get("qualifiedCount")
+        out.append({
+            "id": history_id("scan", market, as_of),
+            "market": market,
+            "asOfDate": as_of,
+            "source": "scan",
+            "note": entry.get("note") if isinstance(entry.get("note"), str) else "",
+            "updatedAt": entry.get("updatedAt") if isinstance(entry.get("updatedAt"), str) else "",
+            "candidatesCount": candidates if isinstance(candidates, int) and not isinstance(candidates, bool) else None,
+            "qualifiedCount": qualified if isinstance(qualified, int) and not isinstance(qualified, bool) else None,
+            "picks": picks,
+            "track": [],
+        })
+    return out
+
+
+def upsert_scan_history(history: list, market: str, entry: dict) -> bool:
+    """이번 스캔 결과를 history에 반영한다.
+
+    - 스캔 회차(source=scan) 중 (시장, 기준일)이 이미 있으면 종목·메모만 갱신하고 track은 보존.
+    - 없으면 새 회차로 추가. 조건 충족 종목이 0개인 날은 회차를 만들지 않는다.
+    """
+    as_of = entry.get("asOfDate")
+    if not is_valid_date_str(as_of):
+        return False
+    picks = [cp for cp in (compact_history_pick(p) for p in (entry.get("picks") or [])) if cp]
+    if not picks:
+        return False
+    candidates = entry.get("candidatesCount")
+    qualified = entry.get("qualifiedCount")
+    for h in history:
+        if h["market"] == market and h["source"] == "scan" and h["asOfDate"] == as_of:
+            h["picks"] = picks
+            h["note"] = entry.get("note") if isinstance(entry.get("note"), str) else ""
+            h["updatedAt"] = entry.get("updatedAt") if isinstance(entry.get("updatedAt"), str) else ""
+            h["candidatesCount"] = candidates if isinstance(candidates, int) and not isinstance(candidates, bool) else None
+            h["qualifiedCount"] = qualified if isinstance(qualified, int) and not isinstance(qualified, bool) else None
+            return True
+    history.append({
+        "id": history_id("scan", market, as_of),
+        "market": market,
+        "asOfDate": as_of,
+        "source": "scan",
+        "note": entry.get("note") if isinstance(entry.get("note"), str) else "",
+        "updatedAt": entry.get("updatedAt") if isinstance(entry.get("updatedAt"), str) else "",
+        "candidatesCount": candidates if isinstance(candidates, int) and not isinstance(candidates, bool) else None,
+        "qualifiedCount": qualified if isinstance(qualified, int) and not isinstance(qualified, bool) else None,
+        "picks": picks,
+        "track": [],
+    })
+    return True
+
+
+def _round_sort_key(h: dict):
+    return (h["asOfDate"], 0 if h["source"] == "builtin" else 1, h.get("updatedAt") or "")
+
+
+def prune_history(history: list) -> list:
+    """시장별 최근 HISTORY_MAX_ROUNDS_PER_MARKET개 회차만 남긴다(오래된 회차부터 정리)."""
+    grouped = {}
+    for h in history:
+        grouped.setdefault(h["market"], []).append(h)
+    keep = []
+    for market in MARKET_ORDER:
+        arr = grouped.get(market, [])
+        arr.sort(key=_round_sort_key)
+        keep.extend(arr[-HISTORY_MAX_ROUNDS_PER_MARKET:])
+    return keep
+
+
+def sort_history(history: list) -> list:
+    """시장별 회차 번호(오래된 것 = 1회차)를 매기고, 전체는 최신순으로 정렬한다."""
+    grouped = {}
+    for h in history:
+        grouped.setdefault(h["market"], []).append(h)
+    for arr in grouped.values():
+        arr.sort(key=_round_sort_key)
+        for i, h in enumerate(arr):
+            h["round"] = i + 1
+    order = {m: i for i, m in enumerate(MARKET_ORDER)}
+    out = sorted(history, key=lambda h: order.get(h["market"], 99))
+    out.sort(key=lambda h: (h["asOfDate"], 0 if h["source"] == "builtin" else 1), reverse=True)
+    return out
+
+
+def fetch_chart_for(market: str, code: str, args, worker_idx: int, now: dt.datetime, cache: dict):
+    """히스토리 추적용 일봉 차트 조회(같은 실행 안에서 캐시 재사용). 실패 시 None."""
+    key = (market, code)
+    if key in cache:
+        return cache[key]
+    chart = None
+    for si, suffix in enumerate(SUFFIXES[market]):
+        symbol = code + suffix
+        host = "query1" if (worker_idx + si) % 2 == 0 else "query2"
+        url = (
+            f"https://{host}.finance.yahoo.com/v8/finance/chart/"
+            f"{urllib.parse.quote(symbol)}?interval=1d&range=6mo"
+        )
+        try:
+            payload = http_get_json(url, timeout=args.timeout, retries=args.retries)
+            chart = decode_chart(payload, now)
+            break
+        except Unavailable:
+            continue
+        except FetchError:
+            chart = None
+            break
+    cache[key] = chart
+    return chart
+
+
+def build_track(picks: list, as_of: str, charts: dict, market: str, prev_track: list):
+    """기준일 다음 거래일부터의 종가·고가·저가를 picks 순서 배열로 만든다.
+
+    - 모든 종목의 시세가 있는 날짜만 새로 기록한다(일부만 있으면 이전 정상 기록 유지).
+    - 이전 track에 있던 날짜가 이번 응답에 없으면(장기 이력 등) 그대로 보존한다.
+    - 어느 종목이라도 차트가 없으면 None(호출 쪽에서 이전 track 유지).
+    """
+    codes = [p["ticker"] for p in picks]
+    per_code = {}
+    for code in codes:
+        chart = charts.get(code)
+        if not chart:
+            return None
+        per_code[code] = {b["date"]: b for b in chart["bars"] if b["date"] > as_of}
+    prev_by_date = {}
+    for day in (prev_track or []):
+        if isinstance(day, dict) and is_valid_date_str(day.get("date")):
+            prev_by_date[day["date"]] = day
+    fetched_dates = set()
+    for code in codes:
+        fetched_dates |= set(per_code[code].keys())
+    dates = sorted(set(prev_by_date.keys()) | fetched_dates)
+    dec = DECIMALS[market]
+    out = []
+    for date in dates:
+        if len(out) >= HISTORY_MAX_TRACK_DAYS:
+            break
+        if all(date in per_code[code] for code in codes):
+            out.append({
+                "date": date,
+                "close": [round_to(per_code[code][date]["close"], dec) for code in codes],
+                "high": [round_to(per_code[code][date]["high"], dec) for code in codes],
+                "low": [round_to(per_code[code][date]["low"], dec) for code in codes],
+            })
+        elif date in prev_by_date:
+            out.append(prev_by_date[date])
+    return out
+
+
+def refresh_tracks(history: list, args, now: dt.datetime, chart_cache: dict) -> dict:
+    """모든 history 회차의 추천 종목에 대해 최신 종가 시세(일별)를 갱신한다.
+
+    부분 실패(종목 조회 실패·데이터 없음) 시 그 회차의 이전 정상 track을 그대로 둔다. 예외로 멈추지 않는다.
+    """
+    ok = failed = skipped = 0
+    for idx, h in enumerate(history):
+        prev_track = h.get("track") or []
+        if len(prev_track) >= HISTORY_MAX_TRACK_DAYS:
+            skipped += 1
+            continue
+        market = h["market"]
+        as_of = h["asOfDate"]
+        picks = h["picks"]
+        charts = {}
+        missing = False
+        for pick in picks:
+            chart = fetch_chart_for(market, pick["ticker"], args, idx, now, chart_cache)
+            if not chart:
+                missing = True
+                break
+            charts[pick["ticker"]] = chart
+        if missing:
+            failed += 1
+            continue
+        try:
+            new_track = build_track(picks, as_of, charts, market, prev_track)
+        except Exception:
+            new_track = None
+        if new_track is None:
+            failed += 1
+            continue
+        h["track"] = new_track
+        ok += 1
+    return {"ok": ok, "failed": failed, "skipped": skipped}
+
+
 def carry_stale(prev_market: dict, error: str, now_iso: str) -> dict:
     """실패한 시장은 기존 정상 데이터를 그대로 두고 stale 표시만 단다."""
     base = dict(prev_market) if isinstance(prev_market, dict) else {}
@@ -370,7 +700,7 @@ def carry_stale(prev_market: dict, error: str, now_iso: str) -> dict:
     return entry
 
 
-def scan_market(market: str, candidates: list, args, now: dt.datetime):
+def scan_market(market: str, candidates: list, args, now: dt.datetime, chart_cache: dict | None = None):
     t0 = time.time()
     results = [None] * len(candidates)
     if args.workers <= 1 or len(candidates) <= 1:
@@ -398,6 +728,9 @@ def scan_market(market: str, candidates: list, args, now: dt.datetime):
         if status == "ok":
             # fetch_symbol 은 ("ok", chart, analysis) 를 돌려준다
             ok_rows.append((cand, second, first))
+            # 같은 실행에서 히스토리 추적(track)이 다시 조회하지 않도록 차트를 재사용한다
+            if chart_cache is not None:
+                chart_cache[(market, cand["code"])] = first
         elif status == "fetch_error":
             fetch_errors.append((cand["code"], first))
         else:
@@ -497,6 +830,7 @@ def main():
     ap.add_argument("--retries", type=int, default=3)
     ap.add_argument("--timeout", type=float, default=15.0)
     ap.add_argument("--now", default="", help="테스트용 현재 시각 ISO-8601 (기본: 지금)")
+    ap.add_argument("--skip-track", action="store_true", help="히스토리 회차의 일별 종가 추적(track) 갱신을 건너뜀(테스트용)")
     args = ap.parse_args()
 
     root = Path(__file__).resolve().parent.parent
@@ -530,10 +864,11 @@ def main():
     summary = []
     failed_markets = 0
     succeeded_markets = 0
+    chart_cache = {}
     for m in MARKET_ORDER:
         if m not in selected:
             continue
-        result = scan_market(m, universe[m], args, now)
+        result = scan_market(m, universe[m], args, now, chart_cache)
         now_iso = now.astimezone(KST).isoformat(timespec="seconds")
         if result["ok"]:
             new_markets[m] = result["entry"]
@@ -557,6 +892,29 @@ def main():
             summary.append({"market": m, "ok": False, "error": result["error"],
                             "stalePicks": len(stale["picks"]), "asOfDate": stale.get("asOfDate")})
 
+    # ── 누적 히스토리: 이전 회차 보존 + 이번 회차 추가/갱신 + 일별 종가 추적 ──
+    history = normalize_history((prev or {}).get("history"))
+    if not history:
+        # history가 없는 기존 picks.json이면 markets의 현재 회차를 첫 history 회차로 편입
+        history = seed_history_from_markets(prev_markets)
+    for m in MARKET_ORDER:
+        if m not in selected:
+            continue
+        e = new_markets.get(m)
+        if isinstance(e, dict) and e.get("status") == "ok" and not e.get("stale"):
+            upsert_scan_history(history, m, e)
+    history = prune_history(history)
+    track_stats = None
+    if not args.skip_track:
+        track_stats = refresh_tracks(history, args, now, chart_cache)
+    history = sort_history(history)
+    if track_stats is not None:
+        print(
+            f"history: {len(history)}개 회차 · track 갱신 {track_stats['ok']} · "
+            f"실패(이전값 유지) {track_stats['failed']} · 동결 {track_stats['skipped']}",
+            flush=True,
+        )
+
     now_iso = now.astimezone(KST).isoformat(timespec="seconds")
     doc = {
         "schemaVersion": 1,
@@ -568,6 +926,7 @@ def main():
             "정배열·5일선 위이나 일부 미충족 = NEAR. 손절가=최근 눌림 저점, 목표가=진입가+3×(진입가−손절가)."
         ),
         "markets": {m: new_markets[m] for m in MARKET_ORDER if m in new_markets},
+        "history": history,
     }
 
     # 원자적 쓰기
@@ -590,6 +949,9 @@ def main():
                     else:
                         f.write(f"| {s['market']} | STALE(실패) | {s.get('asOfDate') or '-'} | - | - | "
                                 f"{s.get('stalePicks', 0)}(이전값) | {s['error']} |\n")
+                if track_stats is not None:
+                    f.write(f"\n누적 히스토리: {len(history)}개 회차 · track 갱신 {track_stats['ok']} · "
+                            f"실패(이전값 유지) {track_stats['failed']} · 동결 {track_stats['skipped']}\n")
         except Exception:
             pass
 

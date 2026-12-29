@@ -270,4 +270,42 @@ class PicksFeedTest {
         assertNull(AppData.spec(Market.KR).feedGeneratedAtMillis)
         assertEquals(0L, store.picksFeedFetchedAt())
     }
+
+    // ───────────── v1.0.3 호환: 알 수 없는 최상위 필드(history 등) 무시 ─────────────
+
+    @Test
+    fun parse_ignoresUnknownTopLevelHistoryAndTrackFields() {
+        // 누적 히스토리(history·track)가 추가된 picks.json — 기존 v1.0.3 파서는 모르는 필드를 무시하고 같은 결과를 낸다
+        val body = validFeed.trimEnd()
+        assertTrue(body.endsWith("}"))
+        val withHistory = body.dropLast(1).trimEnd() + """
+          ,
+          "history": [
+            {"id":"scan-KR-2026-12-29","market":"KR","asOfDate":"2026-12-29","round":2,"source":"scan",
+             "note":"후보 89개 중 89개 분석","updatedAt":"2026-12-29T16:52:52+09:00","candidatesCount":89,"qualifiedCount":6,
+             "picks":[{"ticker":"028050","name":"삼성E&A","price":71600.0,"changePct":3.32,"volRatio":0.87,
+                       "match":"NEAR","ma5":71140.0,"stopPrice":63200.0,"targetPrice":96800.0}],
+             "track":[{"date":"2026-12-30","close":[72000.0],"high":[72500.0],"low":[71000.0]}]}
+          ]
+        }"""
+        val base = PicksFeedParser.parse(validFeed)
+        val withHistoryFeed = PicksFeedParser.parse(withHistory)
+        assertNotNull(base)
+        assertNotNull(withHistoryFeed)
+        assertEquals(base!!.schemaVersion, withHistoryFeed!!.schemaVersion)
+        assertEquals(base.generatedAtMillis, withHistoryFeed.generatedAtMillis)
+        assertEquals(base.markets.keys, withHistoryFeed.markets.keys)
+        for (m in base.markets.keys) {
+            val a = base.markets.getValue(m)
+            val b = withHistoryFeed.markets.getValue(m)
+            assertEquals(a.asOfDate, b.asOfDate)
+            assertEquals(a.stale, b.stale)
+            assertEquals(a.picks.map { it.code }, b.picks.map { it.code })
+            assertEquals(a.picks.map { it.entry }, b.picks.map { it.entry })
+            assertEquals(a.picks.map { it.stop }, b.picks.map { it.stop })
+            assertEquals(a.picks.map { it.target }, b.picks.map { it.target })
+        }
+        // history만 있어도 markets 가 없으면 종전처럼 거부한다
+        assertNull(PicksFeedParser.parse("{\"schemaVersion\":1,\"generatedAt\":\"2026-12-29T16:52:52+09:00\",\"history\":[]}"))
+    }
 }

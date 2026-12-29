@@ -24,6 +24,7 @@
 - Google AdMob 배너: 루트 세로 3단 `Column`(본문 weight=1 / 배너 슬롯 / 하단 탭바 60dp) — 배너 로드 전후 모두 본문·탭바를 가리지 않음
 - `갱신` 버튼은 먼저 `https://jootaanim.github.io/testa-note/picks.json`(매일 07:00 KST GitHub Actions 자동 스캔)을 받아 **유효한 스키마(`schemaVersion: 1`)면 시장별 추천 종목·기준일(`asOfDate`)을 통째로 최신본으로 교체**해 SharedPreferences에 캐시하고, 이어서 바뀐 종목의 공개 시세(Yahoo Finance chart JSON API, 한국은 `.KS`→`.KQ` 순)를 조회해 최신 가격·등락률·거래량 배수·고가·저가를 반영합니다. 네트워크 실패·깨진 JSON·구버전 스키마일 때는 크래시 없이 기존 캐시/내장 데이터를 유지하고 정직한 안내(`최신 추천 목록을 불러오지 못했어요`)를 보여 줍니다. 스캔이 실패한 시장은 이전 데이터를 유지하며 화면에 `이전 데이터` 배지와 사유를 표시합니다
 - **매일 자동 종목 스캐너**: `.github/workflows/scan.yml`(매일 07:00 KST + 수동 `workflow_dispatch`) → `tools/scan.py`가 `tools/universe.json`의 10개 시장 후보를 Yahoo Finance 일봉 6개월로 받아 테스타 5·25·75일 룰(정배열·세 선 우상향, 종가 5일선 위, 양봉 5일선 회복·거래량 1배 이상·최근 10일 75일선 이탈 없음 = PERFECT / 정배열·5일선 위이나 일부 미충족 = NEAR, 손절가=최근 눌림 저점, 목표가=진입가+3R)로 걸러 `docs/picks.json`을 커밋·푸시합니다. 한 시장이 실패해도 나머지 시장은 갱신하고 실패한 시장은 기존 정상 데이터를 `stale: true`·`lastError`로 유지합니다. 조건 충족 종목이 3개 미만이면 억지로 채우지 않고 실제 개수와 사유(`note`)만 저장합니다
+- **누적 히스토리(`history`)**: `docs/picks.json` 최상위 `history` 배열에 회차별 추천을 누적합니다(회차 id `scan-<시장>-<기준일>` / 내장 검증 `r1-<시장>-<기준일>`, `source: scan|builtin`, `round`, `picks`, `track`). 새 스캔의 `(시장, 기준일)`이 이미 있으면 종목·메모만 갱신하고 없을 때만 새 회차를 추가하며, 모든 회차의 추천 종목에 대해 기준일 다음 거래일부터의 일별 종가·고가·저가(`track: [{date, close[], high[], low[]}]`, picks 순서)를 매 스캔마다 갱신합니다. 종목 일부 조회 실패 시 그 회차의 이전 정상 `track`을 유지하고, 시장별 최근 15회차만 보존합니다. 기존 앱 v1.0.3의 `PicksFeedParser`는 모르는 최상위 필드를 무시하므로 `history`가 추가돼도 그대로 호환됩니다(`PicksFeedTest.parse_ignoresUnknownTopLevelHistoryAndTrackFields`).
 - 모든 입력·설정은 기기 내부 SharedPreferences에만 저장, 서버 없음
 
 ## 시장별 데이터 기준
@@ -53,7 +54,7 @@ RELEASE_SIGNING_PROPERTIES=/path/to/keystore.properties ./gradlew assembleReleas
 ```
 
 - Robolectric API 35 · 오프라인 캐시 설정은 `app/build.gradle.kts`의 `testOptions` 참고
-- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart JSON 파싱·오류/비주식 거부), `PicksFeedTest`(picks.json 스키마 검증·깨진/구버전 거부·시장별 교체·캐시 복원·내장 데이터 복귀), `BillingTest`(광고 제거 결제 상태·SharedPreferences 캐시·구매 즉시 배너 숨김·복원·환불·Play 미연결 크래시 0건), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩·picks.json 교체/깨진 피드 폴백/stale 배지), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
+- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart JSON 파싱·오류/비주식 거부), `PicksFeedTest`(picks.json 스키마 검증·깨진/구버전 거부·시장별 교체·캐시 복원·내장 데이터 복귀·`history` 무시 호환), `BillingTest`(광고 제거 결제 상태·SharedPreferences 캐시·구매 즉시 배너 숨김·복원·환불·Play 미연결 크래시 0건), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩·picks.json 교체/깨진 피드 폴백/stale 배지), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
 - 서명 키와 비밀번호는 저장소에 커밋하지 않습니다(`.gitignore`의 `*.jks`, `keystore.properties`).
 
 ## 구조
