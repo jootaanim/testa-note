@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """테스타 투자노트 Play Store 등록정보 10개 언어 생성기.
 
-출력: downloads/testa-note-store-v1.0.1/playstore_listings_10lang.json / .md
+출력: downloads/testa-note-store-v1.0.2/playstore_listings_10lang.json / .md
 """
 import json
 import os
 
-OUT_DIR = "/workspace/downloads/testa-note-store-v1.0.1"
+OUT_DIR = "/workspace/downloads/testa-note-store-v1.0.2"
 APP = "테스타 투자노트"
 PACKAGE = "com.jootaanim.testanote"
-VERSION_NAME = "1.0.1"
-VERSION_CODE = 2
+VERSION_NAME = "1.0.2"
+VERSION_CODE = 3
 PRIVACY_URL = "https://jootaanim.github.io/testa-note/privacy-policy.html"
 CONTACT_URL = "https://jootaanim.github.io/testa-note/contact.html"
 CONTACT_EMAIL = "psdus0331@gmail.com"
@@ -65,10 +65,11 @@ L["ko"] = {
 • 입력한 시장 선택·체크리스트·투자 원금·수동 일별 가격은 기기 내부에만 저장되며 서버로 전송하지 않습니다
 • 회원가입·로그인·계정이 없습니다
 • 하단 전용 슬롯에 Google AdMob 배너 광고가 표시됩니다(로드되지 않으면 자리 없음)
+• 설정(⚙) → ‘광고 제거’ 인앱 결제(1회성 · ₩2,900)로 광고를 영구히 없앨 수 있습니다. 결제는 Google Play에서 처리되며, 재설치 후에는 ‘구매 복원’으로 되살립니다
 • 문의하기: 앱 상단 ⓘ 버튼 → 운영자 psdus · psdus0331@gmail.com · 문의 페이지 / 개인정보처리방침
 
 10개 언어를 지원합니다: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 업데이트 — ‘갱신’ 버튼 추가: 기기에서 공개 시세로 최신 가격·등락률·거래량을 직접 불러와 화면과 백테스트에 반영(조회 시각 표시). 실패 시 기존 데이터 유지. 문구 정리.",
+    "release_notes": "v1.0.2 업데이트 — 인앱 결제 ‘광고 제거’(₩2,900, 1회성 영구) 추가: 설정(⚙)에서 구매·구매 복원, 구매 즉시 배너가 사라지고 ‘광고 제거 완료 ✓’ 표시. Google Play에서 실시간 가격을 불러옵니다.",
 }
 
 L["en"] = {
@@ -113,10 +114,11 @@ This app is an unofficial study & journal tool that summarizes publicly availabl
 • Your market choice, checklist, principal and manual daily prices are stored only on your device; nothing is sent to a server
 • No sign-up, login or account
 • A Google AdMob banner appears only in a dedicated bottom slot (collapses when not loaded)
+• Settings (⚙) → "Remove ads" one-time in-app purchase (₩2,900, shown in your local currency on Google Play) removes ads permanently. Payment is handled by Google Play; after reinstalling, use "Restore purchase"
 • Contact: ⓘ button at the top of the app → operator psdus · psdus0331@gmail.com · contact page / privacy policy
 
 Available in 10 languages: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 update — Added a Refresh button: load the latest price, change and volume from public quotes directly in the app into the screen and backtest (fetch time shown); existing data kept on failure. Copy clean-up.",
+    "release_notes": "v1.0.2 update — Added the \"Remove ads\" in-app purchase (₩2,900, one-time permanent): buy or restore from Settings (⚙); ads disappear immediately and an \"Ads removed ✓\" badge appears. Price is loaded live from Google Play.",
 }
 
 L["ja"] = {
@@ -161,10 +163,11 @@ L["ja"] = {
 • 選択した市場・チェックリスト・投資元本・手動の日次価格は端末内にのみ保存され、サーバーへ送信しません
 • 会員登録・ログイン・アカウントはありません
 • 下部の専用枠にGoogle AdMobのバナー広告を表示します（読み込めないときは場所を取りません）
+• 設定(⚙) → 「広告を削除」アプリ内購入（1回限り・₩2,900、Google Play で現地通貨表示）で広告を永久に非表示にできます。支払いは Google Play で処理され、再インストール後は「購入を復元」で戻せます
 • お問い合わせ：アプリ上部のⓘボタン → 運営 psdus・psdus0331@gmail.com・お問い合わせページ／プライバシーポリシー
 
 10言語対応：한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 更新 — 「更新」ボタンを追加：端末から公開相場の最新株価・騰落率・出来高を取得し、画面とバックテストに反映（取得時刻表示）。失敗時は既存データを維持。文言整理。",
+    "release_notes": "v1.0.2 更新 — アプリ内購入「広告を削除」（₩2,900・1回限り永久）を追加：設定(⚙)から購入・購入を復元、購入するとすぐに広告が消えて「広告削除完了 ✓」と表示。価格は Google Play からリアルタイムに取得します。",
 }
 
 L["zh-TW"] = {
@@ -209,10 +212,11 @@ L["zh-TW"] = {
 • 選擇的市場、檢查清單、投資本金與手動每日價格僅儲存在裝置內，不會傳送到伺服器
 • 無需註冊、登入或帳號
 • 底部專用欄位顯示 Google AdMob 橫幅廣告（未載入時不佔空間）
+• 設定(⚙) → 「移除廣告」應用程式內購買（一次性 · ₩2,900，Google Play 會以當地貨幣顯示）可永久移除廣告。付款由 Google Play 處理，重新安裝後可用「還原購買」找回
 • 聯絡我們：應用程式上方 ⓘ 按鈕 → 營運者 psdus・psdus0331@gmail.com・聯絡頁面／隱私權政策
 
 支援 10 種語言：한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 更新 — 新增「重新整理」按鈕：直接在裝置上從公開行情取得最新股價、漲跌幅與成交量並更新畫面與回測（顯示查詢時間）。失敗時保留現有資料。文案整理。",
+    "release_notes": "v1.0.2 更新 — 新增「移除廣告」應用程式內購買（₩2,900・一次性永久）：在設定(⚙)中購買或還原購買，購買後廣告立即消失並顯示「廣告已移除 ✓」徽章。價格即時從 Google Play 取得。",
 }
 
 L["es"] = {
@@ -257,10 +261,11 @@ Esta app no está afiliada a Testa ni a ninguna app oficial; es una herramienta 
 • El mercado, la lista, el capital y los precios manuales se guardan solo en el dispositivo; no se envían a ningún servidor
 • Sin registro, inicio de sesión ni cuenta
 • Anuncio de banner de Google AdMob solo en una franja inferior dedicada (se oculta si no carga)
+• Ajustes (⚙) → compra dentro de la app «Quitar anuncios» (pago único · ₩2,900, mostrado en tu moneda local por Google Play): elimina los anuncios para siempre. El pago lo procesa Google Play; tras reinstalar, usa «Restaurar compra»
 • Contacto: botón ⓘ arriba → operador psdus · psdus0331@gmail.com · página de contacto / política de privacidad
 
 Disponible en 10 idiomas: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 actualización — Botón «Actualizar»: carga en el dispositivo el último precio, variación y volumen de cotizaciones públicas en la pantalla y el backtest (hora de consulta). Si falla, se mantienen los datos. Textos revisados.",
+    "release_notes": "v1.0.2 actualización — Compra dentro de la app «Quitar anuncios» (₩2,900, pago único permanente): cómprala o restáurala en Ajustes (⚙); los anuncios desaparecen al instante y se muestra la insignia «Anuncios quitados ✓». El precio se carga en tiempo real desde Google Play.",
 }
 
 L["pt-BR"] = {
@@ -305,10 +310,11 @@ Este app não é afiliado a Testa nem a qualquer app oficial; é uma ferramenta 
 • Mercado, checklist, capital e preços manuais ficam salvos só no aparelho; nada é enviado a servidor
 • Sem cadastro, login ou conta
 • Banner do Google AdMob apenas em uma faixa inferior dedicada (recolhe se não carregar)
+• Configurações (⚙) → compra no app «Remover anúncios» (pagamento único · ₩2,900, exibido na sua moeda local pelo Google Play): remove os anúncios para sempre. O pagamento é processado pelo Google Play; após reinstalar, use «Restaurar compra»
 • Contato: botão ⓘ no topo → operador psdus · psdus0331@gmail.com · página de contato / política de privacidade
 
 Disponível em 10 idiomas: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 atualização — Botão «Atualizar»: carrega no aparelho o preço, a variação e o volume mais recentes de cotações públicas na tela e no backtest (horário da consulta). Em falha, os dados atuais são mantidos. Textos revisados.",
+    "release_notes": "v1.0.2 atualização — Compra no app «Remover anúncios» (₩2,900, pagamento único permanente): compre ou restaure em Configurações (⚙); os anúncios somem na hora e aparece o selo «Anúncios removidos ✓». O preço é carregado em tempo real do Google Play.",
 }
 
 L["de"] = {
@@ -353,10 +359,11 @@ Diese App ist weder mit Testa selbst noch mit einer offiziellen App verbunden; s
 • Markt, Checkliste, Kapital und manuelle Kurse werden nur auf dem Gerät gespeichert; nichts wird an Server gesendet
 • Keine Registrierung, kein Login, kein Konto
 • Google-AdMob-Banner nur in einer eigenen unteren Zone (klappt ein, wenn nicht geladen)
+• Einstellungen (⚙) → In-App-Kauf „Werbung entfernen“ (Einmalkauf · ₩2,900, von Google Play in Ihrer Landeswährung angezeigt): entfernt Werbung dauerhaft. Die Zahlung wird über Google Play abgewickelt; nach einer Neuinstallation „Kauf wiederherstellen“ verwenden
 • Kontakt: ⓘ-Button oben → Betreiber psdus · psdus0331@gmail.com · Kontaktseite / Datenschutzrichtlinie
 
 Verfügbar in 10 Sprachen: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 Update — „Aktualisieren“-Button: lädt den neuesten Kurs, die Veränderung und das Volumen aus öffentlichen Kursdaten direkt aufs Gerät in Ansicht und Backtest (Abrufzeit). Bei Fehler bleiben Daten erhalten. Texte bereinigt.",
+    "release_notes": "v1.0.2 Update — In-App-Kauf „Werbung entfernen“ (₩2,900, einmalig dauerhaft): Kauf und Wiederherstellung in den Einstellungen (⚙); Werbung verschwindet sofort, Badge „Werbung entfernt ✓“ erscheint. Der Preis wird live von Google Play geladen.",
 }
 
 L["fr"] = {
@@ -400,11 +407,12 @@ Cette application n'est ni affiliée à Testa ni à une application officielle ;
 ■ Confidentialité et publicités
 • Marché, liste, capital et cours manuels sont stockés uniquement sur l'appareil ; rien n'est envoyé à un serveur
 • Pas d'inscription, de connexion ni de compte
-• Bannière Google AdMob uniquement dans une zone dédiée en bas (se replie si non chargée)
+• Bannière Google AdMob dans une zone dédiée en bas (se replie si vide)
+• Paramètres (⚙) → achat « Supprimer les publicités » (unique · ₩2,900, devise locale via Google Play) : supprime les publicités à vie. Paiement Google Play ; réinstallation → « Restaurer l'achat »
 • Contact : bouton ⓘ en haut → éditeur psdus · psdus0331@gmail.com · page de contact / politique de confidentialité
 
 Disponible en 10 langues : 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 mise à jour — Bouton « Actualiser » : charge sur l'appareil le dernier cours, la variation et le volume depuis des cotations publiques dans l'écran et le backtest (heure de récupération). En échec, les données sont conservées. Textes revus.",
+    "release_notes": "v1.0.2 mise à jour — Achat intégré « Supprimer les publicités » (₩2,900, achat unique permanent) : achetez ou restaurez dans Paramètres (⚙) ; les publicités disparaissent aussitôt et le badge « Publicités supprimées ✓ » s'affiche. Le prix est chargé en direct depuis Google Play.",
 }
 
 L["id"] = {
@@ -449,10 +457,11 @@ Aplikasi ini bukan milik Testa maupun aplikasi resmi berafiliasi; ini alat belaj
 • Pilihan pasar, daftar periksa, modal, dan harga manual disimpan hanya di perangkat; tidak dikirim ke server
 • Tanpa daftar, login, atau akun
 • Banner Google AdMob hanya di slot bawah khusus (menutup sendiri jika gagal dimuat)
+• Pengaturan (⚙) → pembelian dalam aplikasi «Hapus iklan» (sekali bayar · ₩2,900, ditampilkan dalam mata uang lokal oleh Google Play): menghapus iklan secara permanen. Pembayaran diproses Google Play; setelah instal ulang, gunakan «Pulihkan pembelian»
 • Kontak: tombol ⓘ di atas → operator psdus · psdus0331@gmail.com · halaman kontak / kebijakan privasi
 
 Tersedia dalam 10 bahasa: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 pembaruan — Tombol «Perbarui»: memuat harga, perubahan, dan volume terbaru dari kuotasi publik langsung di perangkat ke layar dan backtest (waktu pengambilan). Jika gagal, data dipertahankan. Teks dirapikan.",
+    "release_notes": "v1.0.2 pembaruan — Pembelian dalam aplikasi «Hapus iklan» (₩2,900, sekali bayar permanen): beli atau pulihkan di Pengaturan (⚙); iklan langsung hilang dan lencana «Iklan dihapus ✓» tampil. Harga dimuat langsung dari Google Play.",
 }
 
 L["vi"] = {
@@ -497,23 +506,24 @@ L["vi"] = {
 • Thị trường, danh sách, vốn và giá thủ công chỉ lưu trên thiết bị; không gửi lên máy chủ
 • Không đăng ký, đăng nhập hay tài khoản
 • Banner Google AdMob chỉ ở ô dưới cùng riêng biệt (thu lại khi không tải được)
+• Cài đặt (⚙) → mua trong ứng dụng «Xóa quảng cáo» (mua một lần · ₩2,900, Google Play hiển thị theo tiền tệ địa phương): xóa quảng cáo vĩnh viễn. Thanh toán do Google Play xử lý; sau khi cài lại, dùng «Khôi phục giao dịch mua»
 • Liên hệ: nút ⓘ trên cùng → nhà phát triển psdus · psdus0331@gmail.com · trang liên hệ / chính sách quyền riêng tư
 
 Hỗ trợ 10 ngôn ngữ: 한국어, English, 日本語, 繁體中文, Español, Português (Brasil), Deutsch, Français, Bahasa Indonesia, Tiếng Việt.""",
-    "release_notes": "v1.0.1 cập nhật — Nút «Cập nhật»: tải giá, mức thay đổi và khối lượng mới nhất từ dữ liệu công khai ngay trên thiết bị vào màn hình và backtest (kèm thời gian). Khi lỗi, dữ liệu hiện có được giữ nguyên. Chỉnh sửa câu chữ.",
+    "release_notes": "v1.0.2 cập nhật — Mua trong ứng dụng «Xóa quảng cáo» (₩2,900, một lần vĩnh viễn): mua hoặc khôi phục trong Cài đặt (⚙); quảng cáo biến mất ngay và hiện huy hiệu «Đã xóa quảng cáo ✓». Giá được tải trực tiếp từ Google Play.",
 }
 
 REQUIRED = {
-    "ko": ["참고용으로만 활용해 주세요", "투자 판단과 책임은 본인에게 있습니다", "테스타 본인 및 공식 제휴 앱이 아닌", "테스타"],
-    "en": ["For reference only", "risks are your own", "not affiliated with Testa", "Testa"],
-    "ja": ["参考用としてご利用ください", "投資判断と責任はご自身", "本アプリはテスタ氏本人・公式提携アプリではありません", "テスタ"],
-    "zh-TW": ["僅供參考", "投資判斷與風險", "非官方", "テスタ"],
-    "es": ["Solo como referencia", "riesgos son suyos", "no está afiliada a Testa", "Testa"],
-    "pt-BR": ["Apenas para referência", "riscos são seus", "não é afiliado a Testa", "Testa"],
-    "de": ["Nur zur Information", "Risiken liegen bei Ihnen", "inoffizielles", "Testa"],
-    "fr": ["À titre indicatif", "risques vous appartiennent", "non officiel", "Testa"],
-    "id": ["Hanya sebagai referensi", "risiko investasi sepenuhnya milik Anda", "tidak resmi", "Testa"],
-    "vi": ["Chỉ để tham khảo", "rủi ro đầu tư là của bạn", "không chính thức", "Testa"],
+    "ko": ["참고용으로만 활용해 주세요", "투자 판단과 책임은 본인에게 있습니다", "테스타 본인 및 공식 제휴 앱이 아닌", "테스타", "광고 제거"],
+    "en": ["For reference only", "risks are your own", "not affiliated with Testa", "Testa", "Remove ads"],
+    "ja": ["参考用としてご利用ください", "投資判断と責任はご自身", "本アプリはテスタ氏本人・公式提携アプリではありません", "テスタ", "広告を削除"],
+    "zh-TW": ["僅供參考", "投資判斷與風險", "非官方", "テスタ", "移除廣告"],
+    "es": ["Solo como referencia", "riesgos son suyos", "no está afiliada a Testa", "Testa", "Quitar anuncios"],
+    "pt-BR": ["Apenas para referência", "riscos são seus", "não é afiliado a Testa", "Testa", "Remover anúncios"],
+    "de": ["Nur zur Information", "Risiken liegen bei Ihnen", "inoffizielles", "Testa", "Werbung entfernen"],
+    "fr": ["À titre indicatif", "risques vous appartiennent", "non officiel", "Testa", "Supprimer les publicités"],
+    "id": ["Hanya sebagai referensi", "risiko investasi sepenuhnya milik Anda", "tidak resmi", "Testa", "Hapus iklan"],
+    "vi": ["Chỉ để tham khảo", "rủi ro đầu tư là của bạn", "không chính thức", "Testa", "Xóa quảng cáo"],
 }
 BANNED = ["\ud1a0\uc2a4", "Toss", "toss", "TOSS", "\ud53c\ud074", "\u0050ickle", "\u0070ickle"]
 
@@ -554,7 +564,7 @@ def main():
         "package": PACKAGE,
         "version_name": VERSION_NAME,
         "version_code": VERSION_CODE,
-        "generated_on": "2026-12-28",
+        "generated_on": "2026-12-29",
         "primary_language": "ko-KR",
         "privacy_policy_url": PRIVACY_URL,
         "contact_url": CONTACT_URL,
@@ -568,7 +578,7 @@ def main():
     with open(os.path.join(OUT_DIR, "playstore_listings_10lang.json"), "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=2)
     md = ["# 테스타 투자노트 — Play Store 등록정보 10개 언어", ""]
-    md.append(f"- 패키지: `{PACKAGE}` · 버전 {VERSION_NAME} ({VERSION_CODE}) · 생성일 2026-12-28")
+    md.append(f"- 패키지: `{PACKAGE}` · 버전 {VERSION_NAME} ({VERSION_CODE}) · 생성일 2026-12-29")
     md.append(f"- 개인정보처리방침: {PRIVACY_URL}")
     md.append(f"- 문의 페이지: {CONTACT_URL} · 문의 이메일: {CONTACT_EMAIL}")
     md.append("")

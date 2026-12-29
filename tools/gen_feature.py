@@ -3,9 +3,9 @@
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-OUT = "/workspace/downloads/testa-note-store-v1.0.1/feature-graphic-1024x500.png"
-ICON = "/workspace/downloads/testa-note-store-v1.0.1/icon-512.png"
-SHOT = "/workspace/downloads/testa-note-store-v1.0.1/screenshots/01_stocks.png"
+OUT = "/workspace/downloads/testa-note-store-v1.0.2/feature-graphic-1024x500.png"
+ICON = "/workspace/downloads/testa-note-store-v1.0.2/icon-512.png"
+SHOT = "/workspace/downloads/testa-note-store-v1.0.2/screenshots/01_stocks.png"
 FONT = "/workspace/tools/fonts/NotoSansCJKkr-Regular.ttf"
 W, H = 1024, 500
 BLUE = (49, 130, 246)
@@ -82,9 +82,10 @@ def chip(x, label, bg, fg, outline=None):
 
 cx = 58
 cx = chip(cx, "10개 시장", BLUE_DEEP, (255, 255, 255))
-cx = chip(cx, "증권 사이트 바로가기", (255, 255, 255), SUB, outline=LINE)
+cx = chip(cx, "증권 사이트", (255, 255, 255), SUB, outline=LINE)
 cx = chip(cx, "3:1 계산기", (255, 255, 255), SUB, outline=LINE)
 cx = chip(cx, "갱신 버튼", (255, 255, 255), SUB, outline=LINE)
+cx = chip(cx, "광고 제거 ₩2,900", BLUE_SOFT, BLUE_DEEP, outline=(191, 219, 254))
 
 # 투자 주의 스트립
 rounded(d, [58, 408, 58 + 600, 462], 16, AMBER_BG, outline=AMBER_BORDER, width=2)

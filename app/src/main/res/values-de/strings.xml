@@ -230,4 +230,24 @@
     <string name="calc_resist_ok_text">Der Widerstand %1$s liegt auf oder über dem 3:1-Ziel %2$s und behindert den Plan nicht.</string>
     <string name="calc_formula">R = Einstieg − Stop. Menge = max. Verlust ÷ R (abgerundet im Kontolimit).</string>
     <string name="calc_context">Einstieg und Stop von %1$s eingetragen. Zahlen ändern, um andere Aktien zu testen.</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="remove_ads_title">Werbung entfernen</string>
+    <string name="remove_ads_sub">Ein einmaliger Kauf entfernt die Werbung für dieses Google-Konto dauerhaft. Bei einer Neuinstallation kannst du sie mit „Kauf wiederherstellen“ zurückholen.</string>
+    <string name="remove_ads_button">Werbung entfernen · %1$s</string>
+    <string name="remove_ads_done_badge">Werbung entfernt ✓</string>
+    <string name="remove_ads_done_sub">Es werden keine Anzeigen mehr angezeigt.</string>
+    <string name="remove_ads_restore">Kauf wiederherstellen</string>
+    <string name="remove_ads_play_note">Die Zahlung wird über Google Play abgewickelt.</string>
+    <string name="remove_ads_status_connecting">Verbindung zu Google Play wird hergestellt…</string>
+    <string name="remove_ads_status_connected">Mit Google Play verbunden.</string>
+    <string name="remove_ads_status_unavailable">Google Play ist gerade nicht verfügbar. Bitte versuche es gleich noch einmal.</string>
+    <string name="remove_ads_status_product_unavailable">Das Produkt „Werbung entfernen“ konnte nicht geladen werden. Bitte versuche es gleich noch einmal.</string>
+    <string name="remove_ads_status_purchasing">Zahlungsbildschirm wird geöffnet…</string>
+    <string name="remove_ads_status_pending">Deine Zahlung wartet auf die Freigabe. Nach der Freigabe verschwindet die Werbung automatisch.</string>
+    <string name="remove_ads_status_purchased">Werbung entfernt.</string>
+    <string name="remove_ads_status_restored">Kauf wiederhergestellt.</string>
+    <string name="remove_ads_status_restore_empty">Kein Kauf zum Wiederherstellen gefunden.</string>
+    <string name="remove_ads_status_canceled">Kauf abgebrochen.</string>
+    <string name="remove_ads_status_failed">Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es gleich noch einmal.</string>
+    <string name="remove_ads_status_already_owned">Du besitzt diesen Artikel bereits. Dein Kauf wird geladen…</string>
 </resources>

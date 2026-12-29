@@ -230,4 +230,24 @@
     <string name="calc_resist_ok_text">La resistencia %1$s está en o por encima del objetivo 3:1 %2$s, así que no obstaculiza el plan.</string>
     <string name="calc_formula">R = entrada − stop. Cantidad = pérdida máx. ÷ R (redondeo hacia abajo dentro de la cuenta).</string>
     <string name="calc_context">Entrada y stop de %1$s ya cargados. Cambia las cifras para probar otras acciones.</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="remove_ads_title">Quitar anuncios</string>
+    <string name="remove_ads_sub">Con una sola compra los anuncios desaparecen para siempre en esta cuenta de Google. Si reinstalas la app, usa Restaurar compra para recuperarla.</string>
+    <string name="remove_ads_button">Quitar anuncios · %1$s</string>
+    <string name="remove_ads_done_badge">Anuncios quitados ✓</string>
+    <string name="remove_ads_done_sub">Los anuncios ya no se muestran.</string>
+    <string name="remove_ads_restore">Restaurar compra</string>
+    <string name="remove_ads_play_note">El pago se procesa a través de Google Play.</string>
+    <string name="remove_ads_status_connecting">Conectando con Google Play…</string>
+    <string name="remove_ads_status_connected">Conectado a Google Play.</string>
+    <string name="remove_ads_status_unavailable">Google Play no está disponible ahora. Inténtalo de nuevo en un momento.</string>
+    <string name="remove_ads_status_product_unavailable">No se pudo cargar el producto para quitar anuncios. Inténtalo de nuevo en un momento.</string>
+    <string name="remove_ads_status_purchasing">Abriendo la pantalla de pago…</string>
+    <string name="remove_ads_status_pending">Tu pago está pendiente de aprobación. Los anuncios desaparecerán cuando se apruebe.</string>
+    <string name="remove_ads_status_purchased">Anuncios quitados.</string>
+    <string name="remove_ads_status_restored">Compra restaurada.</string>
+    <string name="remove_ads_status_restore_empty">No se encontró ninguna compra para restaurar.</string>
+    <string name="remove_ads_status_canceled">Compra cancelada.</string>
+    <string name="remove_ads_status_failed">No se pudo completar la compra. Inténtalo de nuevo en un momento.</string>
+    <string name="remove_ads_status_already_owned">Ya tienes este producto. Cargando tu compra…</string>
 </resources>

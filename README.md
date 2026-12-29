@@ -5,7 +5,7 @@
 투자 판단과 책임은 본인에게 있습니다.
 
 - 앱 이름: 테스타 투자노트 (기본 영어: Testa Trading Note, 日本語: テスタ投資ノート)
-- 패키지: `com.jootaanim.testanote` · 버전 `1.0.1` (versionCode 2) · minSdk 26 / targetSdk 36
+- 패키지: `com.jootaanim.testanote` · 버전 `1.0.2` (versionCode 3) · minSdk 26 / targetSdk 36
 - 웹: https://jootaanim.github.io/testa-note/ · [문의](https://jootaanim.github.io/testa-note/contact.html) · [개인정보처리방침](https://jootaanim.github.io/testa-note/privacy-policy.html)
 - 문의: 운영자 `psdus` · psdus0331@gmail.com
 
@@ -18,6 +18,7 @@
 | 원칙 | 매수 전 7항목 인터랙티브 체크리스트(진행률·초기화), A. 5·25·75일 정형화 룰, B. 일본 원문 인터뷰 실전 원칙 7가지, 사실 보완 안내, 원문 출처 |
 | 계산기 | 총 계좌·허용 손실 %·진입가·손절가·저항대(선택) → 최대 허용 손실액, 손절폭, 권장 수량, 투입금(%), +1R 본전선, +3R 목표가, 예상 수익금, 저항대 절반 익절 안내 |
 
+- 상단 헤더 ⚙ 버튼 → `설정` 화면 — 인앱 결제 **`광고 제거`**(`remove_ads`, ₩2,900, 1회성 영구)와 **`구매 복원`** 버튼. 구매하면 `광고 제거 완료 ✓` 배지가 표시되고 배너 슬롯이 즉시 접혀 본문 여백이 넓어집니다(Google Play Billing 7.1.1, Play 가 알려 주는 실시간 가격 `formattedPrice` 사용, 미연결 시 기본가 ₩2,900 안내)
 - 상단 헤더 ⓘ 버튼 → `문의하기 / 앱 정보` 화면(운영자 psdus, 이메일 mailto·복사, 문의 페이지, 개인정보처리방침, 투자 주의·비공식 안내)
 - 10개 언어: en(기본), ko, ja, zh-TW, es, pt-BR, de, fr, id, vi + `locales_config.xml`
 - Google AdMob 배너: 루트 세로 3단 `Column`(본문 weight=1 / 배너 슬롯 / 하단 탭바 60dp) — 배너 로드 전후 모두 본문·탭바를 가리지 않음
@@ -51,7 +52,7 @@ RELEASE_SIGNING_PROPERTIES=/path/to/keystore.properties ./gradlew assembleReleas
 ```
 
 - Robolectric API 35 · 오프라인 캐시 설정은 `app/build.gradle.kts`의 `testOptions` 참고
-- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart JSON 파싱·오류/비주식 거부), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
+- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart JSON 파싱·오류/비주식 거부), `BillingTest`(광고 제거 결제 상태·SharedPreferences 캐시·구매 즉시 배너 숨김·복원·환불·Play 미연결 크래시 0건), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
 - 서명 키와 비밀번호는 저장소에 커밋하지 않습니다(`.gitignore`의 `*.jks`, `keystore.properties`).
 
 ## 구조
@@ -64,6 +65,9 @@ app/src/main/java/com/jootaanim/testanote/
   PrinciplesScreen.kt 원칙 탭(체크리스트·룰·출처)
   CalculatorScreen.kt 계산기 탭
   ContactScreen.kt   문의하기 / 앱 정보
+  SettingsScreen.kt  설정 · 인앱 결제 '광고 제거'(remove_ads) 카드
+  AdFreeStore.kt     광고 제거 구매 상태 캐시(SharedPreferences)
+  BillingManager.kt  Google Play Billing 7.1.1 — 구매·복원·승인
   AppData.kt         10개 시장 실제 데이터·원칙·출처
   TestaCalc.kt       포맷·링크·계산기·백테스트 계산
   TestaStore.kt      SharedPreferences 저장(시장·체크리스트·원금·수동 가격·갱신 시세)
@@ -77,7 +81,7 @@ tools/               gen_strings.py · gen_assets.py · gen_feature.py · playst
 
 ## 산출물
 
-- 스토어 자료: `downloads/testa-note-store-v1.0.1/` (`icon-512.png`, `feature-graphic-1024x500.png`, `screenshots/`, `playstore_listings_10lang.json/.md`, `NOTES.md`)
+- 스토어 자료: `downloads/testa-note-store-v1.0.2/` (`icon-512.png`, `feature-graphic-1024x500.png`, `screenshots/`, `playstore_listings_10lang.json/.md`, `NOTES.md`)
 - 키스토어(로컬 전용): `downloads/testa-note-keystore/` (`testa-note-upload.jks`, `keystore.properties`, `upload_certificate.pem`, `README.txt`)
 
 ## 고지

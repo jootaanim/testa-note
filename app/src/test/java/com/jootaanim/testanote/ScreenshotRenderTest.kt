@@ -10,6 +10,9 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.Purchase
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,7 +28,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.1/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.2/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -42,7 +45,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.1/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.2/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -57,6 +60,7 @@ class ScreenshotRenderTest {
         AdBannerTestOverride.reset()
         QuoteFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("billing_prefs", Context.MODE_PRIVATE).edit().clear().commit()
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
     }
@@ -66,7 +70,19 @@ class ScreenshotRenderTest {
         AdBannerTestOverride.reset()
         QuoteFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("billing_prefs", Context.MODE_PRIVATE).edit().clear().commit()
     }
+
+    private fun ok(): BillingResult =
+        BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.OK).build()
+
+    private fun purchase(token: String): Purchase =
+        Purchase(
+            """{"orderId":"GPA.1234-5678-1234-56789","packageName":"com.jootaanim.testanote",""" +
+                """"productId":"remove_ads","purchaseTime":1767000000000,"purchaseState":0,""" +
+                """"purchaseToken":"$token","acknowledged":false}""",
+            "sig"
+        )
 
     private fun capture(name: String): File {
         compose.waitForIdle()
@@ -128,5 +144,22 @@ class ScreenshotRenderTest {
         compose.waitForIdle()
         compose.onNodeWithTag("contact_screen").fetchSemanticsNode()
         capture("05_contact.png")
+
+        // remove-ads — 설정 화면의 `광고 제거` 카드(구매 전 · Play 연결된 상태, ₩2,900)
+        compose.onNodeWithTag("contact_close").performClick()
+        compose.waitForIdle()
+        compose.activity.billing.simulateConnectedForTest("₩2,900")
+        compose.waitForIdle()
+        compose.onNodeWithTag("btn_settings").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("settings_screen").fetchSemanticsNode()
+        compose.onNodeWithTag("remove_ads_price_btn").fetchSemanticsNode()
+        capture("remove-ads.png")
+
+        // ad-removed — 구매 완료 직후: `광고 제거 완료 ✓` 배지 · 가격 버튼 숨김 · 배너 접힘
+        compose.activity.billing.simulatePurchasesUpdatedForTest(ok(), listOf(purchase("store-screenshot-token")))
+        compose.waitForIdle()
+        compose.onNodeWithTag("remove_ads_badge").fetchSemanticsNode()
+        capture("ad-removed.png")
     }
 }

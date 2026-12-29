@@ -50,50 +50,60 @@ internal object AdBannerTestOverride {
  * 루트의 세로 3단 구조 [본문(weight 1) / 배너 슬롯(wrapContent) / 하단 탭바(wrapContent)] 에서
  * 가운데 전용 줄을 차지한다. 로드 전·실패 시에는 높이 0(접힘)이라 자리를 차지하지 않고,
  * 로드되면 배너 높이만큼 본문이 줄어들 뿐 본문·탭바를 절대 가리지 않는다.
+ *
+ * [adFree] 가 true 면(광고 제거 구매·캐시) 배너를 새로 불러오지 않고, 떠 있던 배너는 즉시
+ * 없애 슬롯을 접어 본문 여백을 되돌린다(v1.0.2).
  */
 @Composable
-fun AdBannerSlot(modifier: Modifier = Modifier) {
+fun AdBannerSlot(adFree: Boolean = false, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val c = finColors
     var adView by remember { mutableStateOf<AdView?>(null) }
     var loaded by remember { mutableStateOf(false) }
 
-    DisposableEffect(Unit) {
-        val skip = isAdTestEnvironment() || AdBannerTestOverride.forceLoaded
-        if (!skip) {
-            try {
-                MobileAds.initialize(context.applicationContext) {}
-                val widthDp = context.resources.configuration.screenWidthDp
-                val view = AdView(context).apply {
-                    adUnitId = context.getString(R.string.admob_banner_unit_id)
-                    setAdSize(
-                        if (widthDp > 0) {
-                            AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
-                        } else {
-                            AdSize.BANNER
-                        }
-                    )
-                    adListener = object : AdListener() {
-                        override fun onAdLoaded() {
-                            loaded = true
-                        }
+    DisposableEffect(adFree) {
+        if (adFree) {
+            // 광고 제거 상태: 불러오지 않고 접힌다. (이전 효과의 onDispose 가 떠 있던 AdView 를 정리한다)
+            loaded = false
+            onDispose { }
+        } else {
+            val skip = isAdTestEnvironment() || AdBannerTestOverride.forceLoaded
+            if (!skip) {
+                try {
+                    MobileAds.initialize(context.applicationContext) {}
+                    val widthDp = context.resources.configuration.screenWidthDp
+                    val view = AdView(context).apply {
+                        adUnitId = context.getString(R.string.admob_banner_unit_id)
+                        setAdSize(
+                            if (widthDp > 0) {
+                                AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
+                            } else {
+                                AdSize.BANNER
+                            }
+                        )
+                        adListener = object : AdListener() {
+                            override fun onAdLoaded() {
+                                loaded = true
+                            }
 
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            loaded = false
+                            override fun onAdFailedToLoad(error: LoadAdError) {
+                                loaded = false
+                            }
                         }
                     }
+                    view.loadAd(AdRequest.Builder().build())
+                    adView = view
+                } catch (_: Throwable) {
+                    adView = null
+                    loaded = false
                 }
-                view.loadAd(AdRequest.Builder().build())
-                adView = view
-            } catch (_: Throwable) {
+            }
+            onDispose {
+                adView?.destroy()
                 adView = null
                 loaded = false
             }
-        }
-        onDispose {
-            adView?.destroy()
-            adView = null
         }
     }
 
@@ -115,7 +125,7 @@ fun AdBannerSlot(modifier: Modifier = Modifier) {
         }
     }
 
-    val show = loaded || AdBannerTestOverride.forceLoaded
+    val show = !adFree && (loaded || AdBannerTestOverride.forceLoaded)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -147,7 +157,7 @@ fun AdBannerSlot(modifier: Modifier = Modifier) {
                         Modifier.fillMaxWidth().height(0.dp).testTag("banner_ad")
                     },
                 )
-            } else if (AdBannerTestOverride.forceLoaded) {
+            } else if (AdBannerTestOverride.forceLoaded && !adFree) {
                 // 테스트 환경: 실제 AdView 대신 같은 높이의 빈 자리로 레이아웃만 흉내 낸다.
                 Box(modifier = Modifier.fillMaxWidth().height(AdBannerTestOverride.forceHeightDp.dp))
             }

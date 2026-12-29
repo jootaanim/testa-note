@@ -230,4 +230,24 @@
     <string name="calc_resist_ok_text">Kháng cự %1$s cao hơn hoặc bằng mục tiêu 3:1 %2$s nên không cản trở kế hoạch.</string>
     <string name="calc_formula">R = giá vào − cắt lỗ. Số lượng = lỗ tối đa ÷ R (làm tròn xuống trong giới hạn tài khoản).</string>
     <string name="calc_context">Đã điền giá vào và cắt lỗ của %1$s. Sửa số để thử mã khác.</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="remove_ads_title">Xóa quảng cáo</string>
+    <string name="remove_ads_sub">Chỉ cần mua một lần là quảng cáo biến mất vĩnh viễn cho tài khoản Google này. Nếu cài lại ứng dụng, hãy dùng Khôi phục giao dịch mua để lấy lại.</string>
+    <string name="remove_ads_button">Xóa quảng cáo · %1$s</string>
+    <string name="remove_ads_done_badge">Đã xóa quảng cáo ✓</string>
+    <string name="remove_ads_done_sub">Quảng cáo không còn hiển thị nữa.</string>
+    <string name="remove_ads_restore">Khôi phục giao dịch mua</string>
+    <string name="remove_ads_play_note">Thanh toán được xử lý qua Google Play.</string>
+    <string name="remove_ads_status_connecting">Đang kết nối Google Play…</string>
+    <string name="remove_ads_status_connected">Đã kết nối Google Play.</string>
+    <string name="remove_ads_status_unavailable">Google Play hiện không khả dụng. Vui lòng thử lại sau giây lát.</string>
+    <string name="remove_ads_status_product_unavailable">Không thể tải sản phẩm xóa quảng cáo. Vui lòng thử lại sau giây lát.</string>
+    <string name="remove_ads_status_purchasing">Đang mở màn hình thanh toán…</string>
+    <string name="remove_ads_status_pending">Thanh toán của bạn đang chờ duyệt. Quảng cáo sẽ biến mất sau khi được duyệt.</string>
+    <string name="remove_ads_status_purchased">Đã xóa quảng cáo.</string>
+    <string name="remove_ads_status_restored">Đã khôi phục giao dịch mua.</string>
+    <string name="remove_ads_status_restore_empty">Không tìm thấy giao dịch mua nào để khôi phục.</string>
+    <string name="remove_ads_status_canceled">Đã hủy giao dịch mua.</string>
+    <string name="remove_ads_status_failed">Không thể hoàn tất giao dịch mua. Vui lòng thử lại sau giây lát.</string>
+    <string name="remove_ads_status_already_owned">Bạn đã sở hữu sản phẩm này. Đang tải giao dịch mua của bạn…</string>
 </resources>

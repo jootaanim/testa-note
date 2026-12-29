@@ -230,4 +230,24 @@
     <string name="calc_resist_ok_text">壓力區 %1$s 高於或等於 3:1 目標價 %2$s，不影響 3:1 目標計畫。</string>
     <string name="calc_formula">R = 進場價 − 停損價。建議股數 = 最大允許損失 ÷ R（在帳戶金額上限內無條件捨去）。</string>
     <string name="calc_context">已帶入 %1$s 的進場價與停損價，可修改數字試算其他個股。</string>
+    <string name="settings_title">設定</string>
+    <string name="remove_ads_title">移除廣告</string>
+    <string name="remove_ads_sub">一次購買即可讓這個 Google 帳戶永久不再顯示廣告。重新安裝應用程式後，也可用「還原購買」找回。</string>
+    <string name="remove_ads_button">移除廣告 · %1$s</string>
+    <string name="remove_ads_done_badge">廣告已移除 ✓</string>
+    <string name="remove_ads_done_sub">廣告將不再顯示。</string>
+    <string name="remove_ads_restore">還原購買</string>
+    <string name="remove_ads_play_note">付款由 Google Play 處理。</string>
+    <string name="remove_ads_status_connecting">正在連線至 Google Play…</string>
+    <string name="remove_ads_status_connected">已連線至 Google Play。</string>
+    <string name="remove_ads_status_unavailable">目前無法連線至 Google Play，請稍後再試。</string>
+    <string name="remove_ads_status_product_unavailable">目前無法載入移除廣告商品，請稍後再試。</string>
+    <string name="remove_ads_status_purchasing">正在開啟付款畫面…</string>
+    <string name="remove_ads_status_pending">正在等待付款核准，核准後廣告會自動消失。</string>
+    <string name="remove_ads_status_purchased">已移除廣告。</string>
+    <string name="remove_ads_status_restored">已還原先前的購買。</string>
+    <string name="remove_ads_status_restore_empty">找不到可還原的購買紀錄。</string>
+    <string name="remove_ads_status_canceled">已取消購買。</string>
+    <string name="remove_ads_status_failed">無法完成購買，請稍後再試。</string>
+    <string name="remove_ads_status_already_owned">您已擁有此商品，正在載入購買紀錄…</string>
 </resources>

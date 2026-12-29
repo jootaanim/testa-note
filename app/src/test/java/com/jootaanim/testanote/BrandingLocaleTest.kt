@@ -59,8 +59,10 @@ class BrandingLocaleTest {
         File(root, "docs").walkTopDown().filter { it.isFile && it.extension in exts }.forEach { targets += it }
         File(root, "README.md").takeIf { it.isFile }?.let { targets += it }
         // 생성된 스토어 문구(작업 환경에 있을 때)
-        File("/workspace/downloads/testa-note-store-v1.0.1").listFiles()?.forEach {
-            if (it.isFile && it.extension in setOf("json", "md", "txt")) targets += it
+        for (dir in listOf("testa-note-store-v1.0.2")) {
+            File("/workspace/downloads/$dir").listFiles()?.forEach {
+                if (it.isFile && it.extension in setOf("json", "md", "txt")) targets += it
+            }
         }
         assertTrue("scanned files: ${targets.size}", targets.size >= 25)
         val hits = ArrayList<String>()
@@ -83,7 +85,7 @@ class BrandingLocaleTest {
         File(root, "docs").walkTopDown().filter { it.isFile && it.extension in exts }.forEach { targets += it }
         File(root, "tools").walkTopDown().filter { it.isFile && it.extension in exts }.forEach { targets += it }
         File(root, "README.md").takeIf { it.isFile }?.let { targets += it }
-        for (dir in listOf("testa-note-store-v1.0.1")) {
+        for (dir in listOf("testa-note-store-v1.0.2")) {
             File("/workspace/downloads/$dir").listFiles()?.forEach {
                 if (it.isFile && it.extension in setOf("json", "md", "txt")) targets += it
             }
@@ -195,12 +197,14 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.1\""))
-        assertTrue(gradle.contains("versionCode = 2"))
+        assertTrue(gradle.contains("versionName = \"1.0.2\""))
+        assertTrue(gradle.contains("versionCode = 3"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.1", mainStrings["app_version_label"])
+        assertEquals("v1.0.2", mainStrings["app_version_label"])
+        // 인앱 결제 의존성 (Kotlin 2.1.x 호환 7.1.1)
+        assertTrue(gradle.contains("com.android.billingclient:billing-ktx:7.1.1"))
     }
 
     @Test
@@ -218,8 +222,45 @@ class BrandingLocaleTest {
     }
 
     @Test
+    fun removeAdsStrings_inAllTenLocales() {
+        val keys = listOf(
+            "settings_title",
+            "remove_ads_title", "remove_ads_sub", "remove_ads_button", "remove_ads_done_badge",
+            "remove_ads_done_sub", "remove_ads_restore", "remove_ads_play_note",
+            "remove_ads_status_connecting", "remove_ads_status_connected",
+            "remove_ads_status_unavailable", "remove_ads_status_product_unavailable",
+            "remove_ads_status_purchasing", "remove_ads_status_pending",
+            "remove_ads_status_purchased", "remove_ads_status_restored",
+            "remove_ads_status_restore_empty", "remove_ads_status_canceled",
+            "remove_ads_status_failed", "remove_ads_status_already_owned",
+        )
+        val en = parseStrings("values")
+        for ((lang, dir) in locales) {
+            val map = parseStrings(dir)
+            for (k in keys) {
+                assertTrue("$lang/$k missing", map.containsKey(k))
+                assertTrue("$lang/$k blank", map.getValue(k).isNotBlank())
+            }
+            assertTrue("$lang button has price placeholder", map.getValue("remove_ads_button").contains("%1\$s"))
+            if (lang != "en") {
+                for (k in listOf("settings_title", "remove_ads_title", "remove_ads_button", "remove_ads_done_badge", "remove_ads_restore")) {
+                    assertTrue("$lang/$k translated", map.getValue(k) != en.getValue(k))
+                }
+            }
+        }
+        // 한국어 대표 문구
+        val ko = parseStrings("values-ko")
+        assertEquals("설정", ko["settings_title"])
+        assertEquals("광고 제거", ko["remove_ads_title"])
+        assertEquals("광고 제거 · %1\$s", ko["remove_ads_button"])
+        assertEquals("광고 제거 완료 ✓", ko["remove_ads_done_badge"])
+        assertEquals("구매 복원", ko["remove_ads_restore"])
+        assertTrue(ko.getValue("remove_ads_play_note").contains("Google Play"))
+    }
+
+    @Test
     fun storeListings_whenPresent_haveTenLanguagesDisclaimerAndNoBannedWords() {
-        val json = File("/workspace/downloads/testa-note-store-v1.0.1/playstore_listings_10lang.json")
+        val json = File("/workspace/downloads/testa-note-store-v1.0.2/playstore_listings_10lang.json")
         if (!json.isFile) return
         val text = json.readText()
         for (lang in listOf("en", "ko", "ja", "zh-TW", "es", "pt-BR", "de", "fr", "id", "vi")) {
@@ -232,7 +273,10 @@ class BrandingLocaleTest {
         // 갱신 버튼 언급 (한국어·영어)
         assertTrue(text.contains("갱신"))
         assertTrue(text.contains("Refresh"))
-        assertTrue(text.contains("\"version_name\": \"1.0.1\""))
+        // 광고 제거 인앱 결제 언급 (한국어·영어)
+        assertTrue(text.contains("광고 제거"))
+        assertTrue(text.contains("Remove ads"))
+        assertTrue(text.contains("\"version_name\": \"1.0.2\""))
         for (b in listOf("토스", "Toss", "toss", "피클", "Pickle", "pickle")) {
             assertFalse("banned $b in listings", text.contains(b))
         }
