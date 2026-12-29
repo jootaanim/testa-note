@@ -48,13 +48,18 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Basis: %1$s close (retrieved %2$s)</string>
-    <string name="stocks_status_note">Not updated automatically every day. Tap Refresh to load the latest price, change and volume from public quotes.</string>
+    <string name="stocks_status_note">Picks are auto-scanned daily. Tap Refresh to load the latest picks list and public quotes (price, change, volume).</string>
     <string name="refresh_btn">Refresh</string>
     <string name="refresh_loading">Updating…</string>
     <string name="refresh_success_fmt">Quotes updated · fetched %1$s</string>
     <string name="refresh_fail">Couldn\'t load quotes. Check your network connection and try again. Existing data is kept as is.</string>
     <string name="refresh_source_note">Loads latest prices from public quotes (Yahoo Finance)</string>
     <string name="live_badge">Live quote</string>
+    <string name="refresh_picks_fail">Couldn\'t load the latest picks list. Check your network connection and try again. Existing data is kept as is.</string>
+    <string name="picks_updated_fmt">Picks updated · %1$s (daily auto scan)</string>
+    <string name="stale_badge">Previous data</string>
+    <string name="stale_reason_fmt">Latest scan failed · %1$s</string>
+    <string name="scan_reason_prefix">Why picked · %1$s</string>
     <string name="note_refresh_time_fmt">as of %1$s</string>
     <string name="stocks_meta">Screened %1$d candidates · perfect %2$d · near %3$d</string>
     <string name="market_verified_kr">Verified 2026-12-24 close screening</string>
@@ -132,7 +137,7 @@
     <string name="bt_msg_deleted">%1$s manual prices deleted.</string>
     <string name="bt_msg_reset_done">Deleted all manually entered prices.</string>
     <string name="bt_msg_reset_none">No manual prices to delete.</string>
-    <string name="bt_auto_note">Not updated automatically every day. Tap Refresh to load the latest real prices into the backtest.</string>
+    <string name="bt_auto_note">Picks are auto-scanned daily. Tap Refresh to load the latest picks and real prices into the backtest.</string>
     <string name="bt_fee_note">Fees and taxes not included.</string>
     <string name="bt_badge_hold">Holding</string>
     <string name="bt_badge_hit1r">+1R reached</string>
@@ -251,7 +256,7 @@
     <string name="remove_ads_status_failed">The purchase could not be completed. Please try again shortly.</string>
     <string name="remove_ads_status_already_owned">You already own this item. Loading your purchase…</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/3083008926</string>
-    <string name="app_version_label" translatable="false">v1.0.2</string>
+    <string name="app_version_label" translatable="false">v1.0.3</string>
     <string name="unit_kr" translatable="false">원</string>
     <string name="unit_jp" translatable="false">円</string>
     <string name="unit_us" translatable="false">$</string>

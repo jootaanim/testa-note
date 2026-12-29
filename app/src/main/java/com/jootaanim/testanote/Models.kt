@@ -37,6 +37,8 @@ data class StockPick(
     val below75: Boolean = false,
     val notConfirmed: Boolean = false,
     val ma5: Double? = null,
+    /** 매일 자동 스캐너(picks.json)가 남긴 선정 사유. 내장 데이터는 null. */
+    val reason: String? = null,
 )
 
 enum class DayTag { BASE, CLOSE, LIVE, MANUAL }
@@ -103,6 +105,15 @@ data class MarketSpec(
     val snapshot: BacktestSnapshot,
     val searchExample: String,
     val verifiedNoteRes: Int? = null,
+    /** picks.json 의 해당 시장이 최신 스캔 실패로 이전 데이터를 유지한 상태인지. */
+    val stale: Boolean = false,
+    val staleReason: String? = null,
+    /** picks.json 의 해당 시장 스캔 요약(후보/분석/조건 충족 종목 수 등). */
+    val scanNote: String? = null,
+    /** picks.json 이 만들어진 시각(ms, epoch) — 화면에 추천 갱신 시각으로 표시. */
+    val feedGeneratedAtMillis: Long? = null,
+    /** 기기가 picks.json 을 마지막으로 받아 캐시한 시각(ms, epoch). */
+    val feedFetchedAtMillis: Long? = null,
 )
 
 /** 계산기 결과. */

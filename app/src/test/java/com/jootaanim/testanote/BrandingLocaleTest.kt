@@ -197,27 +197,35 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.2\""))
-        assertTrue(gradle.contains("versionCode = 3"))
+        assertTrue(gradle.contains("versionName = \"1.0.3\""))
+        assertTrue(gradle.contains("versionCode = 4"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.2", mainStrings["app_version_label"])
-        // 인앱 결제 의존성 (Kotlin 2.1.x 호환 7.1.1)
-        assertTrue(gradle.contains("com.android.billingclient:billing-ktx:7.1.1"))
+        assertEquals("v1.0.3", mainStrings["app_version_label"])
+        // 인앱 결제 의존성 (Play Console 요구 8.0.0 이상 — 8.3.0)
+        assertTrue(gradle.contains("com.android.billingclient:billing-ktx:8.3.0"))
+        assertFalse("7.1.1 제거됨", gradle.contains("billing-ktx:7.1.1"))
     }
 
     @Test
     fun refreshButtonTexts_inAllTenLocales() {
         for ((lang, dir) in locales) {
             val map = parseStrings(dir)
-            for (key in listOf("refresh_btn", "refresh_loading", "refresh_success_fmt", "refresh_fail", "refresh_source_note", "live_badge", "note_refresh_time_fmt")) {
+            for (key in listOf(
+                "refresh_btn", "refresh_loading", "refresh_success_fmt", "refresh_fail", "refresh_source_note",
+                "live_badge", "note_refresh_time_fmt", "refresh_picks_fail", "picks_updated_fmt",
+                "stale_badge", "stale_reason_fmt", "scan_reason_prefix",
+            )) {
                 assertTrue("$lang/$key missing", map.containsKey(key))
                 assertTrue("$lang/$key blank", map.getValue(key).isNotBlank())
             }
             val note = map.getValue("stocks_status_note") + map.getValue("bt_auto_note")
             val refreshWord = map.getValue("refresh_btn")
             assertTrue("$lang status note mentions the refresh button: $note", note.contains(refreshWord))
+            for (k in listOf("picks_updated_fmt", "stale_reason_fmt", "scan_reason_prefix")) {
+                assertTrue("$lang/$k has placeholder", map.getValue(k).contains("%1\$s"))
+            }
         }
     }
 

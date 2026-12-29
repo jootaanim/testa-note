@@ -18,8 +18,10 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 
 /**
- * Google Play Billing — 1회성 비소모성 인앱 상품 `remove_ads`(광고 제거)를 처리한다(v1.0.2).
+ * Google Play Billing 8.3.0 — 1회성 비소모성 인앱 상품 `remove_ads`(광고 제거)를 처리한다(v1.0.3).
  *
+ * - 8.x API: `queryProductDetailsAsync` 의 `QueryProductDetailsResult.productDetailsList`,
+ *   `oneTimePurchaseOfferDetailsList`(offerToken 포함), `enableAutoServiceReconnection()`.
  * - 앱 시작·복귀(onResume) 때 `queryPurchasesAsync(INAPP)`로 기존 구매를 자동 복원하고,
  *   승인되지 않은 구매는 `acknowledgePurchase`로 즉시 승인한다.
  * - 구매가 확인되면 [AdFreeStore](SharedPreferences)에 캐시해 오프라인에서도 광고를 숨긴다.
@@ -99,6 +101,7 @@ class BillingManager(
                 .enablePendingPurchases(
                     PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
                 )
+                .enableAutoServiceReconnection()
                 .build()
             client = c
             connect(c)
@@ -142,11 +145,15 @@ class BillingManager(
             return
         }
         try {
-            val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
+            val offer = details.oneTimePurchaseOfferDetailsList?.firstOrNull()
+                ?: details.oneTimePurchaseOfferDetails
+            val productParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
                 .setProductDetails(details)
-                .build()
+            // 8.x: 1회성 상품은 offerToken 을 함께 넘겨야 결제 화면이 열린다.
+            val offerToken = offer?.offerToken
+            if (!offerToken.isNullOrBlank()) productParamsBuilder.setOfferToken(offerToken)
             val flowParams = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(listOf(productParams))
+                .setProductDetailsParamsList(listOf(productParamsBuilder.build()))
                 .build()
             update(state.copy(status = Status.PURCHASING))
             val result = c.launchBillingFlow(activity, flowParams)
@@ -246,13 +253,15 @@ class BillingManager(
             val params = QueryProductDetailsParams.newBuilder()
                 .setProductList(listOf(product))
                 .build()
-            c.queryProductDetailsAsync(params) { result, details ->
+            c.queryProductDetailsAsync(params) { result, queryResult ->
                 post {
                     if (destroyed) return@post
-                    val detail = details?.firstOrNull { it.productId == AdFreeStore.PRODUCT_ID }
+                    val detail = queryResult.productDetailsList.firstOrNull { it.productId == AdFreeStore.PRODUCT_ID }
                     if (result.responseCode == BillingClient.BillingResponseCode.OK && detail != null) {
                         productDetails = detail
-                        val price = detail.oneTimePurchaseOfferDetails?.formattedPrice
+                        val offer = detail.oneTimePurchaseOfferDetailsList?.firstOrNull()
+                            ?: detail.oneTimePurchaseOfferDetails
+                        val price = offer?.formattedPrice
                             ?.takeIf { it.isNotBlank() } ?: AdFreeStore.DEFAULT_PRICE
                         val nextStatus = if (state.status == Status.PRODUCT_UNAVAILABLE) Status.CONNECTED else state.status
                         update(state.copy(productReady = true, priceText = price, status = nextStatus))

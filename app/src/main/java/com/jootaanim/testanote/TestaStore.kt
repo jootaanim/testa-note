@@ -11,6 +11,11 @@ class TestaStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        // 앱 시작 시 마지막으로 받아 둔 picks.json 캐시가 있으면 내장 데이터 대신 적용한다.
+        restorePicksFeed()
+    }
+
     companion object {
         const val PREFS_NAME = "testa_note_prefs"
         const val KEY_MARKET = "selected_market"
@@ -19,6 +24,8 @@ class TestaStore(context: Context) {
         const val KEY_MANUAL_PREFIX = "bt_manual_"
         const val KEY_LIVE_PREFIX = "live_q_"
         const val KEY_LIVE_META_PREFIX = "live_meta_"
+        const val KEY_PICKS_FEED = "picks_feed_raw"
+        const val KEY_PICKS_FEED_AT = "picks_feed_fetched_at"
         const val CHECK_COUNT = 7
 
         fun isValidDate(date: String): Boolean {
@@ -200,5 +207,30 @@ class TestaStore(context: Context) {
             if (key.startsWith(prefix) || key == KEY_LIVE_META_PREFIX + market.id) e.remove(key)
         }
         e.commit()
+    }
+
+    // ───── picks.json 캐시 (매일 자동 스캔 추천) ─────
+
+    /** picks.json 원문과 수신 시각을 저장하고 즉시 시장별 추천으로 적용한다. */
+    fun savePicksFeed(raw: String, fetchedAtMillis: Long) {
+        prefs.edit()
+            .putString(KEY_PICKS_FEED, raw)
+            .putLong(KEY_PICKS_FEED_AT, fetchedAtMillis)
+            .commit()
+        AppData.applyFeed(PicksFeedParser.parse(raw), fetchedAtMillis)
+    }
+
+    /** 저장된 picks.json 캐시를 읽어 적용한다. 깨졌거나 없으면 내장 데이터를 쓴다. */
+    fun restorePicksFeed() {
+        val raw = prefs.getString(KEY_PICKS_FEED, null)
+        val at = prefs.getLong(KEY_PICKS_FEED_AT, 0L)
+        AppData.applyFeed(PicksFeedParser.parse(raw), at)
+    }
+
+    fun picksFeedFetchedAt(): Long = prefs.getLong(KEY_PICKS_FEED_AT, 0L)
+
+    fun clearPicksFeed() {
+        prefs.edit().remove(KEY_PICKS_FEED).remove(KEY_PICKS_FEED_AT).commit()
+        AppData.applyFeed(null, 0L)
     }
 }

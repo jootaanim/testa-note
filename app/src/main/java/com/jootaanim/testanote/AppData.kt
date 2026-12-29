@@ -29,6 +29,77 @@ private fun snapshotFor(spec: Market, id: String, recDate: String, picks: List<S
 
 object AppData {
 
+    /**
+     * picks.json 으로 교체된 시장별 최신 추천(없으면 null → 내장 검증 데이터 사용).
+     * TestaStore 가 앱 시작 시 캐시를 읽어 [applyFeed] 로 채우고, 갱신 버튼이 성공하면 통째로 교체한다.
+     */
+    @Volatile
+    private var dynamicSpecs: Map<Market, MarketSpec>? = null
+
+    /** picks.json 피드로 시장별 추천 종목·기준일을 통째로 교체한다. null 이면 내장 데이터로 되돌린다. */
+    fun applyFeed(feed: PicksFeed?, fetchedAtMillis: Long) {
+        if (feed == null) {
+            dynamicSpecs = null
+            return
+        }
+        val out = LinkedHashMap<Market, MarketSpec>()
+        for ((market, fm) in feed.markets) {
+            val base = MARKETS.getValue(market)
+            val snapshot = BacktestSnapshot(
+                id = "scan-${market.id}-${fm.asOfDate}",
+                market = market,
+                round = 1,
+                recDate = fm.asOfDate,
+                recNoteRes = R.string.rec_note_close,
+                holidayNoteRes = null,
+                stocks = fm.picks,
+                days = listOf(
+                    BacktestDay(
+                        date = fm.asOfDate,
+                        tag = DayTag.BASE,
+                        noteRes = R.string.note_basis_close,
+                        prices = fm.picks.associate { it.code to it.entry },
+                    )
+                ),
+            )
+            out[market] = base.copy(
+                asOfDate = fm.asOfDate,
+                retrievedDate = dateKst(feed.generatedAtMillis),
+                candidatesCount = fm.candidatesCount ?: base.candidatesCount,
+                perfectCount = fm.picks.count { it.match == MatchLevel.PERFECT },
+                nearCount = fm.picks.count { it.match == MatchLevel.NEAR },
+                picks = fm.picks,
+                snapshot = snapshot,
+                // 내장 "2026-12-24 종가 기준 검증 완료" 배지는 동적 데이터에 붙이지 않는다
+                verifiedNoteRes = null,
+                stale = fm.stale,
+                staleReason = fm.lastError,
+                scanNote = fm.note,
+                feedGeneratedAtMillis = feed.generatedAtMillis,
+                feedFetchedAtMillis = fetchedAtMillis,
+            )
+        }
+        dynamicSpecs = out
+    }
+
+    /** 시장의 화면용 스펙 — picks.json 교체본이 있으면 그것을, 없으면 내장 데이터를 돌려준다. */
+    fun spec(market: Market): MarketSpec = dynamicSpecs?.get(market) ?: MARKETS.getValue(market)
+
+    /** 내장(검증) 원본 스펙. */
+    fun builtInSpec(market: Market): MarketSpec = MARKETS.getValue(market)
+
+    /** 추천 목록이 바뀌었는지 비교하기 위한 서명. */
+    fun picksSignature(spec: MarketSpec): String =
+        spec.asOfDate + "|" + spec.picks.joinToString(";") {
+            "${it.code}:${it.entry}:${it.stop}:${it.target}:${it.match}:${it.volRatio}"
+        }
+
+    private fun dateKst(epochMillis: Long): String {
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        fmt.timeZone = java.util.TimeZone.getTimeZone("Asia/Seoul")
+        return fmt.format(java.util.Date(epochMillis))
+    }
+
     // ───────────── 한국 (KRX) — 2026-12-24 종가 검증 완료 + 2026-12-28 장중(13:19) 가격 ─────────────
     val KR_PICKS = listOf(
         StockPick(
@@ -287,8 +358,6 @@ object AppData {
             searchExample = "VNM",
         ),
     ).associateBy { it.market }
-
-    fun spec(market: Market): MarketSpec = MARKETS.getValue(market)
 
     val CHECKLIST_RES = listOf(
         R.string.check_1, R.string.check_2, R.string.check_3, R.string.check_4,

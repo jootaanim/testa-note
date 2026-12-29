@@ -77,6 +77,7 @@ fun StocksScreen(
     liveMeta: LiveMeta?,
     refreshing: Boolean,
     refreshFailed: Boolean,
+    picksFailed: Boolean = false,
     onRefresh: () -> Unit,
 ) {
     val c = finColors
@@ -143,6 +144,37 @@ fun StocksScreen(
                 lineHeight = 20.sp,
                 modifier = Modifier.testTag("stocks_asof"),
             )
+            if (spec.feedGeneratedAtMillis != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.picks_updated_fmt, Fmt.shortDateTime(spec.feedGeneratedAtMillis)),
+                    color = c.blueDeep,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.testTag("stocks_picks_updated"),
+                )
+            }
+            if (spec.stale) {
+                Spacer(Modifier.height(6.dp))
+                SmallBadge(
+                    text = stringResource(R.string.stale_badge),
+                    fg = c.amberText,
+                    bg = c.amberBg,
+                    modifier = Modifier.testTag("stocks_stale_badge"),
+                )
+                val reason = spec.staleReason
+                if (!reason.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.stale_reason_fmt, reason),
+                        color = c.amberText,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        modifier = Modifier.testTag("stocks_stale_reason"),
+                    )
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.Top) {
                 Text(
@@ -173,6 +205,16 @@ fun StocksScreen(
                     modifier = Modifier.weight(1f).testTag("stocks_meta"),
                 )
             }
+            if (!spec.scanNote.isNullOrBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = spec.scanNote,
+                    color = c.sub,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    modifier = Modifier.testTag("stocks_scan_note"),
+                )
+            }
             if (liveMeta != null) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -193,6 +235,17 @@ fun StocksScreen(
                     fontWeight = FontWeight.SemiBold,
                     lineHeight = 18.sp,
                     modifier = Modifier.testTag("stocks_refresh_error"),
+                )
+            }
+            if (picksFailed) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.refresh_picks_fail),
+                    color = c.amberText,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.testTag("stocks_picks_error"),
                 )
             }
             if (spec.verifiedNoteRes != null) {
@@ -476,6 +529,16 @@ private fun StockCard(
         }
 
         Spacer(Modifier.height(10.dp))
+        if (!pick.reason.isNullOrBlank()) {
+            Text(
+                text = stringResource(R.string.scan_reason_prefix, pick.reason),
+                color = c.sub,
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+                modifier = Modifier.testTag("stock_reason_${pick.code}"),
+            )
+            Spacer(Modifier.height(4.dp))
+        }
         Text(
             text = stringResource(R.string.caution_title) + " · " + stringResource(stockNoteRes(pick)),
             color = c.sub,

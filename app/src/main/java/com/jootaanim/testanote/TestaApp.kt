@@ -54,6 +54,15 @@ enum class AppTab(val key: String, val labelRes: Int) {
     CALC("calc", R.string.tab_calc),
 }
 
+/** 갱신 버튼의 IO 조회 결과(네트워크만 — 캐시·화면 반영은 메인 스레드에서 한다). */
+private data class RefreshFetched(
+    val nowMillis: Long,
+    val body: String?,
+    val feed: PicksFeed?,
+    val quoteResult: QuoteFetchResult?,
+    val noPicks: Boolean,
+)
+
 @Composable
 fun TestaApp(
     store: TestaStore,
@@ -74,6 +83,7 @@ fun TestaApp(
     var liveVersion by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
     var refreshFailed by remember { mutableStateOf(false) }
+    var picksFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     val initialSpec = AppData.spec(store.selectedMarket(locale))
@@ -91,6 +101,7 @@ fun TestaApp(
         market = m
         store.setMarket(m)
         refreshFailed = false
+        picksFailed = false
         // 다른 시장 통화가 섞이지 않게 계산기 입력 초기화
         calcEntry = ""
         calcStop = ""
@@ -108,21 +119,49 @@ fun TestaApp(
     fun refreshQuotes() {
         if (refreshing) return
         val target = market
-        val targetPicks = AppData.spec(target).picks
         refreshing = true
         refreshFailed = false
+        picksFailed = false
         // 상태 갱신은 반드시 메인 스레드에서 — Compose 가 즉시 리컴포지션할 수 있게 한다.
         scope.launch(Dispatchers.Main) {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { QuoteFetcher.fetch(target, targetPicks) }.getOrNull()
+            // 네트워크 조회만 IO 스레드에서 하고, 캐시·화면 상태 반영은 메인 스레드로 돌아와서 한다.
+            val fetched = withContext(Dispatchers.IO) {
+                val now = System.currentTimeMillis()
+                // 1) picks.json — 유효한 스키마면 시장별 추천 종목·기준일을 통째로 교체할 준비
+                val body = runCatching { PicksFetcher.fetch() }.getOrNull()
+                val feed = PicksFeedParser.parse(body)
+                // 피드가 있으면 그 시장의 최신 추천으로 시세를 조회하고, 없으면(피드 업데이트 불가) 기존 추천으로 조회한다.
+                val feedMarket = feed?.markets?.get(target)
+                val effectivePicks = feedMarket?.picks ?: AppData.spec(target).picks
+                val quoteResult = if (effectivePicks.isEmpty()) {
+                    null
+                } else {
+                    runCatching { QuoteFetcher.fetch(target, effectivePicks) }.getOrNull()
+                }
+                RefreshFetched(now, body, feed, quoteResult, effectivePicks.isEmpty())
             }
-            if (result != null) {
-                store.saveLiveQuotes(target, result)
-                liveVersion++
-                if (market == target) refreshFailed = false
-            } else {
-                // 실패: 기존 검증 데이터를 그대로 두고 솔직한 실패 안내만 보여 준다.
-                if (market == target) refreshFailed = true
+            // 1) 추천 목록 교체·캐시 저장
+            var picksOk = false
+            val body = fetched.body
+            val feed = fetched.feed
+            if (feed != null && body != null) {
+                val before = Market.displayOrder.associateWith { AppData.picksSignature(AppData.spec(it)) }
+                store.savePicksFeed(body, fetched.nowMillis)
+                // 추천 목록이 바뀐 시장의 이전 시세는 의미가 없으니 지운다
+                for (m in Market.displayOrder) {
+                    if (before[m] != AppData.picksSignature(AppData.spec(m))) store.clearLiveQuotes(m)
+                }
+                picksOk = true
+            }
+            // 2) 바뀐(또는 기존) 추천 종목의 최신 시세 반영
+            val quoteResult = fetched.quoteResult
+            if (quoteResult != null) store.saveLiveQuotes(target, quoteResult)
+            val quotesOk = fetched.noPicks || quoteResult != null
+            liveVersion++
+            if (market == target) {
+                // 실패해도 기존 캐시/내장 데이터는 그대로 두고 솔직한 안내만 보여 준다.
+                picksFailed = !picksOk
+                refreshFailed = !quotesOk
             }
             refreshing = false
         }
@@ -163,6 +202,7 @@ fun TestaApp(
                                     liveMeta = liveMeta,
                                     refreshing = refreshing,
                                     refreshFailed = refreshFailed,
+                                    picksFailed = picksFailed,
                                     onRefresh = { refreshQuotes() },
                                 )
                                 AppTab.BACKTEST -> BacktestScreen(

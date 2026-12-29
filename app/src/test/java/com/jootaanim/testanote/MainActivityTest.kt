@@ -42,6 +42,9 @@ class MainActivityTest {
     fun setUp() {
         AdBannerTestOverride.reset()
         QuoteFetcher.resetTestOverride()
+        PicksFetcher.resetTestOverride()
+        // 기본은 picks.json 없음(네트워크 미시도) — 피드 시나리오 테스트에서만 override 한다
+        PicksFetcher.testOverride = { null }
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
@@ -51,6 +54,7 @@ class MainActivityTest {
     fun tearDown() {
         AdBannerTestOverride.reset()
         QuoteFetcher.resetTestOverride()
+        PicksFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
     }
 
@@ -459,7 +463,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.2")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.3")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
@@ -579,5 +583,154 @@ class MainActivityTest {
         assertShown("bt_no_track")
         compose.onNodeWithTag("bt_refresh_status").assertTextContains("공개 시세", substring = true)
         compose.onNodeWithTag("bt_port_return").assertTextContains("0.00%")
+    }
+
+    // ───────────── 매일 자동 스캔 picks.json 피드 적용 (v1.0.3) ─────────────
+
+    /** picks.json 샘플 — KR 은 새 종목 1개(PERFECT), US 는 1개(NEAR, stale=false). */
+    private fun sampleFeed(
+        krPicks: String = """[
+          {"ticker":"000660","name":"SK하이닉스","price":500000.0,"changePct":2.35,"ma5":480000.0,"ma25":450000.0,"ma75":400000.0,
+           "volRatio":1.42,"match":"PERFECT","weakVolume":false,"below75":false,"notConfirmed":false,
+           "stopPrice":450000.0,"targetPrice":650000.0,"reason":"5·25·75 정배열·세 선 우상향 / 양봉으로 5일선 회복 / 거래량 1.42배"}
+        ]""",
+        krAsOf: String = "2026-12-29",
+        krStale: Boolean = false,
+        krError: String? = null,
+        generatedAt: String = "2026-12-29T15:05:00+09:00",
+    ): String {
+        val err = if (krError == null) "null" else "\"${krError.replace("\"", "\\\"")}\""
+        return """{
+          "schemaVersion": 1,
+          "generatedAt": "$generatedAt",
+          "markets": {
+            "KR": {
+              "asOfDate": "$krAsOf", "status": "${if (krStale) "stale" else "ok"}", "stale": $krStale,
+              "lastError": $err, "note": "후보 89개 중 89개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음",
+              "candidatesCount": 89, "analyzedCount": 89, "qualifiedCount": 1, "updatedAt": "2026-12-29T15:05:00+09:00",
+              "picks": $krPicks
+            },
+            "US": {
+              "asOfDate": "2026-12-28", "status": "ok", "stale": false, "lastError": null,
+              "note": "후보 132개 중 130개 분석 · 조건 충족 3종목", "candidatesCount": 132,
+              "picks": [
+                {"ticker":"DHR","name":"Danaher","price":239.1,"changePct":-0.16,"ma5":238.23,"ma25":230.16,"ma75":226.31,
+                 "volRatio":0.75,"match":"NEAR","weakVolume":true,"below75":true,"notConfirmed":true,
+                 "stopPrice":220.2,"targetPrice":295.8,"reason":"정배열 유지 / 거래량 0.75배로 약세"}
+              ]
+            }
+          }
+        }""".trimIndent()
+    }
+
+    @Test
+    fun refreshButton_picksFeed_replacesPicksShowsDatesReasonAndPersists() {
+        val feed = sampleFeed()
+        PicksFetcher.testOverride = { feed }
+        // 교체된 KR 종목(SK하이닉스 000660)의 시세 조회를 흉내 낸다
+        QuoteFetcher.testOverride = { _, picks ->
+            picks.associate { it.code to LiveQuote(505000.0, 2.35, 1.5, "2026-12-29", 508000.0, 495000.0, false) }
+        }
+
+        // 교체 전: 내장 데이터
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-24", substring = true)
+        assertShown("stock_card_018260")
+        assertFalse(exists("stocks_picks_updated"))
+
+        click("btn_refresh_stocks")
+        waitUntil { AppData.spec(Market.KR).picks.any { it.code == "000660" } }
+
+        // 1) 추천이 통째로 교체된다 (내장 3종목 → 새 1종목)
+        scrollTo("stock_card_000660")
+        assertShown("stock_card_000660")
+        assertFalse(exists("stock_card_018260"))
+        compose.onNodeWithTag("stock_price_000660").assertTextContains("505,000원")
+        compose.onNodeWithTag("stock_change_000660").assertTextContains("+2.35%")
+        // 2) 기준일·추천 갱신 시각·스캔 요약·선정 사유
+        scrollTo("stocks_asof")
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-29", substring = true)
+        assertShown("stocks_picks_updated")
+        compose.onNodeWithTag("stocks_picks_updated").assertTextContains("추천 갱신 시각", substring = true)
+        compose.onNodeWithTag("stocks_picks_updated").assertTextContains("12/29", substring = true)
+        compose.onNodeWithTag("stocks_scan_note").assertTextContains("조건 충족 1종목뿐", substring = true)
+        compose.onNodeWithTag("stocks_meta").assertTextContains("후보 89개", substring = true)
+        compose.onNodeWithTag("stocks_meta").assertTextContains("완벽 일치 1", substring = true)
+        scrollTo("stock_reason_000660")
+        compose.onNodeWithTag("stock_reason_000660").assertTextContains("선정 사유", substring = true)
+        compose.onNodeWithTag("stock_reason_000660").assertTextContains("양봉으로 5일선 회복", substring = true)
+        // 3) 시세도 반영됐다
+        assertShown("stock_live_000660")
+        compose.onNodeWithTag("stocks_last_updated").assertTextContains("최신 시세 갱신 완료", substring = true)
+        assertFalse(exists("stocks_picks_error"))
+        assertFalse(exists("stocks_refresh_error"))
+
+        // 4) 캐시에 저장되본다 — 앱 재시작(재생성) 후에도 피드 적용 상태 유지
+        val store = TestaStore(ctx)
+        assertTrue(store.picksFeedFetchedAt() > 0L)
+        assertEquals("000660", store.let { AppData.spec(Market.KR).picks.single().code })
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertShown("stock_card_000660")
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-29", substring = true)
+
+        // 5) 다른 시장(US)도 피드로 교체되어 있다
+        click("market_chip_US")
+        assertShown("stock_card_DHR")
+        assertFalse(exists("stock_card_RTX"))
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-28", substring = true)
+    }
+
+    @Test
+    fun refreshButton_invalidOrOldPicksFeed_keepsExistingDataAndShowsHonestNotice() {
+        QuoteFetcher.testOverride = { _, _ -> krLiveQuotes() }
+
+        // 잘못된 JSON
+        PicksFetcher.testOverride = { "not a json {{{" }
+        click("btn_refresh_stocks")
+        waitUntil { exists("stocks_picks_error") }
+        compose.onNodeWithTag("stocks_picks_error").assertTextContains("최신 추천 목록을 불러오지 못했어요", substring = true)
+        compose.onNodeWithTag("stocks_picks_error").assertTextContains("기존 데이터는 그대로 유지", substring = true)
+        // 기존 내장 데이터 유지 — 크래시 0건, 가짜 데이터 없음
+        assertShown("stock_card_018260")
+        compose.onNodeWithTag("stock_price_018260").assertTextContains("303,500원")
+        assertFalse(exists("stocks_picks_updated"))
+        assertNull(TestaStore(ctx).let { AppData.spec(Market.KR).feedGeneratedAtMillis })
+
+        // 구버전 schemaVersion(0)
+        PicksFetcher.testOverride = { sampleFeed().replace("\"schemaVersion\": 1", "\"schemaVersion\": 0") }
+        click("btn_refresh_stocks")
+        waitUntil { exists("stocks_picks_error") }
+        assertShown("stock_card_018260")
+        assertFalse(exists("stocks_picks_updated"))
+        // 시세는 정상 반영되므로 시세 오루 안내는 없다
+        assertFalse(exists("stocks_refresh_error"))
+        assertShown("stock_live_018260")
+
+        // 이후 정상 피드를 받으면 교체된다
+        PicksFetcher.testOverride = { sampleFeed() }
+        QuoteFetcher.testOverride = { _, picks ->
+            picks.associate { it.code to LiveQuote(505000.0, 2.35, 1.5, "2026-12-29") }
+        }
+        click("btn_refresh_stocks")
+        waitUntil { TestaStore(ctx).let { AppData.spec(Market.KR).picks.any { p -> p.code == "000660" } } }
+        assertFalse(exists("stocks_picks_error"))
+        assertShown("stock_card_000660")
+    }
+
+    @Test
+    fun refreshButton_stalePicksFeed_showsStaleBadgeAndReason() {
+        val feed = sampleFeed(krAsOf = "2026-12-24", krStale = true, krError = "Yahoo Finance 요청 실패 10/10건: HTTP 429")
+        PicksFetcher.testOverride = { feed }
+        QuoteFetcher.testOverride = { _, picks ->
+            picks.associate { it.code to LiveQuote(450000.0, 0.0, 1.0, "2026-12-24") }
+        }
+        click("btn_refresh_stocks")
+        waitUntil { AppData.spec(Market.KR).stale }
+        scrollTo("stocks_stale_badge")
+        assertShown("stocks_stale_badge")
+        compose.onNodeWithTag("stocks_stale_badge").assertTextContains("이전 데이터")
+        compose.onNodeWithTag("stocks_stale_reason")
+            .assertTextContains("Yahoo Finance 요청 실패 10/10건: HTTP 429", substring = true)
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-24", substring = true)
     }
 }

@@ -5,7 +5,7 @@
 투자 판단과 책임은 본인에게 있습니다.
 
 - 앱 이름: 테스타 투자노트 (기본 영어: Testa Trading Note, 日本語: テスタ投資ノート)
-- 패키지: `com.jootaanim.testanote` · 버전 `1.0.2` (versionCode 3) · minSdk 26 / targetSdk 36
+- 패키지: `com.jootaanim.testanote` · 버전 `1.0.3` (versionCode 4) · minSdk 26 / targetSdk 36
 - 웹: https://jootaanim.github.io/testa-note/ · [문의](https://jootaanim.github.io/testa-note/contact.html) · [개인정보처리방침](https://jootaanim.github.io/testa-note/privacy-policy.html)
 - 문의: 운영자 `psdus` · psdus0331@gmail.com
 
@@ -13,16 +13,17 @@
 
 | 탭 | 내용 |
 |---|---|
-| 종목 | 10개 시장(한국·일본·미국·대만·브라질·독일·프랑스·스페인·인도네시아·베트남) 선택 칩, 기기 언어에 맞는 시장 자동 선택, 필터(전체/완벽 일치/근접), 종목 카드 → 나라별 증권 사이트 바로가기, `계산기에 넣기`, 티커 검색, 기준일 카드의 **`갱신`** 버튼(공개 시세에서 최신 가격·등락률·거래량 조회, 조회 시각 표시) |
+| 종목 | 10개 시장(한국·일본·미국·대만·브라질·독일·프랑스·스페인·인도네시아·베트남) 선택 칩, 기기 언어에 맞는 시장 자동 선택, 필터(전체/완벽 일치/근접), 종목 카드 → 나라별 증권 사이트 바로가기, `계산기에 넣기`, 티커 검색, 기준일 카드의 **`갱신`** 버튼(① 매일 자동 스캔된 `picks.json`으로 시장별 추천 종목·기준일 통째로 교체 ② 공개 시세에서 최신 가격·등락률·거래량 조회, 기준일·추천 갱신 시각·조회 시각·이전 데이터(stale) 배지 표시, 선정 사유 표시) |
 | 백테스트 | 추천 회차별 일별 수익률(한국 1회차: 2026-12-24 종가 → 2026-12-28 장중 13:19), 원금 입력, 동일비중 포트폴리오 수익률·평가손익·MFE/MAE, 상태 배지, Canvas 차트, 수동 일별 가격 추가/수정/삭제, 상단 **`갱신`** 버튼(최신 시세를 그날의 시세로 반영) |
 | 원칙 | 매수 전 7항목 인터랙티브 체크리스트(진행률·초기화), A. 5·25·75일 정형화 룰, B. 일본 원문 인터뷰 실전 원칙 7가지, 사실 보완 안내, 원문 출처 |
 | 계산기 | 총 계좌·허용 손실 %·진입가·손절가·저항대(선택) → 최대 허용 손실액, 손절폭, 권장 수량, 투입금(%), +1R 본전선, +3R 목표가, 예상 수익금, 저항대 절반 익절 안내 |
 
-- 상단 헤더 ⚙ 버튼 → `설정` 화면 — 인앱 결제 **`광고 제거`**(`remove_ads`, ₩2,900, 1회성 영구)와 **`구매 복원`** 버튼. 구매하면 `광고 제거 완료 ✓` 배지가 표시되고 배너 슬롯이 즉시 접혀 본문 여백이 넓어집니다(Google Play Billing 7.1.1, Play 가 알려 주는 실시간 가격 `formattedPrice` 사용, 미연결 시 기본가 ₩2,900 안내)
+- 상단 헤더 ⚙ 버튼 → `설정` 화면 — 인앱 결제 **`광고 제거`**(`remove_ads`, ₩2,900, 1회성 영구)와 **`구매 복원`** 버튼. 구매하면 `광고 제거 완료 ✓` 배지가 표시되고 배너 슬롯이 즉시 접혀 본문 여백이 넓어집니다(Google Play Billing 8.3.0, Play 가 알려 주는 실시간 가격 `formattedPrice` 사용, 미연결 시 기본가 ₩2,900 안내)
 - 상단 헤더 ⓘ 버튼 → `문의하기 / 앱 정보` 화면(운영자 psdus, 이메일 mailto·복사, 문의 페이지, 개인정보처리방침, 투자 주의·비공식 안내)
 - 10개 언어: en(기본), ko, ja, zh-TW, es, pt-BR, de, fr, id, vi + `locales_config.xml`
 - Google AdMob 배너: 루트 세로 3단 `Column`(본문 weight=1 / 배너 슬롯 / 하단 탭바 60dp) — 배너 로드 전후 모두 본문·탭바를 가리지 않음
-- `갱신` 버튼은 기기에서 공개 시세(Yahoo Finance chart JSON API, 한국은 `.KS`→`.KQ` 순)를 조회해 최신 가격·등락률·거래량 배수·고가·저가를 받아와 화면과 SharedPreferences에 저장합니다. 조회에 실패하면 가짜 수치를 넣지 않고 기존 검증 데이터를 유지하며 `네트워크 상태를 확인하고 다시 시도해 주세요` 안내를 보여 줍니다
+- `갱신` 버튼은 먼저 `https://jootaanim.github.io/testa-note/picks.json`(매일 07:00 KST GitHub Actions 자동 스캔)을 받아 **유효한 스키마(`schemaVersion: 1`)면 시장별 추천 종목·기준일(`asOfDate`)을 통째로 최신본으로 교체**해 SharedPreferences에 캐시하고, 이어서 바뀐 종목의 공개 시세(Yahoo Finance chart JSON API, 한국은 `.KS`→`.KQ` 순)를 조회해 최신 가격·등락률·거래량 배수·고가·저가를 반영합니다. 네트워크 실패·깨진 JSON·구버전 스키마일 때는 크래시 없이 기존 캐시/내장 데이터를 유지하고 정직한 안내(`최신 추천 목록을 불러오지 못했어요`)를 보여 줍니다. 스캔이 실패한 시장은 이전 데이터를 유지하며 화면에 `이전 데이터` 배지와 사유를 표시합니다
+- **매일 자동 종목 스캐너**: `.github/workflows/scan.yml`(매일 07:00 KST + 수동 `workflow_dispatch`) → `tools/scan.py`가 `tools/universe.json`의 10개 시장 후보를 Yahoo Finance 일봉 6개월로 받아 테스타 5·25·75일 룰(정배열·세 선 우상향, 종가 5일선 위, 양봉 5일선 회복·거래량 1배 이상·최근 10일 75일선 이탈 없음 = PERFECT / 정배열·5일선 위이나 일부 미충족 = NEAR, 손절가=최근 눌림 저점, 목표가=진입가+3R)로 걸러 `docs/picks.json`을 커밋·푸시합니다. 한 시장이 실패해도 나머지 시장은 갱신하고 실패한 시장은 기존 정상 데이터를 `stale: true`·`lastError`로 유지합니다. 조건 충족 종목이 3개 미만이면 억지로 채우지 않고 실제 개수와 사유(`note`)만 저장합니다
 - 모든 입력·설정은 기기 내부 SharedPreferences에만 저장, 서버 없음
 
 ## 시장별 데이터 기준
@@ -52,7 +53,7 @@ RELEASE_SIGNING_PROPERTIES=/path/to/keystore.properties ./gradlew assembleReleas
 ```
 
 - Robolectric API 35 · 오프라인 캐시 설정은 `app/build.gradle.kts`의 `testOptions` 참고
-- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart JSON 파싱·오류/비주식 거부), `BillingTest`(광고 제거 결제 상태·SharedPreferences 캐시·구매 즉시 배너 숨김·복원·환불·Play 미연결 크래시 0건), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
+- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart JSON 파싱·오류/비주식 거부), `PicksFeedTest`(picks.json 스키마 검증·깨진/구버전 거부·시장별 교체·캐시 복원·내장 데이터 복귀), `BillingTest`(광고 제거 결제 상태·SharedPreferences 캐시·구매 즉시 배너 숨김·복원·환불·Play 미연결 크래시 0건), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩·picks.json 교체/깨진 피드 폴백/stale 배지), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
 - 서명 키와 비밀번호는 저장소에 커밋하지 않습니다(`.gitignore`의 `*.jks`, `keystore.properties`).
 
 ## 구조
@@ -67,15 +68,17 @@ app/src/main/java/com/jootaanim/testanote/
   ContactScreen.kt   문의하기 / 앱 정보
   SettingsScreen.kt  설정 · 인앱 결제 '광고 제거'(remove_ads) 카드
   AdFreeStore.kt     광고 제거 구매 상태 캐시(SharedPreferences)
-  BillingManager.kt  Google Play Billing 7.1.1 — 구매·복원·승인
+  BillingManager.kt  Google Play Billing 8.3.0 — 구매·복원·승인(QueryProductDetailsResult · offerToken)
   AppData.kt         10개 시장 실제 데이터·원칙·출처
   TestaCalc.kt       포맷·링크·계산기·백테스트 계산
-  TestaStore.kt      SharedPreferences 저장(시장·체크리스트·원금·수동 가격·갱신 시세)
+  TestaStore.kt      SharedPreferences 저장(시장·체크리스트·원금·수동 가격·갱신 시세·picks.json 캐시)
   QuoteFetcher.kt    공개 시세(Yahoo Finance chart JSON) 조회·파싱(실패 시 null)
+  PicksFeed.kt       picks.json 스키마 검증·파싱(PicksFeedParser) + GitHub Pages 조회(PicksFetcher)
   AdBanner.kt        AdMob 배너 슬롯
   Theme.kt / Ui.kt   팔레트·공용 UI
+.github/workflows/scan.yml   매일 07:00 KST 자동 종목 스캔 → docs/picks.json 커밋·푸시(tools/scan.py · tools/universe.json)
 app/src/main/res/values*/strings.xml   10개 언어 (tools/gen_strings.py)
-docs/                GitHub Pages (index · contact · privacy-policy)
+docs/                GitHub Pages (index · contact · privacy-policy · picks.json)
 tools/               gen_strings.py · gen_assets.py · gen_feature.py · playstore_listings_10lang.py
 ```
 
