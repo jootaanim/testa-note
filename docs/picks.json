@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T17:05:36+09:00",
+  "generatedAt": "2026-12-30T11:27:43+09:00",
   "source": "Yahoo Finance chart API v8 (interval=1d, range=6mo), instrumentType=EQUITY only",
   "rule": "5일>25일>75일선 정배열·세 선 모두 우상향, 종가 5일선 위. 양봉 5일선 회복 + 거래량 1배 이상 + 최근 10거래일 75일선 아래 마감 없음 = PERFECT, 정배열·5일선 위이나 일부 미충족 = NEAR. 손절가=최근 눌림 저점, 목표가=진입가+3×(진입가−손절가).",
   "markets": {
@@ -13,7 +13,7 @@
       "candidatesCount": 89,
       "analyzedCount": 89,
       "qualifiedCount": 6,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
         {
           "ticker": "028050",
@@ -23,14 +23,14 @@
           "ma5": 71140.0,
           "ma25": 65940.0,
           "ma75": 58657.33,
-          "volRatio": 0.87,
+          "volRatio": 0.86,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": false,
           "stopPrice": 63200.0,
           "targetPrice": 96800.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.87배로 1배 미만"
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.86배로 1배 미만"
         },
         {
           "ticker": "012330",
@@ -40,14 +40,14 @@
           "ma5": 453800.0,
           "ma25": 384440.0,
           "ma75": 368253.33,
-          "volRatio": 0.56,
+          "volRatio": 0.52,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": false,
           "stopPrice": 371000.0,
           "targetPrice": 739000.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.56배로 약세"
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.52배로 약세"
         },
         {
           "ticker": "138040",
@@ -57,7 +57,7 @@
           "ma5": 134260.0,
           "ma25": 128308.0,
           "ma75": 128010.67,
-          "volRatio": 1.54,
+          "volRatio": 1.55,
           "match": "NEAR",
           "weakVolume": false,
           "below75": true,
@@ -77,7 +77,7 @@
       "candidatesCount": 97,
       "analyzedCount": 96,
       "qualifiedCount": 24,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
         {
           "ticker": "6902",
@@ -141,7 +141,7 @@
       "candidatesCount": 132,
       "analyzedCount": 130,
       "qualifiedCount": 26,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
         {
           "ticker": "NXPI",
@@ -205,7 +205,7 @@
       "candidatesCount": 65,
       "analyzedCount": 64,
       "qualifiedCount": 4,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
         {
           "ticker": "2049",
@@ -215,14 +215,14 @@
           "ma5": 393.4,
           "ma25": 319.98,
           "ma75": 318.05,
-          "volRatio": 0.74,
+          "volRatio": 0.73,
           "match": "NEAR",
           "weakVolume": true,
           "below75": true,
           "notConfirmed": false,
           "stopPrice": 260.5,
           "targetPrice": 810.5,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.74배로 약세, 최근 10거래일 내 75일선 아래 마감 이력"
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.73배로 약세, 최근 10거래일 내 75일선 아래 마감 이력"
         },
         {
           "ticker": "2603",
@@ -232,14 +232,14 @@
           "ma5": 257.7,
           "ma25": 256.1,
           "ma75": 251.8,
-          "volRatio": 0.67,
+          "volRatio": 0.66,
           "match": "NEAR",
           "weakVolume": true,
           "below75": true,
           "notConfirmed": false,
           "stopPrice": 233.0,
           "targetPrice": 345.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.67배로 약세, 최근 10거래일 내 75일선 아래 마감 이력"
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.66배로 약세, 최근 10거래일 내 75일선 아래 마감 이력"
         },
         {
           "ticker": "2395",
@@ -249,19 +249,19 @@
           "ma5": 816.4,
           "ma25": 685.2,
           "ma75": 670.03,
-          "volRatio": 0.57,
+          "volRatio": 0.55,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": false,
           "stopPrice": 628.0,
           "targetPrice": 1468.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.57배로 약세"
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.55배로 약세"
         }
       ]
     },
     "BR": {
-      "asOfDate": "2026-12-23",
+      "asOfDate": "2026-12-28",
       "status": "ok",
       "stale": false,
       "lastError": null,
@@ -269,280 +269,263 @@
       "candidatesCount": 67,
       "analyzedCount": 56,
       "qualifiedCount": 1,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
         {
           "ticker": "VIVT3",
           "name": "Telefônica Brasil",
-          "price": 36.1,
-          "changePct": 0.59,
-          "ma5": 35.69,
-          "ma25": 35.15,
-          "ma75": 32.58,
-          "volRatio": 0.37,
+          "price": 35.93,
+          "changePct": -0.47,
+          "ma5": 35.82,
+          "ma25": 35.17,
+          "ma75": 32.66,
+          "volRatio": 0.54,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 34.17,
-          "targetPrice": 41.89,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.37배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "stopPrice": 34.38,
+          "targetPrice": 40.58,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.54배로 약세, 오늘 캔들이 양봉이 아님"
         }
       ]
     },
     "DE": {
-      "asOfDate": "2026-12-23",
+      "asOfDate": "2026-12-28",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 50개 중 49개 분석 · 조건 충족 12종목 중 상위 3종목 · 조회 불가 1개",
+      "note": "후보 50개 중 49개 분석 · 조건 충족 18종목 중 상위 3종목 · 조회 불가 1개",
       "candidatesCount": 50,
       "analyzedCount": 49,
-      "qualifiedCount": 12,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "qualifiedCount": 18,
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
         {
-          "ticker": "AIR",
-          "name": "Airbus",
-          "price": 210.4,
-          "changePct": 1.42,
-          "ma5": 204.27,
-          "ma25": 198.62,
-          "ma75": 196.33,
-          "volRatio": 1.14,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": true,
-          "notConfirmed": true,
-          "stopPrice": 193.1,
-          "targetPrice": 262.3,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 최근 10거래일 내 75일선 아래 마감 이력, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "SHL",
-          "name": "Siemens Healthineers",
-          "price": 46.03,
-          "changePct": 1.66,
-          "ma5": 44.95,
-          "ma25": 43.91,
-          "ma75": 41.71,
-          "volRatio": 0.97,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 42.73,
-          "targetPrice": 55.93,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.97배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "DTG",
-          "name": "Daimler Truck",
-          "price": 48.04,
-          "changePct": 1.24,
-          "ma5": 45.88,
-          "ma25": 43.98,
-          "ma75": 42.5,
-          "volRatio": 0.79,
+          "ticker": "QIA",
+          "name": "Qiagen",
+          "price": 45.63,
+          "changePct": 0.23,
+          "ma5": 45.51,
+          "ma25": 45.29,
+          "ma75": 43.02,
+          "volRatio": 0.55,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 43.01,
-          "targetPrice": 63.13,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.79배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "stopPrice": 45.15,
+          "targetPrice": 47.07,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.55배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "CON",
+          "name": "Continental",
+          "price": 78.46,
+          "changePct": -0.33,
+          "ma5": 77.39,
+          "ma25": 73.7,
+          "ma75": 70.92,
+          "volRatio": 0.53,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 72.98,
+          "targetPrice": 94.9,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.53배로 약세, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "AIR",
+          "name": "Airbus",
+          "price": 209.5,
+          "changePct": -0.43,
+          "ma5": 206.82,
+          "ma25": 199.07,
+          "ma75": 196.52,
+          "volRatio": 0.53,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 193.1,
+          "targetPrice": 258.7,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.53배로 약세, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
         }
       ]
     },
     "FR": {
-      "asOfDate": "2026-12-24",
+      "asOfDate": "2026-12-28",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 46개 중 45개 분석 · 조건 충족 12종목 중 상위 3종목 · 조회 불가 1개",
+      "note": "후보 46개 중 45개 분석 · 조건 충족 13종목 중 상위 3종목 · 조회 불가 1개",
       "candidatesCount": 46,
       "analyzedCount": 45,
-      "qualifiedCount": 12,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "qualifiedCount": 13,
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
-        {
-          "ticker": "HO",
-          "name": "Thales",
-          "price": 283.1,
-          "changePct": -0.04,
-          "ma5": 278.66,
-          "ma25": 256.9,
-          "ma75": 238.42,
-          "volRatio": 0.17,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 261.1,
-          "targetPrice": 349.1,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.17배로 약세, 오늘 캔들이 양봉이 아님"
-        },
         {
           "ticker": "ERF",
           "name": "Eurofins Scientific",
-          "price": 94.14,
-          "changePct": 0.0,
-          "ma5": 93.47,
-          "ma25": 89.99,
-          "ma75": 83.96,
-          "volRatio": 0.17,
+          "price": 94.32,
+          "changePct": 0.19,
+          "ma5": 93.81,
+          "ma25": 90.35,
+          "ma75": 84.28,
+          "volRatio": 0.66,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 89.04,
-          "targetPrice": 109.44,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.17배로 약세, 오늘 캔들이 양봉이 아님"
+          "stopPrice": 89.72,
+          "targetPrice": 108.12,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.66배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
         },
         {
           "ticker": "SAN",
           "name": "Sanofi",
-          "price": 100.8,
-          "changePct": 0.14,
-          "ma5": 99.06,
-          "ma25": 97.45,
-          "ma75": 83.51,
-          "volRatio": 0.16,
+          "price": 100.68,
+          "changePct": -0.12,
+          "ma5": 99.81,
+          "ma25": 98.08,
+          "ma75": 83.87,
+          "volRatio": 0.6,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": true,
           "stopPrice": 95.84,
-          "targetPrice": 115.68,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.16배로 약세, 오늘 캔들이 양봉이 아님"
+          "targetPrice": 115.2,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.60배로 약세, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "AIR",
+          "name": "Airbus",
+          "price": 209.4,
+          "changePct": -0.38,
+          "ma5": 208.92,
+          "ma25": 199.88,
+          "ma75": 196.62,
+          "volRatio": 0.59,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 193.12,
+          "targetPrice": 258.24,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.59배로 약세, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
         }
       ]
     },
     "ES": {
-      "asOfDate": "2026-12-24",
-      "status": "ok",
-      "stale": false,
-      "lastError": null,
-      "note": "후보 36개 중 35개 분석 · 조건 충족 12종목 중 상위 3종목 · 조회 불가 1개",
-      "candidatesCount": 36,
-      "analyzedCount": 35,
-      "qualifiedCount": 12,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
-      "picks": [
-        {
-          "ticker": "GEST",
-          "name": "Gestamp Automoción",
-          "price": 3.3,
-          "changePct": 1.38,
-          "ma5": 3.21,
-          "ma25": 3.07,
-          "ma75": 2.97,
-          "volRatio": 0.93,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 3.03,
-          "targetPrice": 4.11,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.93배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "CIE",
-          "name": "CIE Automotive",
-          "price": 30.75,
-          "changePct": 2.16,
-          "ma5": 29.76,
-          "ma25": 28.38,
-          "ma75": 26.63,
-          "volRatio": 0.65,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 28.2,
-          "targetPrice": 38.4,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.65배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "ROVI",
-          "name": "Laboratorios Rovi",
-          "price": 69.35,
-          "changePct": 0.58,
-          "ma5": 68.52,
-          "ma25": 65.28,
-          "ma75": 62.68,
-          "volRatio": 0.38,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 63.5,
-          "targetPrice": 86.9,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.38배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        }
-      ]
-    },
-    "ID": {
       "asOfDate": "2026-12-28",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 58개 중 58개 분석 · 조건 충족 3종목",
-      "candidatesCount": 58,
-      "analyzedCount": 58,
-      "qualifiedCount": 3,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "note": "후보 36개 중 35개 분석 · 조건 충족 14종목 중 상위 3종목 · 조회 불가 1개",
+      "candidatesCount": 36,
+      "analyzedCount": 35,
+      "qualifiedCount": 14,
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
         {
-          "ticker": "PWON",
-          "name": "Pakuwon Jati",
-          "price": 318.0,
-          "changePct": 1.92,
-          "ma5": 315.2,
-          "ma25": 310.32,
-          "ma75": 283.39,
-          "volRatio": 1.16,
-          "match": "PERFECT",
+          "ticker": "FCC",
+          "name": "FCC",
+          "price": 10.98,
+          "changePct": -0.54,
+          "ma5": 10.98,
+          "ma25": 10.83,
+          "ma75": 10.63,
+          "volRatio": 1.27,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 10.44,
+          "targetPrice": 12.6,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "CIE",
+          "name": "CIE Automotive",
+          "price": 30.45,
+          "changePct": -0.98,
+          "ma5": 30.06,
+          "ma25": 28.59,
+          "ma75": 26.7,
+          "volRatio": 0.95,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 28.2,
+          "targetPrice": 37.2,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.95배로 1배 미만, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "SCYR",
+          "name": "Sacyr",
+          "price": 4.6,
+          "changePct": -0.22,
+          "ma5": 4.55,
+          "ma25": 4.35,
+          "ma75": 4.16,
+          "volRatio": 0.67,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 4.32,
+          "targetPrice": 5.44,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.67배로 약세, 오늘 캔들이 양봉이 아님"
+        }
+      ]
+    },
+    "ID": {
+      "asOfDate": "2026-12-29",
+      "status": "ok",
+      "stale": false,
+      "lastError": null,
+      "note": "후보 58개 중 58개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음",
+      "candidatesCount": 58,
+      "analyzedCount": 58,
+      "qualifiedCount": 2,
+      "updatedAt": "2026-12-30T11:27:43+09:00",
+      "picks": [
+        {
+          "ticker": "ACES",
+          "name": "Aspirasi Hidup Indonesia",
+          "price": 378.0,
+          "changePct": 2.16,
+          "ma5": 376.4,
+          "ma25": 363.52,
+          "ma75": 346.19,
+          "volRatio": 0.9,
+          "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": false,
-          "stopPrice": 296.0,
-          "targetPrice": 384.0,
-          "reason": "5·25·75 정배열·세 선 우상향 / 양봉으로 5일선 회복(전일 5일선 아래→종가 위) / 거래량 1.16배 / 최근 10거래일 75일선 아래 마감 없음"
+          "stopPrice": 356.0,
+          "targetPrice": 444.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.90배로 1배 미만"
         },
         {
-          "ticker": "PGAS",
-          "name": "Perusahaan Gas Negara",
-          "price": 1575.0,
-          "changePct": 0.64,
-          "ma5": 1569.0,
-          "ma25": 1567.0,
-          "ma75": 1467.87,
-          "volRatio": 0.48,
+          "ticker": "PWON",
+          "name": "Pakuwon Jati",
+          "price": 314.0,
+          "changePct": -1.26,
+          "ma5": 314.0,
+          "ma25": 311.52,
+          "ma75": 283.95,
+          "volRatio": 0.2,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 1520.0,
-          "targetPrice": 1740.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.48배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "ASII",
-          "name": "Astra International",
-          "price": 5675.0,
-          "changePct": 0.44,
-          "ma5": 5635.0,
-          "ma25": 5613.0,
-          "ma75": 5108.53,
-          "volRatio": 0.44,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 5450.0,
-          "targetPrice": 6350.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.44배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "stopPrice": 302.0,
+          "targetPrice": 350.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.20배로 약세, 오늘 캔들이 양봉이 아님"
         }
       ]
     },
@@ -555,41 +538,41 @@
       "candidatesCount": 63,
       "analyzedCount": 56,
       "qualifiedCount": 2,
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "picks": [
-        {
-          "ticker": "PET",
-          "name": "PetroVietnam General Services",
-          "price": 53800.0,
-          "changePct": -0.19,
-          "ma5": 53100.0,
-          "ma25": 49988.0,
-          "ma75": 49560.0,
-          "volRatio": 20.26,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 49900.0,
-          "targetPrice": 65500.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
-        },
         {
           "ticker": "VJC",
           "name": "Vietjet Aviation",
-          "price": 143900.0,
-          "changePct": 1.2,
-          "ma5": 140400.0,
-          "ma25": 135792.0,
-          "ma75": 133433.33,
-          "volRatio": 1.24,
+          "price": 142200.0,
+          "changePct": 0.0,
+          "ma5": 140060.0,
+          "ma25": 135724.0,
+          "ma75": 133410.67,
+          "volRatio": null,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
           "stopPrice": 131900.0,
-          "targetPrice": 179900.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "targetPrice": 173100.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "PET",
+          "name": "PetroVietnam General Services",
+          "price": 53900.0,
+          "changePct": 0.0,
+          "ma5": 53120.0,
+          "ma25": 49992.0,
+          "ma75": 49561.33,
+          "volRatio": null,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 49900.0,
+          "targetPrice": 65900.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
         }
       ]
     }
@@ -601,7 +584,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 89개 중 89개 분석 · 조건 충족 6종목 중 상위 3종목",
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "candidatesCount": 89,
       "qualifiedCount": 6,
       "picks": [
@@ -612,7 +595,7 @@
           "stopPrice": 63200.0,
           "targetPrice": 96800.0,
           "changePct": 3.32,
-          "volRatio": 0.87,
+          "volRatio": 0.86,
           "ma5": 71140.0,
           "match": "NEAR"
         },
@@ -623,7 +606,7 @@
           "stopPrice": 371000.0,
           "targetPrice": 739000.0,
           "changePct": 2.77,
-          "volRatio": 0.56,
+          "volRatio": 0.52,
           "ma5": 453800.0,
           "match": "NEAR"
         },
@@ -634,7 +617,7 @@
           "stopPrice": 116100.0,
           "targetPrice": 206500.0,
           "changePct": 3.28,
-          "volRatio": 1.54,
+          "volRatio": 1.55,
           "ma5": 134260.0,
           "match": "NEAR"
         }
@@ -648,7 +631,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 97개 중 96개 분석 · 조건 충족 24종목 중 상위 3종목 · 조회 불가 1개",
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "candidatesCount": 97,
       "qualifiedCount": 24,
       "picks": [
@@ -695,7 +678,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 65개 중 64개 분석 · 조건 충족 4종목 중 상위 3종목 · 조회 불가 1개",
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "candidatesCount": 65,
       "qualifiedCount": 4,
       "picks": [
@@ -706,7 +689,7 @@
           "stopPrice": 260.5,
           "targetPrice": 810.5,
           "changePct": 3.51,
-          "volRatio": 0.74,
+          "volRatio": 0.73,
           "ma5": 393.4,
           "match": "NEAR"
         },
@@ -717,7 +700,7 @@
           "stopPrice": 233.0,
           "targetPrice": 345.0,
           "changePct": 2.15,
-          "volRatio": 0.67,
+          "volRatio": 0.66,
           "ma5": 257.7,
           "match": "NEAR"
         },
@@ -728,7 +711,7 @@
           "stopPrice": 628.0,
           "targetPrice": 1468.0,
           "changePct": 3.97,
-          "volRatio": 0.57,
+          "volRatio": 0.55,
           "ma5": 816.4,
           "match": "NEAR"
         }
@@ -737,35 +720,69 @@
       "round": 2
     },
     {
+      "id": "scan-ID-2026-12-29",
+      "market": "ID",
+      "asOfDate": "2026-12-29",
+      "source": "scan",
+      "note": "후보 58개 중 58개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
+      "candidatesCount": 58,
+      "qualifiedCount": 2,
+      "picks": [
+        {
+          "ticker": "ACES",
+          "name": "Aspirasi Hidup Indonesia",
+          "price": 378.0,
+          "stopPrice": 356.0,
+          "targetPrice": 444.0,
+          "changePct": 2.16,
+          "volRatio": 0.9,
+          "ma5": 376.4,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "PWON",
+          "name": "Pakuwon Jati",
+          "price": 314.0,
+          "stopPrice": 302.0,
+          "targetPrice": 350.0,
+          "changePct": -1.26,
+          "volRatio": 0.2,
+          "ma5": 314.0,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 3
+    },
+    {
       "id": "scan-VN-2026-12-29",
       "market": "VN",
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 63개 중 56개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 조회 불가 7개",
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "candidatesCount": 63,
       "qualifiedCount": 2,
       "picks": [
         {
-          "ticker": "PET",
-          "name": "PetroVietnam General Services",
-          "price": 53800.0,
-          "stopPrice": 49900.0,
-          "targetPrice": 65500.0,
-          "changePct": -0.19,
-          "volRatio": 20.26,
-          "ma5": 53100.0,
+          "ticker": "VJC",
+          "name": "Vietjet Aviation",
+          "price": 142200.0,
+          "stopPrice": 131900.0,
+          "targetPrice": 173100.0,
+          "changePct": 0.0,
+          "ma5": 140060.0,
           "match": "NEAR"
         },
         {
-          "ticker": "VJC",
-          "name": "Vietjet Aviation",
-          "price": 143900.0,
-          "stopPrice": 131900.0,
-          "targetPrice": 179900.0,
-          "changePct": 1.2,
-          "volRatio": 1.24,
-          "ma5": 140400.0,
+          "ticker": "PET",
+          "name": "PetroVietnam General Services",
+          "price": 53900.0,
+          "stopPrice": 49900.0,
+          "targetPrice": 65900.0,
+          "changePct": 0.0,
+          "ma5": 53120.0,
           "match": "NEAR"
         }
       ],
@@ -910,7 +927,7 @@
       "asOfDate": "2026-12-28",
       "source": "scan",
       "note": "후보 132개 중 130개 분석 · 조건 충족 26종목 중 상위 3종목 · 조회 불가 2개",
-      "updatedAt": "2026-12-29T17:05:36+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "candidatesCount": 132,
       "qualifiedCount": 26,
       "picks": [
@@ -952,12 +969,37 @@
       "round": 2
     },
     {
+      "id": "scan-BR-2026-12-28",
+      "market": "BR",
+      "asOfDate": "2026-12-28",
+      "source": "scan",
+      "note": "후보 67개 중 56개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음 · 조회 불가 11개",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
+      "candidatesCount": 67,
+      "qualifiedCount": 1,
+      "picks": [
+        {
+          "ticker": "VIVT3",
+          "name": "Telefônica Brasil",
+          "price": 35.93,
+          "stopPrice": 34.38,
+          "targetPrice": 40.58,
+          "changePct": -0.47,
+          "volRatio": 0.54,
+          "ma5": 35.82,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 3
+    },
+    {
       "id": "scan-DE-2026-12-28",
       "market": "DE",
       "asOfDate": "2026-12-28",
       "source": "scan",
       "note": "후보 50개 중 49개 분석 · 조건 충족 18종목 중 상위 3종목 · 조회 불가 1개",
-      "updatedAt": "2026-12-29T16:52:52+09:00",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
       "candidatesCount": 50,
       "qualifiedCount": 18,
       "picks": [
@@ -992,6 +1034,100 @@
           "changePct": -0.43,
           "volRatio": 0.53,
           "ma5": 206.82,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 3
+    },
+    {
+      "id": "scan-FR-2026-12-28",
+      "market": "FR",
+      "asOfDate": "2026-12-28",
+      "source": "scan",
+      "note": "후보 46개 중 45개 분석 · 조건 충족 13종목 중 상위 3종목 · 조회 불가 1개",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
+      "candidatesCount": 46,
+      "qualifiedCount": 13,
+      "picks": [
+        {
+          "ticker": "ERF",
+          "name": "Eurofins Scientific",
+          "price": 94.32,
+          "stopPrice": 89.72,
+          "targetPrice": 108.12,
+          "changePct": 0.19,
+          "volRatio": 0.66,
+          "ma5": 93.81,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "SAN",
+          "name": "Sanofi",
+          "price": 100.68,
+          "stopPrice": 95.84,
+          "targetPrice": 115.2,
+          "changePct": -0.12,
+          "volRatio": 0.6,
+          "ma5": 99.81,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "AIR",
+          "name": "Airbus",
+          "price": 209.4,
+          "stopPrice": 193.12,
+          "targetPrice": 258.24,
+          "changePct": -0.38,
+          "volRatio": 0.59,
+          "ma5": 208.92,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 3
+    },
+    {
+      "id": "scan-ES-2026-12-28",
+      "market": "ES",
+      "asOfDate": "2026-12-28",
+      "source": "scan",
+      "note": "후보 36개 중 35개 분석 · 조건 충족 14종목 중 상위 3종목 · 조회 불가 1개",
+      "updatedAt": "2026-12-30T11:27:43+09:00",
+      "candidatesCount": 36,
+      "qualifiedCount": 14,
+      "picks": [
+        {
+          "ticker": "FCC",
+          "name": "FCC",
+          "price": 10.98,
+          "stopPrice": 10.44,
+          "targetPrice": 12.6,
+          "changePct": -0.54,
+          "volRatio": 1.27,
+          "ma5": 10.98,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "CIE",
+          "name": "CIE Automotive",
+          "price": 30.45,
+          "stopPrice": 28.2,
+          "targetPrice": 37.2,
+          "changePct": -0.98,
+          "volRatio": 0.95,
+          "ma5": 30.06,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "SCYR",
+          "name": "Sacyr",
+          "price": 4.6,
+          "stopPrice": 4.32,
+          "targetPrice": 5.44,
+          "changePct": -0.22,
+          "volRatio": 0.67,
+          "ma5": 4.55,
           "match": "NEAR"
         }
       ],
@@ -1042,7 +1178,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-29",
+          "close": [
+            314.0,
+            1560.0,
+            5500.0
+          ],
+          "high": [
+            320.0,
+            1575.0,
+            5650.0
+          ],
+          "low": [
+            312.0,
+            1525.0,
+            5400.0
+          ]
+        }
+      ],
       "round": 2
     },
     {
@@ -1082,16 +1237,16 @@
         {
           "date": "2026-12-29",
           "close": [
-            53800.0,
-            143900.0
+            53900.0,
+            142200.0
           ],
           "high": [
-            54100.0,
-            144100.0
+            53900.0,
+            142200.0
           ],
           "low": [
-            52800.0,
-            140300.0
+            53900.0,
+            142200.0
           ]
         }
       ],
@@ -1259,7 +1414,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-29",
+          "close": [
+            314.0,
+            322.0,
+            5500.0
+          ],
+          "high": [
+            320.0,
+            350.0,
+            5650.0
+          ],
+          "low": [
+            312.0,
+            322.0,
+            5400.0
+          ]
+        }
+      ],
       "round": 1
     },
     {
@@ -1299,16 +1473,16 @@
         {
           "date": "2026-12-29",
           "close": [
-            143900.0,
-            53800.0
+            142200.0,
+            53900.0
           ],
           "high": [
-            144100.0,
-            54100.0
+            142200.0,
+            53900.0
           ],
           "low": [
-            140300.0,
-            52800.0
+            142200.0,
+            53900.0
           ]
         }
       ],
@@ -1358,7 +1532,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-28",
+          "close": [
+            286.2,
+            94.32,
+            100.68
+          ],
+          "high": [
+            286.7,
+            94.64,
+            101.38
+          ],
+          "low": [
+            283.0,
+            94.1,
+            100.4
+          ]
+        }
+      ],
       "round": 2
     },
     {
@@ -1405,7 +1598,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-28",
+          "close": [
+            3.29,
+            30.45,
+            68.5
+          ],
+          "high": [
+            3.33,
+            30.8,
+            69.85
+          ],
+          "low": [
+            3.29,
+            30.4,
+            68.25
+          ]
+        }
+      ],
       "round": 2
     },
     {
@@ -1602,7 +1814,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-28",
+          "close": [
+            130.05,
+            48.9,
+            26.76
+          ],
+          "high": [
+            130.6,
+            48.92,
+            26.78
+          ],
+          "low": [
+            128.95,
+            48.69,
+            26.54
+          ]
+        }
+      ],
       "round": 1
     },
     {
@@ -1649,7 +1880,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-28",
+          "close": [
+            3.29,
+            68.5,
+            30.45
+          ],
+          "high": [
+            3.33,
+            69.85,
+            30.8
+          ],
+          "low": [
+            3.29,
+            68.25,
+            30.4
+          ]
+        }
+      ],
       "round": 1
     },
     {
@@ -1674,7 +1924,20 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-28",
+          "close": [
+            35.93
+          ],
+          "high": [
+            36.08
+          ],
+          "low": [
+            35.76
+          ]
+        }
+      ],
       "round": 2
     },
     {
@@ -1721,7 +1984,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-28",
+          "close": [
+            209.5,
+            46.3,
+            47.9
+          ],
+          "high": [
+            210.8,
+            46.41,
+            48.35
+          ],
+          "low": [
+            209.5,
+            46.0,
+            47.63
+          ]
+        }
+      ],
       "round": 2
     },
     {
@@ -1746,7 +2028,20 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-28",
+          "close": [
+            35.93
+          ],
+          "high": [
+            36.08
+          ],
+          "low": [
+            35.76
+          ]
+        }
+      ],
       "round": 1
     },
     {
