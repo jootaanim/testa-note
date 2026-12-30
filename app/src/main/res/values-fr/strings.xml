@@ -48,7 +48,7 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Base : clôture du %1$s (récupéré le %2$s)</string>
-    <string name="stocks_status_note">Les sélections sont analysées chaque jour. Appuyez sur Actualiser pour charger la dernière liste et les cotations publiques (cours, variation, volume).</string>
+    <string name="stocks_status_note">Les sélections sont analysées chaque jour. Appuyez sur Actualiser pour charger la dernière liste et les cours de clôture du jour (cours, variation, volume, stop et objectif).</string>
     <string name="refresh_btn">Actualiser</string>
     <string name="refresh_loading">Mise à jour…</string>
     <string name="refresh_success_fmt">Cotations actualisées · récupéré le %1$s</string>
@@ -235,24 +235,14 @@
     <string name="calc_resist_ok_text">La résistance %1$s est égale ou supérieure à l\'objectif 3:1 %2$s : elle ne gêne pas le plan.</string>
     <string name="calc_formula">R = entrée − stop. Quantité = perte max ÷ R (arrondi inférieur dans la limite du compte).</string>
     <string name="calc_context">Entrée et stop de %1$s préremplis. Modifiez les chiffres pour tester d\'autres actions.</string>
-    <string name="settings_title">Paramètres</string>
-    <string name="remove_ads_title">Supprimer les publicités</string>
-    <string name="remove_ads_sub">Un seul achat supprime définitivement les publicités pour ce compte Google. Si vous réinstallez l\'application, utilisez Restaurer l\'achat pour les retrouver.</string>
-    <string name="remove_ads_button">Supprimer les publicités · %1$s</string>
-    <string name="remove_ads_done_badge">Publicités supprimées ✓</string>
-    <string name="remove_ads_done_sub">Les publicités ne s\'affichent plus.</string>
-    <string name="remove_ads_restore">Restaurer l\'achat</string>
-    <string name="remove_ads_play_note">Le paiement est traité par Google Play.</string>
-    <string name="remove_ads_status_connecting">Connexion à Google Play…</string>
-    <string name="remove_ads_status_connected">Connecté à Google Play.</string>
-    <string name="remove_ads_status_unavailable">Google Play n\'est pas disponible pour le moment. Réessayez dans un instant.</string>
-    <string name="remove_ads_status_product_unavailable">Impossible de charger l\'article de suppression des publicités. Réessayez dans un instant.</string>
-    <string name="remove_ads_status_purchasing">Ouverture de l\'écran de paiement…</string>
-    <string name="remove_ads_status_pending">Votre paiement est en attente d\'approbation. Les publicités disparaîtront dès qu\'il sera approuvé.</string>
-    <string name="remove_ads_status_purchased">Publicités supprimées.</string>
-    <string name="remove_ads_status_restored">Achat restauré.</string>
-    <string name="remove_ads_status_restore_empty">Aucun achat à restaurer n\'a été trouvé.</string>
-    <string name="remove_ads_status_canceled">Achat annulé.</string>
-    <string name="remove_ads_status_failed">L\'achat n\'a pas pu être finalisé. Réessayez dans un instant.</string>
-    <string name="remove_ads_status_already_owned">Vous possédez déjà cet article. Chargement de votre achat…</string>
+    <string name="live_badge_close">Clôture du jour</string>
+    <string name="live_badge_open">En séance</string>
+    <string name="live_basis_close_fmt">Date de cotation %1$s · clôture du jour</string>
+    <string name="live_basis_open_fmt">Date de cotation %1$s · en séance</string>
+    <string name="live_eval_ok">Respecte les règles de Testa au dernier cours · 5·25·75 alignées, au-dessus de la moyenne à 5 jours</string>
+    <string name="live_eval_bad">Ne respecte pas les règles d\'entrée de Testa au dernier cours · sous la moyenne à 5 jours ou non alignées</string>
+    <string name="asof_basis_today">Base : clôture du jour</string>
+    <string name="asof_basis_prev">Base : dernière clôture confirmée</string>
+    <string name="toast_quotes_fail">Impossible de charger les cotations. Les données existantes sont conservées.</string>
+    <string name="toast_picks_fail">Impossible de charger la dernière sélection. Les données existantes sont conservées.</string>
 </resources>

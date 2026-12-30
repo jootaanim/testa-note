@@ -148,12 +148,21 @@ class TestaStore(context: Context) {
             q.dayHigh?.let { obj.put("dayHigh", it) }
             q.dayLow?.let { obj.put("dayLow", it) }
             obj.put("marketOpen", q.marketOpen)
+            q.ma5?.let { obj.put("ma5", it) }
+            q.ma25?.let { obj.put("ma25", it) }
+            q.ma75?.let { obj.put("ma75", it) }
+            q.aligned?.let { obj.put("aligned", it) }
+            q.above5?.let { obj.put("above5", it) }
+            q.qualified?.let { obj.put("qualified", it) }
+            q.stop?.let { obj.put("stop", it) }
+            q.target?.let { obj.put("target", it) }
             e.putString(prefix + code, obj.toString())
         }
         val meta = JSONObject()
         meta.put("fetchedAtMillis", result.fetchedAtMillis)
         meta.put("quoteDate", result.quotes.values.map { it.quoteDate }.maxOrNull() ?: "")
         meta.put("count", result.quotes.size)
+        meta.put("marketOpen", result.quotes.values.any { it.marketOpen })
         e.putString(KEY_LIVE_META_PREFIX + market.id, meta.toString())
         e.commit()
     }
@@ -179,6 +188,14 @@ class TestaStore(context: Context) {
                     dayHigh = if (obj.has("dayHigh")) obj.optDouble("dayHigh", Double.NaN).takeIf { !it.isNaN() } else null,
                     dayLow = if (obj.has("dayLow")) obj.optDouble("dayLow", Double.NaN).takeIf { !it.isNaN() } else null,
                     marketOpen = obj.optBoolean("marketOpen", false),
+                    ma5 = optOptDouble(obj, "ma5"),
+                    ma25 = optOptDouble(obj, "ma25"),
+                    ma75 = optOptDouble(obj, "ma75"),
+                    aligned = optOptBool(obj, "aligned"),
+                    above5 = optOptBool(obj, "above5"),
+                    qualified = optOptBool(obj, "qualified"),
+                    stop = optOptDouble(obj, "stop"),
+                    target = optOptDouble(obj, "target"),
                 )
             } catch (_: Exception) {
                 // 깨진 값은 건너뛴다
@@ -194,10 +211,22 @@ class TestaStore(context: Context) {
             val t = obj.optLong("fetchedAtMillis", 0L)
             val date = obj.optString("quoteDate", "")
             val count = obj.optInt("count", 0)
-            if (t <= 0L || date.isEmpty() || count <= 0) null else LiveMeta(t, date, count)
+            if (t <= 0L || date.isEmpty() || count <= 0) null
+            else LiveMeta(t, date, count, obj.optBoolean("marketOpen", false))
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun optOptDouble(obj: JSONObject, key: String): Double? {
+        if (!obj.has(key) || obj.isNull(key)) return null
+        val v = obj.optDouble(key, Double.NaN)
+        return if (v.isNaN() || v.isInfinite()) null else v
+    }
+
+    private fun optOptBool(obj: JSONObject, key: String): Boolean? {
+        if (!obj.has(key) || obj.isNull(key)) return null
+        return obj.optBoolean(key)
     }
 
     fun clearLiveQuotes(market: Market) {

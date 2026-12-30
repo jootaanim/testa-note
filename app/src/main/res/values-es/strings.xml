@@ -48,7 +48,7 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Base: cierre del %1$s (consultado %2$s)</string>
-    <string name="stocks_status_note">Las selecciones se escanean a diario. Pulsa Actualizar para cargar la última lista y cotizaciones públicas (precio, variación, volumen).</string>
+    <string name="stocks_status_note">Las selecciones se escanean a diario. Pulsa Actualizar para cargar la última lista y las cotizaciones de cierre de hoy (precio, variación, volumen, stop y objetivo).</string>
     <string name="refresh_btn">Actualizar</string>
     <string name="refresh_loading">Actualizando…</string>
     <string name="refresh_success_fmt">Cotizaciones actualizadas · consultado %1$s</string>
@@ -235,24 +235,14 @@
     <string name="calc_resist_ok_text">La resistencia %1$s está en o por encima del objetivo 3:1 %2$s, así que no obstaculiza el plan.</string>
     <string name="calc_formula">R = entrada − stop. Cantidad = pérdida máx. ÷ R (redondeo hacia abajo dentro de la cuenta).</string>
     <string name="calc_context">Entrada y stop de %1$s ya cargados. Cambia las cifras para probar otras acciones.</string>
-    <string name="settings_title">Ajustes</string>
-    <string name="remove_ads_title">Quitar anuncios</string>
-    <string name="remove_ads_sub">Con una sola compra los anuncios desaparecen para siempre en esta cuenta de Google. Si reinstalas la app, usa Restaurar compra para recuperarla.</string>
-    <string name="remove_ads_button">Quitar anuncios · %1$s</string>
-    <string name="remove_ads_done_badge">Anuncios quitados ✓</string>
-    <string name="remove_ads_done_sub">Los anuncios ya no se muestran.</string>
-    <string name="remove_ads_restore">Restaurar compra</string>
-    <string name="remove_ads_play_note">El pago se procesa a través de Google Play.</string>
-    <string name="remove_ads_status_connecting">Conectando con Google Play…</string>
-    <string name="remove_ads_status_connected">Conectado a Google Play.</string>
-    <string name="remove_ads_status_unavailable">Google Play no está disponible ahora. Inténtalo de nuevo en un momento.</string>
-    <string name="remove_ads_status_product_unavailable">No se pudo cargar el producto para quitar anuncios. Inténtalo de nuevo en un momento.</string>
-    <string name="remove_ads_status_purchasing">Abriendo la pantalla de pago…</string>
-    <string name="remove_ads_status_pending">Tu pago está pendiente de aprobación. Los anuncios desaparecerán cuando se apruebe.</string>
-    <string name="remove_ads_status_purchased">Anuncios quitados.</string>
-    <string name="remove_ads_status_restored">Compra restaurada.</string>
-    <string name="remove_ads_status_restore_empty">No se encontró ninguna compra para restaurar.</string>
-    <string name="remove_ads_status_canceled">Compra cancelada.</string>
-    <string name="remove_ads_status_failed">No se pudo completar la compra. Inténtalo de nuevo en un momento.</string>
-    <string name="remove_ads_status_already_owned">Ya tienes este producto. Cargando tu compra…</string>
+    <string name="live_badge_close">Cierre de hoy</string>
+    <string name="live_badge_open">En sesión</string>
+    <string name="live_basis_close_fmt">Fecha de cotización %1$s · cierre de hoy</string>
+    <string name="live_basis_open_fmt">Fecha de cotización %1$s · en sesión</string>
+    <string name="live_eval_ok">Cumple las reglas de Testa con el último precio · 5·25·75 alineadas y sobre la media de 5 días</string>
+    <string name="live_eval_bad">No cumple las reglas de entrada de Testa con el último precio · bajo la media de 5 días o sin alineación</string>
+    <string name="asof_basis_today">Base: cierre de hoy</string>
+    <string name="asof_basis_prev">Base: último cierre confirmado</string>
+    <string name="toast_quotes_fail">No se pudieron cargar las cotizaciones. Se mantienen los datos actuales.</string>
+    <string name="toast_picks_fail">No se pudo cargar la última selección. Se mantienen los datos actuales.</string>
 </resources>

@@ -144,6 +144,17 @@ fun StocksScreen(
                 lineHeight = 20.sp,
                 modifier = Modifier.testTag("stocks_asof"),
             )
+            // 기준일이 당일 종가인지 직전 확정 종가인지 배지로 분명히 표시한다(asOfBasis).
+            if (spec.asOfBasis == "today_close" || spec.asOfBasis == "prev_close") {
+                Spacer(Modifier.height(6.dp))
+                val today = spec.asOfBasis == "today_close"
+                SmallBadge(
+                    text = stringResource(if (today) R.string.asof_basis_today else R.string.asof_basis_prev),
+                    fg = if (today) c.green else c.amberText,
+                    bg = if (today) c.greenSoft else c.amberBg,
+                    modifier = Modifier.testTag("stocks_asof_basis"),
+                )
+            }
             if (spec.feedGeneratedAtMillis != null) {
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -224,6 +235,19 @@ fun StocksScreen(
                     fontWeight = FontWeight.Bold,
                     lineHeight = 18.sp,
                     modifier = Modifier.testTag("stocks_last_updated"),
+                )
+                // 시세 기준일 — 장마감 후면 "당일 종가", 장중이면 "장중(현재가)"
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(
+                        if (liveMeta.marketOpen) R.string.live_basis_open_fmt else R.string.live_basis_close_fmt,
+                        liveMeta.quoteDate,
+                    ),
+                    color = c.blueDeep,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.testTag("stocks_live_basis"),
                 )
             }
             if (refreshFailed) {
@@ -385,6 +409,10 @@ private fun StockCard(
     val changePct = live?.changePct ?: pick.changePct
     val volRatio: Double? = if (live != null) live.volumeRatio else pick.volRatio
     val weakVolume = if (live != null) (volRatio?.let { it < 1.0 } ?: false) else pick.weakVolume
+    // 최신 종가(현재가) 기준으로 테스타 룰을 다시 계산해 진입 요건을 충족하면 손절·목표를 그 값으로 갱신한다.
+    val liveQualified = live?.qualified == true && live.stop != null && live.target != null
+    val stop = if (liveQualified) live!!.stop!! else pick.stop
+    val target = if (liveQualified) live!!.target!! else pick.target
     FinCard(modifier = Modifier.testTag("stock_card_${pick.code}")) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -470,12 +498,30 @@ private fun StockCard(
             if (live != null) {
                 Spacer(Modifier.width(8.dp))
                 SmallBadge(
-                    text = stringResource(R.string.live_badge),
+                    text = stringResource(
+                        if (live.marketOpen) R.string.live_badge_open else R.string.live_badge_close
+                    ),
                     fg = c.blueDeep,
                     bg = c.blueSoft,
                     modifier = Modifier.testTag("stock_live_${pick.code}"),
                 )
             }
+        }
+
+        // 최신 종가 기준 평가 — 조건 충족 / 5일선 아래·정배열 이탈
+        val liveEval: Boolean? = live?.qualified
+        if (liveEval != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(
+                    if (liveEval) R.string.live_eval_ok else R.string.live_eval_bad
+                ),
+                color = if (liveEval) c.green else c.amberText,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 18.sp,
+                modifier = Modifier.testTag("stock_live_eval_${pick.code}"),
+            )
         }
 
         Spacer(Modifier.height(12.dp))
@@ -502,15 +548,16 @@ private fun StockCard(
                 Text(text = stringResource(R.string.label_stop), color = c.sub, fontSize = 11.5.sp)
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = moneyText(spec, pick.stop),
+                    text = moneyText(spec, stop),
                     color = c.text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("stock_stop_${pick.code}"),
                 )
                 Text(
                     text = stringResource(
                         R.string.stop_pct_fmt,
-                        Fmt.formatPct((pick.entry - pick.stop) / pick.entry * 100.0),
+                        Fmt.formatPct((price - stop) / price * 100.0),
                     ),
                     color = c.sub,
                     fontSize = 11.sp,
@@ -520,10 +567,11 @@ private fun StockCard(
                 Text(text = stringResource(R.string.label_target), color = c.sub, fontSize = 11.5.sp)
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = moneyText(spec, pick.target),
+                    text = moneyText(spec, target),
                     color = c.text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("stock_target_${pick.code}"),
                 )
             }
         }

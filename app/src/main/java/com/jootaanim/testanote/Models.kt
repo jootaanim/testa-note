@@ -66,6 +66,20 @@ data class LiveQuote(
     val dayLow: Double? = null,
     /** 조회 시점이 정규장 시간 안이었는지. */
     val marketOpen: Boolean = false,
+    // ── v1.0.4: 최신 종가(또는 현재가) 기준 테스타 룰 재평가 — 계산할 수 없으면 null ──
+    val ma5: Double? = null,
+    val ma25: Double? = null,
+    val ma75: Double? = null,
+    /** 5>25>75 정배열이고 세 선이 모두 우상향. */
+    val aligned: Boolean? = null,
+    /** 종가(현재가)가 5일선 위. */
+    val above5: Boolean? = null,
+    /** 정배열 + 5일선 위 (신규 진입 요건 충족). */
+    val qualified: Boolean? = null,
+    /** 최신 종가 기준 손절가 — 최근 눌림 저점. */
+    val stop: Double? = null,
+    /** 최신 종가 기준 3:1 목표가 — 진입가 + 3×(진입가 − 손절가). */
+    val target: Double? = null,
 )
 
 /** 시장별 마지막 시세 갱신 정보. */
@@ -73,6 +87,8 @@ data class LiveMeta(
     val fetchedAtMillis: Long,
     val quoteDate: String,
     val count: Int,
+    /** 갱신 시점에 정규장이 열려 있던 종목이 하나라도 있었는지(장중 시세). */
+    val marketOpen: Boolean = false,
 )
 
 data class BacktestSnapshot(
@@ -114,6 +130,8 @@ data class MarketSpec(
     val feedGeneratedAtMillis: Long? = null,
     /** 기기가 picks.json 을 마지막으로 받아 캐시한 시각(ms, epoch). */
     val feedFetchedAtMillis: Long? = null,
+    /** picks.json 의 asOfBasis — today_close(당일 종가) | prev_close(직전 확정 종가). */
+    val asOfBasis: String? = null,
 )
 
 /** 계산기 결과. */

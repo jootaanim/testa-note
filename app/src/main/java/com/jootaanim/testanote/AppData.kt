@@ -77,6 +77,7 @@ object AppData {
                 scanNote = fm.note,
                 feedGeneratedAtMillis = feed.generatedAtMillis,
                 feedFetchedAtMillis = fetchedAtMillis,
+                asOfBasis = fm.asOfBasis,
             )
         }
         dynamicSpecs = out

@@ -271,6 +271,51 @@ class PicksFeedTest {
         assertEquals(0L, store.picksFeedFetchedAt())
     }
 
+    // ───────────── v1.0.4: asOfBasis·캐시 우회 갱신 ─────────────
+
+    @Test
+    fun parse_asOfBasis_todayCloseAndPrevClose() {
+        val today = validFeed.replace("\"asOfDate\": \"2026-12-29\",", "\"asOfDate\": \"2026-12-29\", \"asOfBasis\": \"today_close\",")
+        val f1 = PicksFeedParser.parse(today)!!
+        assertEquals("today_close", f1.markets.getValue(Market.KR).asOfBasis)
+        // asOfBasis 가 없는 구버전 피드도 그대로 유효(필드 null)
+        assertNull(PicksFeedParser.parse(validFeed)!!.markets.getValue(Market.KR).asOfBasis)
+        // 알 수 없는 값은 null 로 무시
+        val weird = validFeed.replace("\"asOfDate\": \"2026-12-29\",", "\"asOfDate\": \"2026-12-29\", \"asOfBasis\": \"whatever\",")
+        assertNull(PicksFeedParser.parse(weird)!!.markets.getValue(Market.KR).asOfBasis)
+        // AppData 에도 반영
+        AppData.applyFeed(f1, 1L)
+        assertEquals("today_close", AppData.spec(Market.KR).asOfBasis)
+        AppData.applyFeed(null, 0L)
+        assertNull(AppData.spec(Market.KR).asOfBasis)
+    }
+
+    @Test
+    fun picksFetcher_appendsCacheBustingTimestampToUrl() {
+        assertEquals(
+            "https://jootaanim.github.io/testa-note/picks.json?t=1798700000123",
+            PicksFetcher.cacheBustedUrl(PicksFetcher.URL, 1798700000123L),
+        )
+        assertEquals(
+            "https://example.com/picks.json?x=1&t=42",
+            PicksFetcher.cacheBustedUrl("https://example.com/picks.json?x=1", 42L),
+        )
+        // 실제 조회 경로 — 테스트 대역을 꽂아도 요청 URL(캐시 우회 쿼리 포함)이 기록된다
+        PicksFetcher.testOverride = { validFeed }
+        try {
+            PicksFetcher.resetTestOverride()
+            PicksFetcher.testOverride = { validFeed }
+            val body = PicksFetcher.fetch(PicksFetcher.URL, 1798700000999L)
+            assertEquals(validFeed, body)
+            assertEquals(
+                "https://jootaanim.github.io/testa-note/picks.json?t=1798700000999",
+                PicksFetcher.lastRequestUrl,
+            )
+        } finally {
+            PicksFetcher.resetTestOverride()
+        }
+    }
+
     // ───────────── v1.0.3 호환: 알 수 없는 최상위 필드(history 등) 무시 ─────────────
 
     @Test

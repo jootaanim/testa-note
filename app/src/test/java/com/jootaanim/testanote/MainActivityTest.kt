@@ -463,7 +463,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.3")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.4")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
@@ -488,12 +488,16 @@ class MainActivityTest {
 
         // 화면 값이 실제 조회값으로 바뀌고 최신 시세 배지·조회 시각이 표시된다
         assertShown("stock_live_018260")
+        compose.onNodeWithTag("stock_live_018260").assertTextContains("당일 종가")
         compose.onNodeWithTag("stock_price_018260").assertTextContains("303,500원")
         compose.onNodeWithTag("stock_change_018260").assertTextContains("-0.82%")
         compose.onNodeWithTag("stock_vol_018260").assertTextContains("0.58배")
         scrollTo("stocks_last_updated")
         compose.onNodeWithTag("stocks_last_updated").assertTextContains("최신 시세 갱신 완료", substring = true)
         compose.onNodeWithTag("stocks_last_updated").assertTextContains("조회", substring = true)
+        // 시세 기준일 — 장마감 후 조회(quoteDate 2026-12-28, marketOpen=false) → 당일 종가
+        compose.onNodeWithTag("stocks_live_basis").assertTextContains("시세 기준일 2026-12-28", substring = true)
+        compose.onNodeWithTag("stocks_live_basis").assertTextContains("당일 종가", substring = true)
         assertFalse(exists("stocks_refresh_error"))
 
         // SharedPreferences 에 저장된다 (종목별 값 + 시장 메타)
@@ -521,6 +525,11 @@ class MainActivityTest {
         waitUntil { exists("stocks_refresh_error") }
         compose.onNodeWithTag("stocks_refresh_error").assertTextContains("네트워크 상태를 확인하고 다시 시도해 주세요", substring = true)
         compose.onNodeWithTag("stocks_refresh_error").assertTextContains("기존 데이터는 그대로 유지", substring = true)
+        // 실패 시 기존 데이터 유지 + 안내 토스트
+        assertEquals(
+            "시세를 불러오지 못해 기존 데이터를 유지해요",
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast(),
+        )
         // 기존 검증 데이터 유지 — 가짜 가격을 넣지 않는다
         compose.onNodeWithTag("stock_price_018260").assertTextContains("305,500원")
         assertFalse(exists("stock_live_018260"))
@@ -533,6 +542,144 @@ class MainActivityTest {
         waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
         assertFalse(exists("stocks_refresh_error"))
         assertShown("stock_live_018260")
+    }
+
+    // ───────────── v1.0.4: 캐시 우회 갱신 · 당일 종가 기준 · 손절/목표 재계산 ─────────────
+
+    /** 당일(2026-12-31) 종가 기준으로 테스타 룰을 재평가한 시세 — 000660 은 조건 충족, 000661 은 5일선 이탈. */
+    private fun todayCloseQuotes(): Map<String, LiveQuote> = mapOf(
+        "000660" to LiveQuote(505000.0, 2.35, 1.5, "2026-12-31", 508000.0, 495000.0, false,
+            ma5 = 480000.0, ma25 = 450000.0, ma75 = 400000.0, aligned = true, above5 = true, qualified = true,
+            stop = 470000.0, target = 610000.0),
+    )
+
+    @Test
+    fun refreshButton_todayClose_updatesBasisStopTargetEvalAndBacktest() {
+        val feed = sampleFeed(
+            krPicks = """[
+              {"ticker":"000660","name":"SK하이닉스","price":500000.0,"changePct":2.35,"ma5":480000.0,"ma25":450000.0,"ma75":400000.0,
+               "volRatio":1.42,"match":"PERFECT","weakVolume":false,"below75":false,"notConfirmed":false,
+               "stopPrice":450000.0,"targetPrice":650000.0,"reason":"5·25·75 정배열·세 선 우상향"}
+            ]""",
+            krAsOf = "2026-12-31",
+            krBasis = "today_close",
+            generatedAt = "2026-12-31T16:05:00+09:00",
+        )
+        PicksFetcher.testOverride = { feed }
+        QuoteFetcher.testOverride = { _, picks ->
+            val all = todayCloseQuotes()
+            picks.associate { it.code to (all[it.code] ?: LiveQuote(1.0, 0.0, null, "2026-12-31")) }
+        }
+
+        click("btn_refresh_stocks")
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null && AppData.spec(Market.KR).picks.any { it.code == "000660" } }
+
+        // 1) picks.json 을 캐시 우회 쿼리(?t=시각)로 요청했다
+        val url = PicksFetcher.lastRequestUrl
+        assertTrue("캐시 우회 쿼리: $url", url != null && url.startsWith("https://jootaanim.github.io/testa-note/picks.json?t="))
+
+        // 2) 추천 기준 종류 배지 — 당일 종가 기준
+        scrollTo("stocks_asof")
+        compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-31", substring = true)
+        assertShown("stocks_asof_basis")
+        compose.onNodeWithTag("stocks_asof_basis").assertTextContains("당일 종가 기준")
+
+        // 3) 시세 기준일이 당일 종가로 명확히 표시된다
+        scrollTo("stocks_live_basis")
+        compose.onNodeWithTag("stocks_live_basis").assertTextContains("시세 기준일 2026-12-31", substring = true)
+        compose.onNodeWithTag("stocks_live_basis").assertTextContains("당일 종가", substring = true)
+
+        // 4) 가격·등락·손절/목표가 당일 종가 기준으로 갱신되고, 조건 충족 평가가 표시된다
+        scrollTo("stock_card_000660")
+        compose.onNodeWithTag("stock_price_000660").assertTextContains("505,000원")
+        compose.onNodeWithTag("stock_change_000660").assertTextContains("+2.35%")
+        compose.onNodeWithTag("stock_live_000660").assertTextContains("당일 종가")
+        compose.onNodeWithTag("stock_stop_000660").assertTextContains("470,000원")
+        compose.onNodeWithTag("stock_target_000660").assertTextContains("610,000원")
+        compose.onNodeWithTag("stock_live_eval_000660").assertTextContains("조건 충족", substring = true)
+
+        // 5) 백테스트 — 오늘 종가(2026-12-31)가 추천일이므로 기준일도 오늘 종가, 수익률 0.00% 에서 출발
+        click("tab_backtest")
+        scrollTo("bt_basis")
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-31", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("종가", substring = true)
+        compose.onNodeWithTag("bt_port_return").assertTextContains("0.00%", substring = true)
+
+        // 6) 저장값에도 재평가 필드가 남고, 재시작 후에도 유지된다
+        val saved = TestaStore(ctx).liveQuotes(Market.KR).getValue("000660")
+        assertTrue(saved.qualified == true)
+        assertEquals(470000.0, saved.stop!!, 0.001)
+        assertEquals(610000.0, saved.target!!, 0.001)
+        assertEquals("2026-12-31", TestaStore(ctx).liveMeta(Market.KR)!!.quoteDate)
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertShown("stocks_screen")
+    }
+
+    @Test
+    fun refreshButton_todayCloseQuote_updatesBacktestReturnVsRecommendation() {
+        // 추천일(내장 2026-12-24) 이후 오늘(2026-12-31) 종가를 조회하면 백테스트 수익률이 당일 종가로 즉시 갱신된다
+        PicksFetcher.testOverride = { null }
+        QuoteFetcher.testOverride = { _, picks ->
+            val all = mapOf(
+                "018260" to LiveQuote(308000.0, 1.32, 1.21, "2026-12-31", 309500.0, 303000.0, false),
+                "086280" to LiveQuote(226500.0, 0.89, 0.92, "2026-12-31", 227500.0, 224000.0, false),
+                "218410" to LiveQuote(95200.0, 2.15, 1.10, "2026-12-31", 95600.0, 92500.0, false),
+            )
+            picks.associate { it.code to all.getValue(it.code) }
+        }
+        click("tab_backtest")
+        // 갱신 전: 내장 12-28 장중 스냅샷
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-0.36%", substring = true)
+        click("btn_refresh_backtest")
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+        scrollTo("bt_basis")
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-31", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("종가", substring = true)
+        // (0.8183% - 3.4115% + 5.8954%) / 3 = +1.1007% → +1.10%
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+1.10%", substring = true)
+        scrollTo("bt_day_2026-12-31")
+        compose.onNodeWithTag("bt_day_price_018260_2026-12-31", useUnmergedTree = true).assertTextContains("308,000원")
+    }
+
+    @Test
+    fun refreshButton_qualifiedFalse_keepsPickStopTargetAndShowsBadge() {
+        PicksFetcher.testOverride = { null }
+        QuoteFetcher.testOverride = { _, picks ->
+            picks.associate { it.code to
+                if (it.code == "018260") {
+                    LiveQuote(290000.0, -2.1, 0.7, "2026-12-31", 299000.0, 289000.0, false,
+                        ma5 = 298000.0, ma25 = 260000.0, ma75 = 230000.0, aligned = true, above5 = false,
+                        qualified = false, stop = 286000.0, target = 302000.0)
+                } else {
+                    LiveQuote(1.0, 0.0, null, "2026-12-31", qualified = false)
+                }
+            }
+        }
+        click("btn_refresh_stocks")
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+        scrollTo("stock_card_018260")
+        compose.onNodeWithTag("stock_price_018260").assertTextContains("290,000원")
+        compose.onNodeWithTag("stock_live_eval_018260").assertTextContains("미충족", substring = true)
+        // 조건을 벗어난 종가의 재계산 손절·목표를 진입 신호처럼 보여 주지 않는다 — 추천 당시 값 유지
+        compose.onNodeWithTag("stock_stop_018260").assertTextContains("267,000원")
+        compose.onNodeWithTag("stock_target_018260").assertTextContains("421,000원")
+    }
+
+    @Test
+    fun refreshButton_picksFeedFailure_addsToastAndKeepsQuotes() {
+        PicksFetcher.testOverride = { "not a json {{{ " }
+        QuoteFetcher.testOverride = { _, _ -> krLiveQuotes() }
+        click("btn_refresh_stocks")
+        waitUntil { exists("stocks_picks_error") }
+        assertEquals(
+            "최신 추천을 불러오지 못해 기존 데이터를 유지해요",
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast(),
+        )
+        // 시세는 정상 반영, 추천은 기존 내장 데이터 유지
+        assertShown("stock_live_018260")
+        compose.onNodeWithTag("stock_price_018260").assertTextContains("303,500원")
+        assertFalse(exists("stocks_refresh_error"))
     }
 
     @Test
@@ -598,14 +745,16 @@ class MainActivityTest {
         krStale: Boolean = false,
         krError: String? = null,
         generatedAt: String = "2026-12-29T15:05:00+09:00",
+        krBasis: String? = null,
     ): String {
         val err = if (krError == null) "null" else "\"${krError.replace("\"", "\\\"")}\""
+        val basis = if (krBasis == null) "" else ", \"asOfBasis\": \"$krBasis\""
         return """{
           "schemaVersion": 1,
           "generatedAt": "$generatedAt",
           "markets": {
             "KR": {
-              "asOfDate": "$krAsOf", "status": "${if (krStale) "stale" else "ok"}", "stale": $krStale,
+              "asOfDate": "$krAsOf"$basis, "status": "${if (krStale) "stale" else "ok"}", "stale": $krStale,
               "lastError": $err, "note": "후보 89개 중 89개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음",
               "candidatesCount": 89, "analyzedCount": 89, "qualifiedCount": 1, "updatedAt": "2026-12-29T15:05:00+09:00",
               "picks": $krPicks

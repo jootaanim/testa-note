@@ -7,6 +7,13 @@ Yahoo Finance chart v8 API(일봉 6개월)로 10개 시장의 후보 종목을 �
 - 데이터 진실성: 응답 원문 시계열에서 직접 계산한다. 지어낸 숫자·결측 대체값 없음.
 - `instrumentType == "EQUITY"`만 사용(ETF·펀드·상폐·NaN 제외).
 - 아직 장이 열려 있는 시장은 오늘의 미완성 일봉을 제외하고 직전 확정 종가를 사용한다.
+- 장마감 뒤 Yahoo 일봉에 당일 종가가 반영돼 있으면 오늘 날짜를 기준일(asOfDate)로 삼아
+  당일 종가로 종목을 선정한다(시장별 거래소 현지 날짜 기준).
+- 시장마다 기준일이 다를 수 있다(예: 한국 16:00 KST 실행 → KR·JP는 당일 종가, 아직 장중/개장 전인
+  US·EU는 직전 확정 종가). 각 시장에 `asOfDate`·`asOfBasis`(today_close|prev_close)·`session`
+  (closed|open|pre)을 기록해 어느 날짜의 종가인지 명확히 남긴다.
+- 장마감 직후 일봉이 종목마다 늦게 반영될 때는 뒤처진 종목만 잠깐 기다렸다 다시 조회하고,
+  그래도 오늘 봉을 받은 종목이 과반이 아니면 오늘 봉을 쓰지 않고 직전 확정 거래일 기준으로 선정한다.
 - 조건을 충족하는 종목이 3개 미만이면 억지로 채우지 않고 실제 개수 + 사유(note)만 저장한다.
 - 한 시장이 실패해도 나머지 시장은 갱신하고, 실패한 시장은 기존 picks.json의
   이전 정상 데이터를 유지(stale: true, lastError 기록)한다.
@@ -152,7 +159,15 @@ def decode_chart(payload: dict, now: dt.datetime) -> dict:
     end = int(regular.get("end") or 0)
     now_local_date = dt.datetime.fromtimestamp(now_sec + gmtoffset, tz=dt.timezone.utc).date().isoformat()
     in_session = start > 0 and end > start and start <= now_sec < end
-    if in_session and bars[-1]["date"] == now_local_date:
+    # 거래소 현지 기준 세션 상태: open(정규장 진행 중) / pre(개장 전) / closed(마감 후)
+    if in_session:
+        session = "open"
+    elif start > 0 and now_sec < start:
+        session = "pre"
+    else:
+        session = "closed"
+    # 정규장 진행 중이거나 개장 전이면 오늘 날짜 봉은 아직 확정 종가가 아니다 → 제외
+    if session in ("open", "pre") and bars[-1]["date"] == now_local_date:
         bars = bars[:-1]
     if len(bars) < MIN_BARS:
         raise Unavailable(f"insufficient history: {len(bars)} bars")
@@ -162,6 +177,8 @@ def decode_chart(payload: dict, now: dt.datetime) -> dict:
         "name": (meta.get("longName") or meta.get("shortName") or "").strip(),
         "currency": currency,
         "gmtoffset": gmtoffset,
+        "session": session,
+        "localToday": now_local_date,
         "bars": bars,
     }
 
@@ -686,6 +703,8 @@ def carry_stale(prev_market: dict, error: str, now_iso: str) -> dict:
     base = dict(prev_market) if isinstance(prev_market, dict) else {}
     entry = {
         "asOfDate": base.get("asOfDate"),
+        "asOfBasis": base.get("asOfBasis"),
+        "session": base.get("session"),
         "status": "stale",
         "stale": True,
         "lastError": error,
@@ -720,21 +739,22 @@ def scan_market(market: str, candidates: list, args, now: dt.datetime, chart_cac
             for f in futs:
                 f.result()
 
-    ok_rows = []
-    fetch_errors = []
-    unavailable = []
-    for cand, res in zip(candidates, results):
-        status, first, second = res
-        if status == "ok":
-            # fetch_symbol 은 ("ok", chart, analysis) 를 돌려준다
-            ok_rows.append((cand, second, first))
-            # 같은 실행에서 히스토리 추적(track)이 다시 조회하지 않도록 차트를 재사용한다
-            if chart_cache is not None:
-                chart_cache[(market, cand["code"])] = first
-        elif status == "fetch_error":
-            fetch_errors.append((cand["code"], first))
-        else:
-            unavailable.append((cand["code"], first))
+    def collect():
+        rows, errors, missing = [], [], []
+        for cand, res in zip(candidates, results):
+            status, first, second = res
+            if status == "ok":
+                rows.append((cand, second, first))
+                # 같은 실행에서 히스토리 추적(track)이 다시 조회하지 않도록 차트를 재사용한다
+                if chart_cache is not None:
+                    chart_cache[(market, cand["code"])] = first
+            elif status == "fetch_error":
+                errors.append((cand["code"], first))
+            else:
+                missing.append((cand["code"], first))
+        return rows, errors, missing
+
+    ok_rows, fetch_errors, unavailable = collect()
 
     total = len(candidates)
     # 시장 실패 판정: 네트워크/API 오류가 후보의 절반 이상이거나 분석 가능한 종목이 하나도 없음
@@ -753,8 +773,38 @@ def scan_market(market: str, candidates: list, args, now: dt.datetime, chart_cac
 
     # 시장 기준일 = 분석된 종목들의 마지막 확정 거래일 중 가장 최근 날짜
     as_of = max(a["lastDate"] for _, a, _ in ok_rows)
+    session = next((c.get("session") for _, _, c in ok_rows if c.get("session")), "closed")
+    local_today = next((c.get("localToday") for _, _, c in ok_rows if c.get("localToday")), None)
+
+    # 장마감 직후 Yahoo 일봉이 종목마다 조금씩 늦게 반영되는 경우:
+    # 오늘 봉이 이미 보이는 종목이 있고 일부가 뒤처져 있으면, 뒤처진 종목만 잠깐 기다렸다 다시 조회한다(최대 2회).
+    # 그래도 오늘 봉을 받은 종목이 과반이 아니면 오늘 봉을 쓰지 않고 직전 확정 거래일 기준으로 선정한다
+    # (일부 종목만으로 오늘 후보를 고르는 억지 선정을 막는다).
+    if as_of == local_today and session == "closed" and getattr(args, "lag_retry_delay", 0) > 0:
+        for _attempt in range(2):
+            lag_idx = [
+                i for i, res in enumerate(results)
+                if res and res[0] == "ok" and res[2]["lastDate"] < as_of
+            ]
+            if not lag_idx:
+                break
+            time.sleep(args.lag_retry_delay)
+            for i in lag_idx:
+                results[i] = fetch_symbol(market, candidates[i]["code"], args, i % max(1, args.workers), now)
+            ok_rows, fetch_errors, unavailable = collect()
+            new_as_of = max(a["lastDate"] for _, a, _ in ok_rows)
+            if new_as_of > as_of:
+                as_of = new_as_of
+
     on_date = [(cand, a, c) for cand, a, c in ok_rows if a["lastDate"] == as_of]
+    if as_of == local_today and session == "closed" and len(on_date) * 2 < len(ok_rows):
+        # 오늘 봉이 아직 과반에 못 미침 → 직전 확정 거래일 기준으로 선정
+        prev_dates = [a["lastDate"] for _, a, _ in ok_rows if a["lastDate"] < as_of]
+        if prev_dates:
+            as_of = max(prev_dates)
+            on_date = [(cand, a, c) for cand, a, c in ok_rows if a["lastDate"] == as_of]
     lagging = len(ok_rows) - len(on_date)
+    as_of_basis = "today_close" if (as_of == local_today and session == "closed") else "prev_close"
 
     qualified = []
     for cand, a, chart in on_date:
@@ -793,10 +843,13 @@ def scan_market(market: str, candidates: list, args, now: dt.datetime, chart_cac
         note += f" · 최신 거래일 이전 종목 {lagging}개 제외"
     if unavailable:
         note += f" · 조회 불가 {len(unavailable)}개"
+    note += " · 당일 종가 반영" if as_of_basis == "today_close" else " · 직전 확정 종가 기준"
 
     now_iso = now.astimezone(KST).isoformat(timespec="seconds")
     entry = {
         "asOfDate": as_of,
+        "asOfBasis": as_of_basis,
+        "session": session,
         "status": "ok",
         "stale": False,
         "lastError": None,
@@ -830,6 +883,8 @@ def main():
     ap.add_argument("--retries", type=int, default=3)
     ap.add_argument("--timeout", type=float, default=15.0)
     ap.add_argument("--now", default="", help="테스트용 현재 시각 ISO-8601 (기본: 지금)")
+    ap.add_argument("--lag-retry-delay", type=float, default=6.0,
+                    help="장마감 직후 오늘 봉이 일부에만 반영됐을 때 뒤처진 종목을 다시 조회하기 전 대기(초). 0이면 재시도 안 함")
     ap.add_argument("--skip-track", action="store_true", help="히스토리 회차의 일별 종가 추적(track) 갱신을 건너뜀(테스트용)")
     args = ap.parse_args()
 
@@ -876,12 +931,14 @@ def main():
             e = result["entry"]
             top_names = ", ".join(f"{p['name']}({p['ticker']})" for p in e["picks"]) or "없음"
             line = (
-                f"[{m}] OK asOf={e['asOfDate']} 후보={result['total']} 분석={result['analyzed']} "
+                f"[{m}] OK asOf={e['asOfDate']}({e.get('asOfBasis')}/{e.get('session')}) "
+                f"후보={result['total']} 분석={result['analyzed']} "
                 f"조건충족={result['qualified']} 선정={len(e['picks'])} ({top_names}) "
                 f"요청오류={result['fetchErrors']} 조회불가={result['unavailable']} {result['elapsed']}s"
             )
             print(line, flush=True)
-            summary.append({"market": m, "ok": True, "asOfDate": e["asOfDate"], "picks": len(e["picks"]),
+            summary.append({"market": m, "ok": True, "asOfDate": e["asOfDate"],
+                            "asOfBasis": e.get("asOfBasis"), "picks": len(e["picks"]),
                             "qualified": result["qualified"], "analyzed": result["analyzed"],
                             "candidates": result["total"], "note": e["note"]})
         else:
@@ -944,7 +1001,8 @@ def main():
                 f.write("| 시장 | 결과 | 기준일 | 분석/후보 | 조건충족 | 선정 | 비고 |\n|---|---|---|---|---|---|---|\n")
                 for s in summary:
                     if s["ok"]:
-                        f.write(f"| {s['market']} | OK | {s['asOfDate']} | {s['analyzed']}/{s['candidates']} | "
+                        f.write(f"| {s['market']} | OK | {s['asOfDate']} ({s.get('asOfBasis') or '-'}) | "
+                                f"{s['analyzed']}/{s['candidates']} | "
                                 f"{s['qualified']} | {s['picks']} | {s['note']} |\n")
                     else:
                         f.write(f"| {s['market']} | STALE(실패) | {s.get('asOfDate') or '-'} | - | - | "

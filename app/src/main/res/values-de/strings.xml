@@ -48,7 +48,7 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Basis: Schlusskurs %1$s (abgerufen %2$s)</string>
-    <string name="stocks_status_note">Die Auswahl wird täglich automatisch gescannt. Tippen Sie auf Aktualisieren, um die neueste Liste und öffentliche Kursdaten (Kurs, Veränderung, Volumen) zu laden.</string>
+    <string name="stocks_status_note">Die Auswahl wird täglich automatisch gescannt. Tippen Sie auf Aktualisieren, um die neueste Liste und die heutigen Schlusskurse (Kurs, Veränderung, Volumen, Stop/Ziel) zu laden.</string>
     <string name="refresh_btn">Aktualisieren</string>
     <string name="refresh_loading">Wird geladen…</string>
     <string name="refresh_success_fmt">Kurse aktualisiert · abgerufen %1$s</string>
@@ -235,24 +235,14 @@
     <string name="calc_resist_ok_text">Der Widerstand %1$s liegt auf oder über dem 3:1-Ziel %2$s und behindert den Plan nicht.</string>
     <string name="calc_formula">R = Einstieg − Stop. Menge = max. Verlust ÷ R (abgerundet im Kontolimit).</string>
     <string name="calc_context">Einstieg und Stop von %1$s eingetragen. Zahlen ändern, um andere Aktien zu testen.</string>
-    <string name="settings_title">Einstellungen</string>
-    <string name="remove_ads_title">Werbung entfernen</string>
-    <string name="remove_ads_sub">Ein einmaliger Kauf entfernt die Werbung für dieses Google-Konto dauerhaft. Bei einer Neuinstallation kannst du sie mit „Kauf wiederherstellen“ zurückholen.</string>
-    <string name="remove_ads_button">Werbung entfernen · %1$s</string>
-    <string name="remove_ads_done_badge">Werbung entfernt ✓</string>
-    <string name="remove_ads_done_sub">Es werden keine Anzeigen mehr angezeigt.</string>
-    <string name="remove_ads_restore">Kauf wiederherstellen</string>
-    <string name="remove_ads_play_note">Die Zahlung wird über Google Play abgewickelt.</string>
-    <string name="remove_ads_status_connecting">Verbindung zu Google Play wird hergestellt…</string>
-    <string name="remove_ads_status_connected">Mit Google Play verbunden.</string>
-    <string name="remove_ads_status_unavailable">Google Play ist gerade nicht verfügbar. Bitte versuche es gleich noch einmal.</string>
-    <string name="remove_ads_status_product_unavailable">Das Produkt „Werbung entfernen“ konnte nicht geladen werden. Bitte versuche es gleich noch einmal.</string>
-    <string name="remove_ads_status_purchasing">Zahlungsbildschirm wird geöffnet…</string>
-    <string name="remove_ads_status_pending">Deine Zahlung wartet auf die Freigabe. Nach der Freigabe verschwindet die Werbung automatisch.</string>
-    <string name="remove_ads_status_purchased">Werbung entfernt.</string>
-    <string name="remove_ads_status_restored">Kauf wiederhergestellt.</string>
-    <string name="remove_ads_status_restore_empty">Kein Kauf zum Wiederherstellen gefunden.</string>
-    <string name="remove_ads_status_canceled">Kauf abgebrochen.</string>
-    <string name="remove_ads_status_failed">Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es gleich noch einmal.</string>
-    <string name="remove_ads_status_already_owned">Du besitzt diesen Artikel bereits. Dein Kauf wird geladen…</string>
+    <string name="live_badge_close">Heutiger Schlusskurs</string>
+    <string name="live_badge_open">Im Handel</string>
+    <string name="live_basis_close_fmt">Kursdatum %1$s · heutiger Schlusskurs</string>
+    <string name="live_basis_open_fmt">Kursdatum %1$s · im Handel</string>
+    <string name="live_eval_ok">Erfüllt die Testa-Regeln beim neuesten Kurs · 5·25·75 aufwärts sortiert, über der 5-Tage-Linie</string>
+    <string name="live_eval_bad">Erfüllt die Testa-Einstiegsregeln beim neuesten Kurs nicht · unter der 5-Tage-Linie oder nicht sortiert</string>
+    <string name="asof_basis_today">Basis: heutiger Schlusskurs</string>
+    <string name="asof_basis_prev">Basis: letzter bestätigter Schlusskurs</string>
+    <string name="toast_quotes_fail">Kurse konnten nicht geladen werden. Vorhandene Daten bleiben erhalten.</string>
+    <string name="toast_picks_fail">Die neueste Auswahl konnte nicht geladen werden. Vorhandene Daten bleiben erhalten.</string>
 </resources>

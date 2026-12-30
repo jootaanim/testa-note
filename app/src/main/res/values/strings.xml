@@ -48,7 +48,7 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Basis: %1$s close (retrieved %2$s)</string>
-    <string name="stocks_status_note">Picks are auto-scanned daily. Tap Refresh to load the latest picks list and public quotes (price, change, volume).</string>
+    <string name="stocks_status_note">Picks are auto-scanned daily. Tap Refresh to load the latest picks and today\'s close quotes (price, change, volume, stop/target).</string>
     <string name="refresh_btn">Refresh</string>
     <string name="refresh_loading">Updating…</string>
     <string name="refresh_success_fmt">Quotes updated · fetched %1$s</string>
@@ -235,28 +235,18 @@
     <string name="calc_resist_ok_text">Resistance %1$s is at or above the 3:1 target %2$s, so it does not block the plan.</string>
     <string name="calc_formula">R = entry − stop. Quantity = max loss ÷ R (rounded down within the account limit).</string>
     <string name="calc_context">%1$s filled entry and stop. Change the numbers to test other stocks.</string>
-    <string name="settings_title">Settings</string>
-    <string name="remove_ads_title">Remove ads</string>
-    <string name="remove_ads_sub">One purchase removes ads permanently for this Google account. If you reinstall the app, use Restore purchase to bring it back.</string>
-    <string name="remove_ads_button">Remove ads · %1$s</string>
-    <string name="remove_ads_done_badge">Ads removed ✓</string>
-    <string name="remove_ads_done_sub">Ads are no longer shown.</string>
-    <string name="remove_ads_restore">Restore purchase</string>
-    <string name="remove_ads_play_note">Payment is processed through Google Play.</string>
-    <string name="remove_ads_status_connecting">Connecting to Google Play…</string>
-    <string name="remove_ads_status_connected">Connected to Google Play.</string>
-    <string name="remove_ads_status_unavailable">Google Play is not available right now. Please try again shortly.</string>
-    <string name="remove_ads_status_product_unavailable">The remove-ads item could not be loaded. Please try again shortly.</string>
-    <string name="remove_ads_status_purchasing">Opening the payment screen…</string>
-    <string name="remove_ads_status_pending">Your payment is pending approval. Ads will disappear once approved.</string>
-    <string name="remove_ads_status_purchased">Ads removed.</string>
-    <string name="remove_ads_status_restored">Purchase restored.</string>
-    <string name="remove_ads_status_restore_empty">No purchase to restore was found.</string>
-    <string name="remove_ads_status_canceled">Purchase canceled.</string>
-    <string name="remove_ads_status_failed">The purchase could not be completed. Please try again shortly.</string>
-    <string name="remove_ads_status_already_owned">You already own this item. Loading your purchase…</string>
+    <string name="live_badge_close">Today\'s close</string>
+    <string name="live_badge_open">Intraday</string>
+    <string name="live_basis_close_fmt">Quote date %1$s · today\'s close</string>
+    <string name="live_basis_open_fmt">Quote date %1$s · intraday</string>
+    <string name="live_eval_ok">Meets the Testa rules at the latest price · 5·25·75 aligned, above 5-day line</string>
+    <string name="live_eval_bad">Does not meet the Testa entry rules at the latest price · under 5-day line or not aligned</string>
+    <string name="asof_basis_today">Today\'s close basis</string>
+    <string name="asof_basis_prev">Previous confirmed close basis</string>
+    <string name="toast_quotes_fail">Couldn\'t load quotes. Keeping existing data.</string>
+    <string name="toast_picks_fail">Couldn\'t load the latest picks. Keeping existing data.</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/3083008926</string>
-    <string name="app_version_label" translatable="false">v1.0.3</string>
+    <string name="app_version_label" translatable="false">v1.0.4</string>
     <string name="unit_kr" translatable="false">원</string>
     <string name="unit_jp" translatable="false">円</string>
     <string name="unit_us" translatable="false">$</string>

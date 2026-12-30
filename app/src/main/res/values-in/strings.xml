@@ -48,7 +48,7 @@
     <string name="site_tradingview">TradingView</string>
     <string name="site_badge">%1$s ↗</string>
     <string name="stocks_asof">Dasar: penutupan %1$s (diambil %2$s)</string>
-    <string name="stocks_status_note">Saham pilihan dipindai otomatis setiap hari. Tekan Perbarui untuk memuat daftar terbaru dan kuotasi publik (harga, perubahan, volume).</string>
+    <string name="stocks_status_note">Saham pilihan dipindai otomatis setiap hari. Tekan Perbarui untuk memuat daftar terbaru dan kuotasi penutupan hari ini (harga, perubahan, volume, stop/target).</string>
     <string name="refresh_btn">Perbarui</string>
     <string name="refresh_loading">Memuat…</string>
     <string name="refresh_success_fmt">Kuotasi diperbarui · diambil %1$s</string>
@@ -235,24 +235,14 @@
     <string name="calc_resist_ok_text">Resistensi %1$s berada di atau di atas target 3:1 %2$s, jadi tidak menghalangi rencana.</string>
     <string name="calc_formula">R = harga masuk − stop. Jumlah = kerugian maks ÷ R (dibulatkan ke bawah dalam batas akun).</string>
     <string name="calc_context">Harga masuk dan stop %1$s sudah diisi. Ubah angka untuk mencoba saham lain.</string>
-    <string name="settings_title">Pengaturan</string>
-    <string name="remove_ads_title">Hapus iklan</string>
-    <string name="remove_ads_sub">Satu kali pembelian menghapus iklan secara permanen untuk akun Google ini. Jika Anda menginstal ulang aplikasi, gunakan Pulihkan pembelian untuk mengembalikannya.</string>
-    <string name="remove_ads_button">Hapus iklan · %1$s</string>
-    <string name="remove_ads_done_badge">Iklan dihapus ✓</string>
-    <string name="remove_ads_done_sub">Iklan tidak lagi ditampilkan.</string>
-    <string name="remove_ads_restore">Pulihkan pembelian</string>
-    <string name="remove_ads_play_note">Pembayaran diproses melalui Google Play.</string>
-    <string name="remove_ads_status_connecting">Menghubungkan ke Google Play…</string>
-    <string name="remove_ads_status_connected">Terhubung ke Google Play.</string>
-    <string name="remove_ads_status_unavailable">Google Play tidak tersedia saat ini. Silakan coba lagi sebentar lagi.</string>
-    <string name="remove_ads_status_product_unavailable">Item hapus iklan tidak dapat dimuat. Silakan coba lagi sebentar lagi.</string>
-    <string name="remove_ads_status_purchasing">Membuka layar pembayaran…</string>
-    <string name="remove_ads_status_pending">Pembayaran Anda menunggu persetujuan. Iklan akan hilang setelah disetujui.</string>
-    <string name="remove_ads_status_purchased">Iklan dihapus.</string>
-    <string name="remove_ads_status_restored">Pembelian dipulihkan.</string>
-    <string name="remove_ads_status_restore_empty">Tidak ada pembelian untuk dipulihkan.</string>
-    <string name="remove_ads_status_canceled">Pembelian dibatalkan.</string>
-    <string name="remove_ads_status_failed">Pembelian tidak dapat diselesaikan. Silakan coba lagi sebentar lagi.</string>
-    <string name="remove_ads_status_already_owned">Anda sudah memiliki item ini. Memuat pembelian Anda…</string>
+    <string name="live_badge_close">Penutupan hari ini</string>
+    <string name="live_badge_open">Sesi berjalan</string>
+    <string name="live_basis_close_fmt">Tanggal kuotasi %1$s · penutupan hari ini</string>
+    <string name="live_basis_open_fmt">Tanggal kuotasi %1$s · sesi berjalan</string>
+    <string name="live_eval_ok">Memenuhi aturan Testa pada harga terbaru · 5·25·75 sejajar, di atas garis 5 hari</string>
+    <string name="live_eval_bad">Tidak memenuhi aturan masuk Testa pada harga terbaru · di bawah garis 5 hari atau tidak sejajar</string>
+    <string name="asof_basis_today">Dasar: penutupan hari ini</string>
+    <string name="asof_basis_prev">Dasar: penutupan terkonfirmasi sebelumnya</string>
+    <string name="toast_quotes_fail">Gagal memuat kuotasi. Data yang ada tetap dipertahankan.</string>
+    <string name="toast_picks_fail">Gagal memuat pilihan terbaru. Data yang ada tetap dipertahankan.</string>
 </resources>

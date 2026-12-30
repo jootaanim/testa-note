@@ -252,7 +252,9 @@ class TestaLogicTest {
         for (m in Market.displayOrder) {
             for (p in AppData.spec(m).picks) {
                 val sym = QuoteFetcher.symbolCandidates(m, p.code).first()
-                assertEquals("https://query1.finance.yahoo.com/v8/finance/chart/$sym?interval=1d&range=1mo", QuoteFetcher.chartUrl(sym))
+                val url = QuoteFetcher.chartUrl(sym, 123L)
+                assertTrue(url.startsWith("https://query1.finance.yahoo.com/v8/finance/chart/$sym?interval=1d&range=6mo"))
+                assertTrue(url.endsWith("&_=123"))
             }
         }
     }

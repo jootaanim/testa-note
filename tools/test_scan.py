@@ -37,13 +37,186 @@ def mkmarket(as_of, picks, **kw):
     return e
 
 
-def mkchart(closes, start="2026-12-20"):
+def mkchart(closes, start="2026-12-20", session="closed", local_today=None):
     """closes: {date: (close, high, low)} → decode_chart 형태의 chart dict."""
     bars = []
     for date in sorted(closes):
         c, h, lo = closes[date]
         bars.append({"date": date, "open": c, "high": h, "low": lo, "close": c, "volume": 100.0})
-    return {"symbol": "X", "name": "X", "currency": "KRW", "gmtoffset": 32400, "bars": bars}
+    return {"symbol": "X", "name": "X", "currency": "KRW", "gmtoffset": 32400, "bars": bars,
+            "session": session, "localToday": local_today}
+
+
+def business_days_ending(last_date: str, n: int):
+    out = []
+    d = dt.date.fromisoformat(last_date)
+    while len(out) < n:
+        if d.weekday() < 5:
+            out.append(d)
+        d -= dt.timedelta(days=1)
+    out.reverse()
+    return out
+
+
+def rising_chart(last_date: str, session="closed", local_today=None, n=90):
+    """5>25>75 정배열·우상향·5일선 위를 만족하는 결정론적 상승 시계열."""
+    dates = business_days_ending(last_date, n)
+    bars = []
+    for i, d in enumerate(dates):
+        c = 100.0 + i
+        bars.append({"date": d.isoformat(), "open": c - 0.5, "high": c + 1.0, "low": c - 1.5,
+                     "close": c, "volume": 100.0 + (i % 5)})
+    return {"symbol": "X", "name": "X", "currency": "KRW", "gmtoffset": 32400, "bars": bars,
+            "session": session, "localToday": local_today}
+
+
+def yahoo_payload(last_date: str, n: int, gmtoffset=32400, start_h=9, end_h=15, end_m=30, session_date=None):
+    """decode_chart 단위 테스트용 Yahoo chart v8 응답(일봉 n개, 마지막 날짜 last_date).
+
+    session_date: meta.currentTradingPeriod.regular 가 가리키는 거래일(기본: last_date).
+    """
+    dates = business_days_ending(last_date, n)
+
+    def epoch(d, h, m):
+        local = dt.datetime(d.year, d.month, d.day, h, m, tzinfo=dt.timezone.utc)
+        return int((local - dt.timedelta(seconds=gmtoffset)).timestamp())
+
+    ts, closes, opens, highs, lows, vols = [], [], [], [], [], []
+    for i, d in enumerate(dates):
+        c = 100.0 + i
+        ts.append(epoch(d, start_h, 0))
+        closes.append(c)
+        opens.append(c - 0.5)
+        highs.append(c + 1.0)
+        lows.append(c - 1.5)
+        vols.append(1000 + i)
+    last = dates[-1]
+    sd = dt.date.fromisoformat(session_date) if session_date else last
+    return {
+        "chart": {"result": [{
+            "meta": {
+                "currency": "KRW", "symbol": "X.KS", "instrumentType": "EQUITY", "gmtoffset": gmtoffset,
+                "regularMarketPrice": closes[-1], "regularMarketTime": ts[-1],
+                "currentTradingPeriod": {"regular": {
+                    "start": epoch(sd, start_h, 0), "end": epoch(sd, end_h, end_m), "gmtoffset": gmtoffset,
+                }},
+            },
+            "timestamp": ts,
+            "indicators": {"quote": [{"open": opens, "high": highs, "low": lows, "close": closes, "volume": vols}]},
+        }], "error": None},
+    }
+
+
+class CloseBasisUnitTest(unittest.TestCase):
+    """장마감 직후 당일 종가 기준 / 장중·개장 전 직전 확정 종가 기준 / 혼합 시장."""
+
+    def _decode(self, now_local: dt.datetime, last_bar="2026-12-31", session_date=None):
+        kst = dt.timezone(dt.timedelta(hours=9))
+        now = now_local.replace(tzinfo=kst).astimezone(dt.timezone.utc)
+        payload = yahoo_payload(last_bar, 85, session_date=session_date)
+        return scan.decode_chart(payload, now)
+
+    def test_after_close_includes_same_day_close_bar(self):
+        chart = self._decode(dt.datetime(2026, 12, 31, 16, 0))
+        self.assertEqual(chart["session"], "closed")
+        self.assertEqual(chart["localToday"], "2026-12-31")
+        self.assertEqual(chart["bars"][-1]["date"], "2026-12-31")  # 당일 종가 봉 포함
+        self.assertEqual(chart["bars"][-1]["close"], 100.0 + 84)
+
+    def test_during_session_excludes_partial_bar_and_marks_open(self):
+        chart = self._decode(dt.datetime(2026, 12, 31, 11, 0))
+        self.assertEqual(chart["session"], "open")
+        self.assertEqual(chart["bars"][-1]["date"], "2026-12-30")  # 오늘 미완성 봉 제외 → 직전 확정 종가
+        self.assertEqual(chart["localToday"], "2026-12-31")
+
+    def test_pre_open_uses_previous_confirmed_close(self):
+        # 개장 전(08:30)에는 오늘 봉이 아직 없으므로 마지막 봉이 직전 거래일(12-30) 종가
+        chart = self._decode(dt.datetime(2026, 12, 31, 8, 30), last_bar="2026-12-30", session_date="2026-12-31")
+        self.assertEqual(chart["session"], "pre")
+        self.assertEqual(chart["localToday"], "2026-12-31")
+        self.assertEqual(chart["bars"][-1]["date"], "2026-12-30")
+        # 개장 전인데 실수로 오늘 봉이 응답에 있어도 미확정 봉은 잘라내 직전 확정 종가만 남긴다
+        chart2 = self._decode(dt.datetime(2026, 12, 31, 8, 30), session_date="2026-12-31")
+        self.assertEqual(chart2["session"], "pre")
+        self.assertEqual(chart2["bars"][-1]["date"], "2026-12-30")
+
+
+class ScanMarketBasisTest(unittest.TestCase):
+    """scan_market 이 시장별 asOfDate·asOfBasis·session 을 정확히 남기는지."""
+
+    def _args(self, lag_retry_delay=0.0):
+        return mock.Mock(workers=1, delay=0.0, timeout=1.0, retries=0, lag_retry_delay=lag_retry_delay)
+
+    def _run(self, charts, now_local=dt.datetime(2026, 12, 31, 16, 0), args=None):
+        kst = dt.timezone(dt.timedelta(hours=9))
+        now = now_local.replace(tzinfo=kst).astimezone(dt.timezone.utc)
+        candidates = [{"code": c, "name": "종목" + c} for c in charts]
+        counter = {"n": 0}
+
+        def fake_fetch(market, code, a, idx, n):
+            ch = charts[code]
+            if callable(ch):
+                counter["n"] += 1
+                ch = ch(counter["n"])
+            return ("ok", ch, scan.analyze(ch))
+
+        with mock.patch.object(scan, "fetch_symbol", side_effect=fake_fetch):
+            return scan.scan_market("KR", candidates, args or self._args(), now)
+
+    def test_closed_market_with_today_bar_uses_today_close(self):
+        result = self._run({c: rising_chart("2026-12-31", session="closed", local_today="2026-12-31")
+                            for c in ("A", "B", "C")})
+        self.assertTrue(result["ok"])
+        e = result["entry"]
+        self.assertEqual(e["asOfDate"], "2026-12-31")
+        self.assertEqual(e["asOfBasis"], "today_close")
+        self.assertEqual(e["session"], "closed")
+        self.assertEqual(e["analyzedCount"], 3)
+        self.assertTrue(all(p["price"] == 189.0 for p in e["picks"]))
+        self.assertIn("당일 종가 반영", e["note"])
+
+    def test_open_market_uses_previous_confirmed_close(self):
+        result = self._run({c: rising_chart("2026-12-30", session="open", local_today="2026-12-31")
+                            for c in ("A", "B", "C")},
+                           now_local=dt.datetime(2026, 12, 31, 11, 0))
+        e = result["entry"]
+        self.assertEqual(e["asOfDate"], "2026-12-30")
+        self.assertEqual(e["asOfBasis"], "prev_close")
+        self.assertEqual(e["session"], "open")
+        self.assertIn("직전 확정 종가 기준", e["note"])
+
+    def test_partial_today_bars_retry_lagging_symbols_then_succeed(self):
+        # 첫 조회 때 A 만 오늘 봉, B·C 는 어제 봉(logging) → 재조회에서 오늘 봉으로 갱신된다
+        calls = {}
+
+        def chart(code):
+            def pick(n):
+                calls[code] = calls.get(code, 0) + 1
+                if code != "A" and calls[code] == 1:
+                    return rising_chart("2026-12-30", session="closed", local_today="2026-12-31")
+                return rising_chart("2026-12-31", session="closed", local_today="2026-12-31")
+            return pick
+
+        result = self._run({c: chart(c) for c in ("A", "B", "C")}, args=self._args(lag_retry_delay=0.01))
+        e = result["entry"]
+        self.assertEqual(e["asOfDate"], "2026-12-31")
+        self.assertEqual(e["asOfBasis"], "today_close")
+        self.assertEqual(e["analyzedCount"], 3)
+        self.assertEqual(calls, {"A": 1, "B": 2, "C": 2})
+
+    def test_majority_lagging_falls_back_to_previous_confirmed_date(self):
+        # 재시도(0초)에도 A 만 오늘 봉 → 과반이 아니므로 오늘 봉을 버리고 어제 기준으로 선정
+        charts = {
+            "A": rising_chart("2026-12-31", session="closed", local_today="2026-12-31"),
+            "B": rising_chart("2026-12-30", session="closed", local_today="2026-12-31"),
+            "C": rising_chart("2026-12-30", session="closed", local_today="2026-12-31"),
+        }
+        result = self._run(charts, args=self._args(lag_retry_delay=0.0))
+        e = result["entry"]
+        self.assertEqual(e["asOfDate"], "2026-12-30")
+        self.assertEqual(e["asOfBasis"], "prev_close")
+        self.assertEqual(e["analyzedCount"], 2)
+        self.assertEqual([p["ticker"] for p in e["picks"]], ["B", "C"])
 
 
 class HistoryUnitTest(unittest.TestCase):
@@ -313,6 +486,44 @@ class MainFlowTest(unittest.TestCase):
             self.assertEqual(len(doc["history"]), 1)
             self.assertEqual(doc["history"][0]["id"], "scan-KR-2026-12-29")
             self.assertTrue(all(m["stale"] for m in doc["markets"].values()))
+
+    def test_same_day_after_close_scan_adds_today_round_and_tracks(self):
+        # 16:05 KST(장마감 후) 실행 — KR 은 당일(12-31) 종가 기준 새 회차가 추가되고 이전 회차는 보존·추적된다
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            out = tmp / "picks.json"
+            universe = self._write_universe(tmp)
+            prev_doc = {"schemaVersion": 1, "generatedAt": "2026-12-30T16:00:00+09:00",
+                        "markets": {"KR": mkmarket("2026-12-30", [mkpick("A", 100.0, 90.0, 130.0)])},
+                        "history": [{"id": "scan-KR-2026-12-30", "market": "KR", "asOfDate": "2026-12-30",
+                                     "source": "scan", "note": "n", "updatedAt": "x",
+                                     "picks": [mkpick("A", 100.0, 90.0, 130.0)], "track": []}]}
+            out.write_text(json.dumps(prev_doc, ensure_ascii=False), encoding="utf-8")
+            results = {m: {"ok": True, "entry": mkmarket(
+                "2026-12-31", [mkpick("A", 105.0, 95.0, 135.0)], asOfBasis="today_close", session="closed")}
+                for m in scan.MARKET_ORDER}
+            charts = {("KR", "A"): mkchart({"2026-12-30": (100.0, 101.0, 99.0),
+                                              "2026-12-31": (105.0, 106.0, 104.0)})}
+            argv_extra = []
+            with mock.patch.object(scan, "scan_market", side_effect=lambda m, c, a, n, cache=None: {
+                    "ok": True, "entry": results[m]["entry"], "elapsed": 0.1, "total": 1, "analyzed": 1,
+                    "qualified": len(results[m]["entry"]["picks"]), "fetchErrors": 0, "unavailable": 0}), \
+                 mock.patch.object(scan, "fetch_chart_for", side_effect=lambda m, c, a, i, n, cache: charts.get((m, c))), \
+                 mock.patch.object(scan.argparse.ArgumentParser, "parse_args", return_value=mock.Mock(
+                     out=str(out), universe=str(universe), markets="", merge=False, workers=1, delay=0.0,
+                     retries=0, timeout=1.0, now="2026-12-31T16:05:00+09:00", skip_track=False)):
+                scan.main()
+            doc = json.loads(out.read_text(encoding="utf-8"))
+            kr = doc["markets"]["KR"]
+            self.assertEqual(kr["asOfDate"], "2026-12-31")
+            self.assertEqual(kr["asOfBasis"], "today_close")
+            self.assertEqual(doc["generatedAt"], "2026-12-31T16:05:00+09:00")
+            rounds = [h for h in doc["history"] if h["market"] == "KR"]
+            self.assertEqual([h["asOfDate"] for h in rounds], ["2026-12-31", "2026-12-30"])
+            self.assertEqual([h["round"] for h in rounds], [2, 1])
+            # 이전 회차(12-30) 추천도 12-31 종가가 track 에 누적된다
+            self.assertEqual([d["date"] for d in rounds[1]["track"]], ["2026-12-31"])
+            self.assertEqual(rounds[1]["track"][0]["close"], [105.0])
 
     def test_prev_picks_json_extra_history_fields_are_preserved(self):
         # builtin(r1) 회차와 track이 들어 있는 기존 history가 스캔 후에도 남는다

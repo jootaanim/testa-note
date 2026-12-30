@@ -14,6 +14,8 @@ data class FeedMarket(
     val note: String?,
     val candidatesCount: Int?,
     val picks: List<StockPick>,
+    /** today_close = 당일 종가 반영, prev_close = 직전 확정 종가 기준, null = 구버전 피드. */
+    val asOfBasis: String? = null,
 )
 
 /** 매일 자동 스캐너가 GitHub Pages 에 게시하는 picks.json 전체. */
@@ -88,6 +90,9 @@ object PicksFeedParser {
             note = note,
             candidatesCount = candidates,
             picks = picks,
+            asOfBasis = obj.optString("asOfBasis", "").takeIf {
+                it == "today_close" || it == "prev_close"
+            },
         )
     }
 
@@ -164,22 +169,34 @@ object PicksFetcher {
     /** 테스트 전용 훅 — 실제 네트워크 대신 고정 본문을 돌려준다. 실제 앱에서는 항상 null. */
     internal var testOverride: (() -> String?)? = null
 
+    /** 마지막으로 요청한(캐시 우회 쿼리가 붙은) URL — 테스트에서 확인용. */
+    internal var lastRequestUrl: String? = null
+
     internal fun resetTestOverride() {
         testOverride = null
+        lastRequestUrl = null
     }
 
-    fun fetch(url: String = URL): String? {
+    /** 어떤 캐시에도 걸리지 않도록 매 요청에 현재 시각을 쿼리(`?t=`)로 붙인다. */
+    fun cacheBustedUrl(baseUrl: String = URL, token: Long = System.currentTimeMillis()): String =
+        baseUrl + (if (baseUrl.contains("?")) "&" else "?") + "t=" + token
+
+    fun fetch(url: String = URL, nowMillis: Long = System.currentTimeMillis()): String? {
+        val requestUrl = cacheBustedUrl(url, nowMillis)
+        lastRequestUrl = requestUrl
         val override = testOverride
         if (override != null) return override()
         var conn: HttpURLConnection? = null
         return try {
-            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            conn = (URL(requestUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
+                useCaches = false
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 setRequestProperty("User-Agent", USER_AGENT)
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
+                setRequestProperty("Pragma", "no-cache")
             }
             if (conn.responseCode != 200) return null
             conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }

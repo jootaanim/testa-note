@@ -1,5 +1,6 @@
 package com.jootaanim.testanote
 
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -66,10 +67,6 @@ private data class RefreshFetched(
 @Composable
 fun TestaApp(
     store: TestaStore,
-    billingState: BillingManager.State = BillingManager.State(adFree = false, priceText = AdFreeStore.DEFAULT_PRICE),
-    billingEnabled: Boolean = true,
-    onBuyAds: () -> Unit = {},
-    onRestorePurchase: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -77,8 +74,6 @@ fun TestaApp(
     var tab by remember { mutableStateOf(AppTab.STOCKS) }
     var filter by remember { mutableStateOf(StockFilter.ALL) }
     var showContact by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
-    val adFree = billingState.adFree
     var checks by remember { mutableStateOf((1..TestaStore.CHECK_COUNT).map { store.isChecked(it) }) }
     var liveVersion by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
@@ -162,6 +157,12 @@ fun TestaApp(
                 // 실패해도 기존 캐시/내장 데이터는 그대로 두고 솔직한 안내만 보여 준다.
                 picksFailed = !picksOk
                 refreshFailed = !quotesOk
+                // 부분 실패 안내 메시지(Toast) — 기존 데이터는 유지된다.
+                if (!quotesOk) {
+                    Toast.makeText(context, R.string.toast_quotes_fail, Toast.LENGTH_SHORT).show()
+                } else if (!picksOk) {
+                    Toast.makeText(context, R.string.toast_picks_fail, Toast.LENGTH_SHORT).show()
+                }
             }
             refreshing = false
         }
@@ -181,7 +182,7 @@ fun TestaApp(
                         .testTag("content_host"),
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        AppHeader(onInfo = { showContact = true }, onSettings = { showSettings = true })
+                        AppHeader(onInfo = { showContact = true })
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                             when (tab) {
                                 AppTab.STOCKS -> StocksScreen(
@@ -246,8 +247,8 @@ fun TestaApp(
                         }
                     }
                 }
-                // 2) AdMob 적응형 배너 슬롯 — 로드 전·실패 시 높이 0(접힘). 광고 제거를 구매하면 즉시 접힌다.
-                AdBannerSlot(adFree = adFree)
+                // 2) AdMob 적응형 배너 슬롯 — 로드 전·실패 시 높이 0(접힘).
+                AdBannerSlot()
                 // 3) 하단 탭바 — 본문·배너 아래 전용 줄.
                 BottomBar(current = tab, onSelect = { tab = it })
             }
@@ -258,23 +259,12 @@ fun TestaApp(
                     onOpenUrl = openUrl,
                 )
             }
-
-            if (showSettings) {
-                // 설정 화면 — 인앱 결제 `광고 제거`(remove_ads) 카드 + `구매 복원` 버튼.
-                SettingsScreen(
-                    state = billingState,
-                    billingEnabled = billingEnabled,
-                    onBuy = onBuyAds,
-                    onRestore = onRestorePurchase,
-                    onClose = { showSettings = false },
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun AppHeader(onInfo: () -> Unit, onSettings: () -> Unit) {
+private fun AppHeader(onInfo: () -> Unit) {
     val c = finColors
     Row(
         modifier = Modifier
@@ -308,48 +298,12 @@ private fun AppHeader(onInfo: () -> Unit, onSettings: () -> Unit) {
                 .size(42.dp)
                 .clip(CircleShape)
                 .background(c.card)
-                .clickable(onClick = onSettings)
-                .testTag("btn_settings"),
-            contentAlignment = Alignment.Center,
-        ) {
-            SettingsGlyph(color = c.text)
-        }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .clip(CircleShape)
-                .background(c.card)
                 .clickable(onClick = onInfo)
                 .testTag("btn_info"),
             contentAlignment = Alignment.Center,
         ) {
             InfoGlyph(color = c.text)
         }
-    }
-}
-
-/** 헤더의 ⚙ 설정 버튼 아이콘 — 8개 이빨 톱니 + 가운데 구멍. */
-@Composable
-private fun SettingsGlyph(color: Color) {
-    Canvas(modifier = Modifier.size(22.dp)) {
-        val s = size.width / 24f
-        val cx = 12f * s
-        val cy = 12f * s
-        for (i in 0 until 8) {
-            val a = Math.toRadians(i * 45.0)
-            val dx = kotlin.math.cos(a).toFloat()
-            val dy = kotlin.math.sin(a).toFloat()
-            drawLine(
-                color = color,
-                start = Offset(cx + dx * 6.4f * s, cy + dy * 6.4f * s),
-                end = Offset(cx + dx * 9.2f * s, cy + dy * 9.2f * s),
-                strokeWidth = 2.4f * s,
-                cap = StrokeCap.Round,
-            )
-        }
-        drawCircle(color = color, radius = 5.4f * s, center = Offset(cx, cy), style = Stroke(width = 2.2f * s))
-        drawCircle(color = color, radius = 1.9f * s, center = Offset(cx, cy))
     }
 }
 

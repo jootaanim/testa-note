@@ -10,9 +10,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
-import com.android.billingclient.api.BillingClient
-import com.android.billingclient.api.BillingResult
-import com.android.billingclient.api.Purchase
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -28,7 +25,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.2/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.4/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -45,7 +42,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.2/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.4/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -59,8 +56,9 @@ class ScreenshotRenderTest {
     fun setUp() {
         AdBannerTestOverride.reset()
         QuoteFetcher.resetTestOverride()
+        PicksFetcher.resetTestOverride()
+        PicksFetcher.testOverride = { null }
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
-        ctx.getSharedPreferences("billing_prefs", Context.MODE_PRIVATE).edit().clear().commit()
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
     }
@@ -69,20 +67,9 @@ class ScreenshotRenderTest {
     fun tearDown() {
         AdBannerTestOverride.reset()
         QuoteFetcher.resetTestOverride()
+        PicksFetcher.resetTestOverride()
         ctx.getSharedPreferences(TestaStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
-        ctx.getSharedPreferences("billing_prefs", Context.MODE_PRIVATE).edit().clear().commit()
     }
-
-    private fun ok(): BillingResult =
-        BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.OK).build()
-
-    private fun purchase(token: String): Purchase =
-        Purchase(
-            """{"orderId":"GPA.1234-5678-1234-56789","packageName":"com.jootaanim.testanote",""" +
-                """"productId":"remove_ads","purchaseTime":1767000000000,"purchaseState":0,""" +
-                """"purchaseToken":"$token","acknowledged":false}""",
-            "sig"
-        )
 
     private fun capture(name: String): File {
         compose.waitForIdle()
@@ -101,6 +88,57 @@ class ScreenshotRenderTest {
         println("SCREENSHOT ${file.absolutePath} ${bmp.width}x${bmp.height} ${file.length()} bytes")
         return file
     }
+
+    private fun waitUntil(timeoutMs: Long = 6000, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (!cond() && System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+            compose.waitForIdle()
+        }
+        compose.waitForIdle()
+        assertTrue("condition not met within ${timeoutMs}ms", cond())
+    }
+
+    private fun sampleFeed(): String = """
+        {
+          "schemaVersion": 1,
+          "generatedAt": "2026-12-31T16:05:00+09:00",
+          "source": "Yahoo Finance chart API v8",
+          "markets": {
+            "KR": {
+              "asOfDate": "2026-12-31", "asOfBasis": "today_close", "session": "closed",
+              "status": "ok", "stale": false, "lastError": null,
+              "note": "후보 89개 중 89개 분석 · 조건 충족 3종목 · 당일 종가 반영",
+              "candidatesCount": 89, "analyzedCount": 89, "qualifiedCount": 3,
+              "updatedAt": "2026-12-31T16:05:00+09:00",
+              "picks": [
+                {"ticker":"018260","name":"삼성에스디에스","price":308000.0,"changePct":1.32,"ma5":302000.0,"ma25":264000.0,
+                 "ma75":231000.0,"volRatio":1.21,"match":"PERFECT","weakVolume":false,"below75":false,"notConfirmed":false,
+                 "stopPrice":291000.0,"targetPrice":359000.0,"reason":"5·25·75 정배열·세 선 우상향 / 양봉으로 5일선 회복 / 거래량 1.21배"},
+                {"ticker":"086280","name":"현대글로비스","price":226500.0,"changePct":0.89,"ma5":223000.0,"ma25":210000.0,
+                 "ma75":198000.0,"volRatio":0.92,"match":"NEAR","weakVolume":true,"below75":false,"notConfirmed":false,
+                 "stopPrice":213000.0,"targetPrice":267000.0,"reason":"5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.92배로 1배 미만"},
+                {"ticker":"218410","name":"RFHIC","price":95200.0,"changePct":-0.31,"ma5":93100.0,"ma25":87200.0,
+                 "ma75":79800.0,"volRatio":0.74,"match":"NEAR","weakVolume":true,"below75":false,"notConfirmed":true,
+                 "stopPrice":88900.0,"targetPrice":114100.0,"reason":"5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.74배로 약세"}
+              ]
+            }
+          }
+        }
+    """.trimIndent()
+
+    private fun todayCloseQuotes(): Map<String, LiveQuote> = mapOf(
+        "018260" to LiveQuote(308000.0, 1.32, 1.21, "2026-12-31", 309500.0, 303000.0, false,
+            ma5 = 302000.0, ma25 = 264000.0, ma75 = 231000.0, aligned = true, above5 = true, qualified = true,
+            stop = 291000.0, target = 359000.0),
+        "086280" to LiveQuote(226500.0, 0.89, 0.92, "2026-12-31", 227500.0, 224000.0, false,
+            ma5 = 223000.0, ma25 = 210000.0, ma75 = 198000.0, aligned = true, above5 = true, qualified = true,
+            stop = 213000.0, target = 267000.0),
+        "218410" to LiveQuote(91500.0, -3.89, 0.74, "2026-12-31", 95200.0, 91000.0, false,
+            ma5 = 93100.0, ma25 = 87200.0, ma75 = 79800.0, aligned = true, above5 = false, qualified = false,
+            stop = 88900.0, target = 114100.0),
+    )
 
     @Test
     fun renderStoreScreens() {
@@ -145,21 +183,23 @@ class ScreenshotRenderTest {
         compose.onNodeWithTag("contact_screen").fetchSemanticsNode()
         capture("05_contact.png")
 
-        // remove-ads — 설정 화면의 `광고 제거` 카드(구매 전 · Play 연결된 상태, ₩2,900)
+        // 06 v1.0.4 — 장마감 후 '갱신': 당일 종가 기준 추천·시세·손절/목표·평가 표시
         compose.onNodeWithTag("contact_close").performClick()
         compose.waitForIdle()
-        compose.activity.billing.simulateConnectedForTest("₩2,900")
+        compose.onNodeWithTag("tab_stocks").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("btn_settings").performClick()
+        PicksFetcher.testOverride = { sampleFeed() }
+        QuoteFetcher.testOverride = { _, picks ->
+            val all = todayCloseQuotes()
+            picks.associate { it.code to (all[it.code] ?: LiveQuote(1.0, 0.0, null, "2026-12-31")) }
+        }
+        compose.onNodeWithTag("btn_refresh_stocks").performScrollTo().performClick()
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+        runCatching { compose.onNodeWithTag("stocks_asof").performScrollTo() }
         compose.waitForIdle()
-        compose.onNodeWithTag("settings_screen").fetchSemanticsNode()
-        compose.onNodeWithTag("remove_ads_price_btn").fetchSemanticsNode()
-        capture("remove-ads.png")
-
-        // ad-removed — 구매 완료 직후: `광고 제거 완료 ✓` 배지 · 가격 버튼 숨김 · 배너 접힘
-        compose.activity.billing.simulatePurchasesUpdatedForTest(ok(), listOf(purchase("store-screenshot-token")))
+        capture("06_today_close_basis.png")
+        runCatching { compose.onNodeWithTag("stock_card_018260").performScrollTo() }
         compose.waitForIdle()
-        compose.onNodeWithTag("remove_ads_badge").fetchSemanticsNode()
-        capture("ad-removed.png")
+        capture("07_today_close_stocks.png")
     }
 }
