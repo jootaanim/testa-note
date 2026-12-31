@@ -109,6 +109,15 @@
     <string name="bt_sub">Et si vous aviez investi à poids égal (1/N) à la clôture recommandée ?</string>
     <string name="bt_round_fmt">Tour %1$d · %2$s %3$s</string>
     <string name="bt_round_chip_fmt">Tour %1$d · %2$s</string>
+    <string name="bt_round_picker_title">Choisir le tour</string>
+    <string name="bt_round_picker_sub">%1$d tours au total</string>
+    <string name="bt_round_prev">Tour précédent</string>
+    <string name="bt_round_next">Tour suivant</string>
+    <string name="bt_round_open_picker">Ouvrir la liste des tours</string>
+    <string name="bt_round_stocks_fmt">%1$d actions</string>
+    <string name="bt_round_latest_badge">Dernier</string>
+    <string name="bt_round_picker_close">Fermer</string>
+    <string name="bt_round_empty">Aucune action ne remplit les conditions pour ce tour.</string>
     <string name="bt_basis_rec">Recommandé le %1$s %2$s</string>
     <string name="bt_basis_latest">dernier %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">dernier %1$s %2$s</string>

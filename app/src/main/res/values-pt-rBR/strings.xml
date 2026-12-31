@@ -109,6 +109,15 @@
     <string name="bt_sub">E se você investisse em pesos iguais (1/N) no fechamento recomendado?</string>
     <string name="bt_round_fmt">Rodada %1$d · %2$s %3$s</string>
     <string name="bt_round_chip_fmt">Rodada %1$d · %2$s</string>
+    <string name="bt_round_picker_title">Escolher rodada</string>
+    <string name="bt_round_picker_sub">%1$d rodadas no total</string>
+    <string name="bt_round_prev">Rodada anterior</string>
+    <string name="bt_round_next">Próxima rodada</string>
+    <string name="bt_round_open_picker">Abrir lista de rodadas</string>
+    <string name="bt_round_stocks_fmt">%1$d ações</string>
+    <string name="bt_round_latest_badge">Mais recente</string>
+    <string name="bt_round_picker_close">Fechar</string>
+    <string name="bt_round_empty">Nesta rodada nenhuma ação atendeu às condições.</string>
     <string name="bt_basis_rec">Recomendado %1$s %2$s</string>
     <string name="bt_basis_latest">último %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">último %1$s %2$s</string>

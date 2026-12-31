@@ -2,14 +2,18 @@ package com.jootaanim.testanote
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -463,7 +467,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.6")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.7")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
@@ -934,23 +938,40 @@ class MainActivityTest {
     }
 
     @Test
-    fun backtest_allRoundChips_shown_andSelectingPastRoundSwitchesData() {
+    fun backtest_roundSelector_defaultLatest_navArrows_pickerSwitchesRound() {
         applyHistoryFeed()
         click("tab_backtest")
 
-        // 회차 칩 3개가 보이고 기본 선택은 최신(3회차 · 12/30)
-        assertShown("bt_round_chip_r1-KR-2026-12-24")
-        assertShown("bt_round_chip_scan-KR-2026-12-29")
-        assertShown("bt_round_chip_scan-KR-2026-12-30")
-        compose.onNodeWithTag("bt_round_chip_scan-KR-2026-12-30").assertTextContains("3회차", substring = true)
-        compose.onNodeWithTag("bt_round_chip_scan-KR-2026-12-30").assertTextContains("12/30", substring = true)
-        compose.onNodeWithTag("bt_round_chip_r1-KR-2026-12-24").assertTextContains("1회차", substring = true)
-        compose.onNodeWithTag("bt_round_chip_scan-KR-2026-12-29").assertTextContains("2회차", substring = true)
+        // 기본 선택은 항상 가장 최근 생성한 회차(3회차 · 12/30). 여러 줄 칩(FlowRow)은 없어졌다.
+        assertShown("bt_round_selector")
+        assertFalse(exists("bt_round_chip"))
+        compose.onNodeWithTag("bt_round_current").assertTextContains("3회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("12/30", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("최신", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("종목 2개", substring = true)
+        // 최신 회차에서는 `›`(더 최근) 비활성화, `‹`(더 이전)는 활성화
+        compose.onNodeWithTag("bt_round_next").assertIsNotEnabled()
+        compose.onNodeWithTag("bt_round_prev").assertIsEnabled()
         assertShown("bt_stock_011200")
         assertFalse(exists("bt_stock_018260"))
 
-        // 1회차 칩 → 그 회차 종목·추적일(12-28)·수익률로 즉시 전환
-        click("bt_round_chip_r1-KR-2026-12-24")
+        // `‹` 이전 회차 → 2회차(12/29) 1종목, 추적 12-30 +0.56%
+        click("bt_round_prev")
+        compose.onNodeWithTag("bt_round_current").assertTextContains("2회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("12/29", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("종목 1개", substring = true)
+        assertShown("bt_stock_028050")
+        assertFalse(exists("bt_stock_018260"))
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+0.56%", substring = true)
+        assertShown("bt_day_2026-12-30")
+        compose.onNodeWithTag("bt_round_prev").assertIsEnabled()
+        compose.onNodeWithTag("bt_round_next").assertIsEnabled()
+
+        // `‹` 다시 → 1회차(12/24) 2종목, 추적 12-28 종가 -3.05%, 더 이전 없음
+        click("bt_round_prev")
+        compose.onNodeWithTag("bt_round_current").assertTextContains("1회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("12/24", substring = true)
+        compose.onNodeWithTag("bt_round_prev").assertIsNotEnabled()
         assertShown("bt_stock_018260")
         assertShown("bt_stock_086280")
         assertFalse(exists("bt_stock_011200"))
@@ -965,18 +986,55 @@ class MainActivityTest {
         scrollTo("bt_day_2026-12-28")
         compose.onNodeWithTag("bt_day_price_018260_2026-12-28", useUnmergedTree = true).assertTextContains("302,500원")
 
-        // 2회차 칩 → 1종목(028050) 추적 12-30 +0.56%
-        click("bt_round_chip_scan-KR-2026-12-29")
-        assertShown("bt_stock_028050")
-        assertFalse(exists("bt_stock_018260"))
-        compose.onNodeWithTag("bt_port_return").assertTextContains("+0.56%", substring = true)
-        assertShown("bt_day_2026-12-30")
+        // `›` 더 최근 회차 → 2회차
+        click("bt_round_next")
+        compose.onNodeWithTag("bt_round_current").assertTextContains("2회차", substring = true)
 
-        // 다른 시장 갔다 오면 기본 선택(최신 회차)으로 초기화된다
+        // 선택 바 가운데를 누르면 전체 회차 목록이 최신순(3회차 → 2회차 → 1회차)으로 열린다
+        click("bt_round_current")
+        assertShown("bt_round_picker")
+        compose.onNodeWithTag("bt_round_picker_sub").assertTextContains("전체 3회차", substring = true)
+        assertShown("bt_round_picker_item_scan-KR-2026-12-30")
+        assertShown("bt_round_picker_item_scan-KR-2026-12-29")
+        assertShown("bt_round_picker_item_r1-KR-2026-12-24")
+        compose.onNodeWithTag("bt_round_picker_item_scan-KR-2026-12-30").assertTextContains("3회차", substring = true)
+        compose.onNodeWithTag("bt_round_picker_item_scan-KR-2026-12-30").assertTextContains("12/30", substring = true)
+        compose.onNodeWithTag("bt_round_picker_item_scan-KR-2026-12-30").assertTextContains("종목 2개", substring = true)
+        compose.onNodeWithTag("bt_round_picker_item_scan-KR-2026-12-29").assertTextContains("종목 1개", substring = true)
+        compose.onNodeWithTag("bt_round_picker_item_r1-KR-2026-12-24").assertTextContains("12/24", substring = true)
+        val topLatest = compose.onNodeWithTag("bt_round_picker_item_scan-KR-2026-12-30").getUnclippedBoundsInRoot().top
+        val topMid = compose.onNodeWithTag("bt_round_picker_item_scan-KR-2026-12-29").getUnclippedBoundsInRoot().top
+        val topOld = compose.onNodeWithTag("bt_round_picker_item_r1-KR-2026-12-24").getUnclippedBoundsInRoot().top
+        assertTrue("최신 회차가 목록 맨 위여야 한다", topLatest < topMid && topMid < topOld)
+
+        // 목록에서 1회차를 누르면 즉시 그 회차로 반영되고 목록은 닫힌다
+        click("bt_round_picker_item_r1-KR-2026-12-24")
+        assertFalse(exists("bt_round_picker"))
+        compose.onNodeWithTag("bt_round_current").assertTextContains("1회차", substring = true)
+        assertShown("bt_stock_018260")
+        assertFalse(exists("bt_stock_028050"))
+
+        // 목록을 다시 열어 `닫기`를 누르면 선택은 그대로 두고 닫힌다
+        click("bt_round_current")
+        assertShown("bt_round_picker")
+        click("bt_round_picker_close")
+        assertFalse(exists("bt_round_picker"))
+        compose.onNodeWithTag("bt_round_current").assertTextContains("1회차", substring = true)
+
+        // `›` 로 최신(3회차)까지 이동하면 `›` 비활성화
+        click("bt_round_next")
+        click("bt_round_next")
+        compose.onNodeWithTag("bt_round_current").assertTextContains("3회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("최신", substring = true)
+        compose.onNodeWithTag("bt_round_next").assertIsNotEnabled()
+        assertShown("bt_stock_011200")
+
+        // 다른 시장 갔다 오면 기본 선택(가장 최근 회차)으로 초기화된다
         click("bt_market_chip_US")
         click("bt_market_chip_KR")
         assertShown("bt_stock_011200")
-        assertFalse(exists("bt_stock_028050"))
+        compose.onNodeWithTag("bt_round_current").assertTextContains("3회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("최신", substring = true)
     }
 
     @Test
@@ -998,7 +1056,9 @@ class MainActivityTest {
         }
 
         click("tab_backtest")
-        click("bt_round_chip_r1-KR-2026-12-24")
+        // 기본 선택(3회차)에서 `‹` 로 1회차까지 내려간다
+        click("bt_round_prev")
+        click("bt_round_prev")
         compose.onNodeWithTag("bt_port_return").assertTextContains("-3.05%", substring = true)
 
         click("btn_refresh_backtest")
@@ -1019,11 +1079,11 @@ class MainActivityTest {
         compose.onNodeWithTag("bt_day_price_018260_2026-12-31", useUnmergedTree = true).assertTextContains("320,000원")
 
         // 2회차도 같은 갱신 시세로 오늘 수익률 반영: 71600→73000 = +1.96%
-        click("bt_round_chip_scan-KR-2026-12-29")
+        click("bt_round_next")
         compose.onNodeWithTag("bt_port_return").assertTextContains("+1.96%", substring = true)
 
         // 최신 3회차: HMM 24700→25000(+1.2146%), JYP 53300→54000(+1.3133%) → +1.26%
-        click("bt_round_chip_scan-KR-2026-12-30")
+        click("bt_round_next")
         compose.onNodeWithTag("bt_port_return").assertTextContains("+1.26%", substring = true)
     }
 
@@ -1176,7 +1236,7 @@ class MainActivityTest {
         assertFalse(exists("bt_stock_H01"))
 
         // 과거 1회차(6종목) → 저장된 6종목 전체로 백테스트
-        click("bt_round_chip_scan-KR-2026-12-29")
+        click("bt_round_prev")
         assertShown("bt_stock_H01")
         assertShown("bt_stock_H06")
         assertFalse(exists("bt_stock_H07"))
@@ -1184,5 +1244,92 @@ class MainActivityTest {
         // H01 510→515(+0.9804%) … H06 560→565(+0.8929%) 평균 +0.9355% → +0.94%
         compose.onNodeWithTag("bt_port_return").assertTextContains("+0.94%", substring = true)
         assertShown("bt_day_2026-12-30")
+    }
+
+    // ───────────── v1.0.7: 백테스트 한 줄 회차 선택기 ─────────────
+
+    /** KR 과거 historyCount개 회차(12-01…) + 최신 회차(12-31, 2종목) 피드. */
+    private fun feedWithRounds(historyCount: Int): String {
+        fun pick(code: String, price: Double): String =
+            """{"ticker":"$code","name":"종목$code","price":$price,"changePct":1.0,"volRatio":1.2,"match":"NEAR","stopPrice":${"%.1f".format(price * 0.9)},"targetPrice":${"%.1f".format(price * 1.3)}}"""
+        val rounds = (1..historyCount).joinToString(",\n") { i ->
+            val day = "2026-12-%02d".format(i)
+            """{"id":"scan-KR-$day","market":"KR","asOfDate":"$day","source":"scan","round":$i,"note":"테스트 회차 $i","picks":[${pick("H%02d".format(i), 100.0 + i)}],"track":[]}"""
+        }
+        val hist = if (historyCount > 0) ",\n  \"history\": [$rounds]" else ""
+        return """{
+          "schemaVersion": 1,
+          "generatedAt": "2026-12-31T15:05:00+09:00",
+          "markets": {
+            "KR": {
+              "asOfDate": "2026-12-31", "status": "ok", "stale": false, "lastError": null,
+              "note": "후보 100개 중 100개 분석 · 조건 충족 2종목", "candidatesCount": 100,
+              "analyzedCount": 100, "qualifiedCount": 2, "updatedAt": "2026-12-31T15:05:00+09:00",
+              "picks": [${pick("P01", 1000.0)}, ${pick("P02", 1010.0)}]
+            }
+          }$hist
+        }""".trimIndent()
+    }
+
+    @Test
+    fun backtest_roundSelector_manyRounds_keepsSingleLineHeight() {
+        // 3회차 피드에서 한 줄 선택 바 높이(52dp) 확인
+        applyHistoryFeed()
+        click("tab_backtest")
+        scrollTo("bt_round_selector")
+        val h3 = compose.onNodeWithTag("bt_round_selector").getUnclippedBoundsInRoot().let { it.bottom - it.top }
+        assertEquals("회차 3개 선택 바 높이", 52f, h3.value, 1f)
+
+        // 과거 20회차 + 최신 1회차 = 21회차가 누적돼도 선택 영역은 한 줄 높이 그대로
+        applyFeed(feedWithRounds(20))
+        click("tab_backtest")
+        scrollTo("bt_round_selector")
+        val bounds = compose.onNodeWithTag("bt_round_selector").getUnclippedBoundsInRoot()
+        assertEquals("21회차 누적에도 선택 바 높이 고정", 52f, (bounds.bottom - bounds.top).value, 1f)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("21회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("12/31", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("최신", substring = true)
+        compose.onNodeWithTag("bt_round_next").assertIsNotEnabled()
+        // 선택 바 외 다른 회차 칩(줄바꿈)으로 화면이 늘어나지 않는다
+        assertFalse(exists("bt_round_chip"))
+
+        // 목록을 열면 전체 21회차가 최신순으로 스크롤되고 맨 끝(1회차)까지 선택할 수 있다
+        click("bt_round_current")
+        assertShown("bt_round_picker")
+        compose.onNodeWithTag("bt_round_picker_sub").assertTextContains("전체 21회차", substring = true)
+        assertShown("bt_round_picker_item_scan-KR-2026-12-31")
+        assertShown("bt_round_picker_item_scan-KR-2026-12-20")
+        compose.onNodeWithTag("bt_round_picker_list")
+            .performScrollToNode(hasTestTag("bt_round_picker_item_scan-KR-2026-12-01"))
+        compose.waitForIdle()
+        click("bt_round_picker_item_scan-KR-2026-12-01")
+        assertFalse(exists("bt_round_picker"))
+        compose.onNodeWithTag("bt_round_current").assertTextContains("1회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("12/1", substring = true)
+        compose.onNodeWithTag("bt_round_prev").assertIsNotEnabled()
+        assertShown("bt_stock_H01")
+    }
+
+    @Test
+    fun backtest_latestRoundWithZeroPicks_isStillDefault_withEmptyNotice() {
+        // 최신 회차(12-30)에 조건 충족 종목이 0개여도 기본은 최신 회차 그대로
+        applyFeed(feedWithPicks(n = 0, histN = 3))
+        click("tab_backtest")
+        compose.onNodeWithTag("bt_round_current").assertTextContains("2회차", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("12/30", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("최신", substring = true)
+        compose.onNodeWithTag("bt_round_current").assertTextContains("종목 0개", substring = true)
+        assertShown("bt_round_empty")
+        compose.onNodeWithTag("bt_round_empty").assertTextContains("조건 충족 종목이 없어요", substring = true)
+        assertFalse(exists("bt_stock_H01"))
+        assertFalse(exists("bt_stock_P01"))
+        compose.onNodeWithTag("bt_round_next").assertIsNotEnabled()
+
+        // `‹` 이전 회차(1회차)로 가면 그 회차 추천 종목이 보인다
+        click("bt_round_prev")
+        compose.onNodeWithTag("bt_round_current").assertTextContains("1회차", substring = true)
+        assertFalse(exists("bt_round_empty"))
+        assertShown("bt_stock_H01")
+        assertShown("bt_stock_H03")
     }
 }

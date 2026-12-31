@@ -109,6 +109,15 @@
     <string name="bt_sub">Was wäre, wenn Sie zum empfohlenen Schlusskurs gleichgewichtet (1/N) investiert hätten?</string>
     <string name="bt_round_fmt">Runde %1$d · %2$s %3$s</string>
     <string name="bt_round_chip_fmt">Runde %1$d · %2$s</string>
+    <string name="bt_round_picker_title">Runde wählen</string>
+    <string name="bt_round_picker_sub">Insgesamt %1$d Runden</string>
+    <string name="bt_round_prev">Vorherige Runde</string>
+    <string name="bt_round_next">Nächste Runde</string>
+    <string name="bt_round_open_picker">Rundenliste öffnen</string>
+    <string name="bt_round_stocks_fmt">%1$d Aktien</string>
+    <string name="bt_round_latest_badge">Neueste</string>
+    <string name="bt_round_picker_close">Schließen</string>
+    <string name="bt_round_empty">In dieser Runde hat keine Aktie die Bedingungen erfüllt.</string>
     <string name="bt_basis_rec">Empfohlen %1$s %2$s</string>
     <string name="bt_basis_latest">zuletzt %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">zuletzt %1$s %2$s</string>

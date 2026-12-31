@@ -109,6 +109,15 @@
     <string name="bt_sub">推奨日の終値に均等配分（1/Nずつ）で投資していたら、今の収益率は？</string>
     <string name="bt_round_fmt">第%1$d回・%2$s %3$s</string>
     <string name="bt_round_chip_fmt">第%1$d回・%2$s</string>
+    <string name="bt_round_picker_title">回の選択</string>
+    <string name="bt_round_picker_sub">全%1$d回</string>
+    <string name="bt_round_prev">前の回</string>
+    <string name="bt_round_next">次の回</string>
+    <string name="bt_round_open_picker">回の一覧を開く</string>
+    <string name="bt_round_stocks_fmt">%1$d銘柄</string>
+    <string name="bt_round_latest_badge">最新</string>
+    <string name="bt_round_picker_close">閉じる</string>
+    <string name="bt_round_empty">この回は条件を満たした銘柄がありません。</string>
     <string name="bt_basis_rec">推奨日 %1$s %2$s</string>
     <string name="bt_basis_latest">最新 %1$s %2$s（%3$s）</string>
     <string name="bt_basis_latest_nonote">最新 %1$s %2$s</string>

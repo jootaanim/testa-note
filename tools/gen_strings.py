@@ -501,6 +501,15 @@ K("bt_sub",
   "Nếu bạn đầu tư chia đều (1/N) tại giá đóng cửa được khuyến nghị thì sao?")
 K("bt_round_fmt", "Round %1$d · %2$s %3$s", "%1$d회차 · %2$s %3$s", "第%1$d回・%2$s %3$s", "第 %1$d 次 · %2$s %3$s", "Ronda %1$d · %2$s %3$s", "Rodada %1$d · %2$s %3$s", "Runde %1$d · %2$s %3$s", "Tour %1$d · %2$s %3$s", "Putaran %1$d · %2$s %3$s", "Vòng %1$d · %2$s %3$s")
 K("bt_round_chip_fmt", "Round %1$d · %2$s", "%1$d회차 · %2$s", "第%1$d回・%2$s", "第 %1$d 次 · %2$s", "Ronda %1$d · %2$s", "Rodada %1$d · %2$s", "Runde %1$d · %2$s", "Tour %1$d · %2$s", "Putaran %1$d · %2$s", "Vòng %1$d · %2$s")
+K("bt_round_picker_title", "Select round", "회차 선택", "回の選択", "選擇次數", "Elegir ronda", "Escolher rodada", "Runde wählen", "Choisir le tour", "Pilih putaran", "Chọn vòng")
+K("bt_round_picker_sub", "%1$d rounds in total", "전체 %1$d회차", "全%1$d回", "共 %1$d 次", "%1$d rondas en total", "%1$d rodadas no total", "Insgesamt %1$d Runden", "%1$d tours au total", "Total %1$d putaran", "Tổng cộng %1$d vòng")
+K("bt_round_prev", "Previous round", "이전 회차", "前の回", "上一次", "Ronda anterior", "Rodada anterior", "Vorherige Runde", "Tour précédent", "Putaran sebelumnya", "Vòng trước")
+K("bt_round_next", "Next round", "다음 회차", "次の回", "下一次", "Ronda siguiente", "Próxima rodada", "Nächste Runde", "Tour suivant", "Putaran berikutnya", "Vòng sau")
+K("bt_round_open_picker", "Open round list", "회차 목록 열기", "回の一覧を開く", "開啟次數清單", "Abrir lista de rondas", "Abrir lista de rodadas", "Rundenliste öffnen", "Ouvrir la liste des tours", "Buka daftar putaran", "Mở danh sách vòng")
+K("bt_round_stocks_fmt", "%1$d stocks", "종목 %1$d개", "%1$d銘柄", "%1$d 檔", "%1$d acciones", "%1$d ações", "%1$d Aktien", "%1$d actions", "%1$d saham", "%1$d mã")
+K("bt_round_latest_badge", "Latest", "최신", "最新", "最新", "Última", "Mais recente", "Neueste", "Dernier", "Terbaru", "Mới nhất")
+K("bt_round_picker_close", "Close", "닫기", "閉じる", "關閉", "Cerrar", "Fechar", "Schließen", "Fermer", "Tutup", "Đóng")
+K("bt_round_empty", "No stocks met the conditions in this round.", "이 회차는 조건 충족 종목이 없어요.", "この回は条件を満たした銘柄がありません。", "此次沒有符合條件的個股。", "En esta ronda ninguna acción cumplió las condiciones.", "Nesta rodada nenhuma ação atendeu às condições.", "In dieser Runde hat keine Aktie die Bedingungen erfüllt.", "Aucune action ne remplit les conditions pour ce tour.", "Tidak ada saham yang memenuhi syarat di putaran ini.", "Vòng này không có cổ phiếu nào đạt điều kiện.")
 K("bt_basis_rec", "Recommended %1$s %2$s", "추천일 %1$s %2$s", "推奨日 %1$s %2$s", "推薦日 %1$s %2$s", "Recomendado %1$s %2$s", "Recomendado %1$s %2$s", "Empfohlen %1$s %2$s", "Recommandé le %1$s %2$s", "Direkomendasikan %1$s %2$s", "Khuyến nghị %1$s %2$s")
 K("bt_basis_latest", "latest %1$s %2$s (%3$s)", "최신 %1$s %2$s (%3$s)", "最新 %1$s %2$s（%3$s）", "最新 %1$s %2$s（%3$s）", "último %1$s %2$s (%3$s)", "último %1$s %2$s (%3$s)", "zuletzt %1$s %2$s (%3$s)", "dernier %1$s %2$s (%3$s)", "terbaru %1$s %2$s (%3$s)", "mới nhất %1$s %2$s (%3$s)")
 K("bt_basis_latest_nonote", "latest %1$s %2$s", "최신 %1$s %2$s", "最新 %1$s %2$s", "最新 %1$s %2$s", "último %1$s %2$s", "último %1$s %2$s", "zuletzt %1$s %2$s", "dernier %1$s %2$s", "terbaru %1$s %2$s", "mới nhất %1$s %2$s")
@@ -1346,7 +1355,7 @@ K("toast_picks_fail",
 # 기본 strings.xml 에만 두는 비번역 항목 (단위·버전·광고 ID)
 NON_TRANSLATABLE = {
     "admob_banner_unit_id": "ca-app-pub-4656291081553950/3083008926",
-    "app_version_label": "v1.0.6",
+    "app_version_label": "v1.0.7",
     "unit_kr": "원",
     "unit_jp": "円",
     "unit_us": "$",

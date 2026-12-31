@@ -109,6 +109,15 @@
     <string name="bt_sub">Nếu bạn đầu tư chia đều (1/N) tại giá đóng cửa được khuyến nghị thì sao?</string>
     <string name="bt_round_fmt">Vòng %1$d · %2$s %3$s</string>
     <string name="bt_round_chip_fmt">Vòng %1$d · %2$s</string>
+    <string name="bt_round_picker_title">Chọn vòng</string>
+    <string name="bt_round_picker_sub">Tổng cộng %1$d vòng</string>
+    <string name="bt_round_prev">Vòng trước</string>
+    <string name="bt_round_next">Vòng sau</string>
+    <string name="bt_round_open_picker">Mở danh sách vòng</string>
+    <string name="bt_round_stocks_fmt">%1$d mã</string>
+    <string name="bt_round_latest_badge">Mới nhất</string>
+    <string name="bt_round_picker_close">Đóng</string>
+    <string name="bt_round_empty">Vòng này không có cổ phiếu nào đạt điều kiện.</string>
     <string name="bt_basis_rec">Khuyến nghị %1$s %2$s</string>
     <string name="bt_basis_latest">mới nhất %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">mới nhất %1$s %2$s</string>

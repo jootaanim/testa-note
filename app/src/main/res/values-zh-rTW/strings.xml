@@ -109,6 +109,15 @@
     <string name="bt_sub">若在推薦日收盤以等權重（各 1/N）買進，現在報酬率是多少？</string>
     <string name="bt_round_fmt">第 %1$d 次 · %2$s %3$s</string>
     <string name="bt_round_chip_fmt">第 %1$d 次 · %2$s</string>
+    <string name="bt_round_picker_title">選擇次數</string>
+    <string name="bt_round_picker_sub">共 %1$d 次</string>
+    <string name="bt_round_prev">上一次</string>
+    <string name="bt_round_next">下一次</string>
+    <string name="bt_round_open_picker">開啟次數清單</string>
+    <string name="bt_round_stocks_fmt">%1$d 檔</string>
+    <string name="bt_round_latest_badge">最新</string>
+    <string name="bt_round_picker_close">關閉</string>
+    <string name="bt_round_empty">此次沒有符合條件的個股。</string>
     <string name="bt_basis_rec">推薦日 %1$s %2$s</string>
     <string name="bt_basis_latest">最新 %1$s %2$s（%3$s）</string>
     <string name="bt_basis_latest_nonote">最新 %1$s %2$s</string>

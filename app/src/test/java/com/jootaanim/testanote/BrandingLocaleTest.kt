@@ -197,13 +197,13 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.6\""))
-        assertTrue(gradle.contains("versionCode = 7"))
+        assertTrue(gradle.contains("versionName = \"1.0.7\""))
+        assertTrue(gradle.contains("versionCode = 8"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.6", mainStrings["app_version_label"])
-        // 무료 + AdMob 광고 전용(v1.0.6) — 인앱 결제 라이브러리 없음
+        assertEquals("v1.0.7", mainStrings["app_version_label"])
+        // 무료 + AdMob 광고 전용(v1.0.7) — 인앱 결제 라이브러리 없음
         assertFalse("billing 의존성이 남아 있다", gradle.contains("billing"))
     }
 
@@ -304,6 +304,39 @@ class BrandingLocaleTest {
                 assertTrue("$lang count_label translated", map.getValue("count_label") != ko.getValue("count_label"))
                 assertTrue("$lang count_summary_fmt translated", map.getValue("count_summary_fmt") != ko.getValue("count_summary_fmt"))
                 assertTrue("$lang count_summary_all_fmt translated", map.getValue("count_summary_all_fmt") != ko.getValue("count_summary_all_fmt"))
+            }
+        }
+    }
+
+    @Test
+    fun roundSelectorStrings_inAllTenLocales() {
+        val ko = parseStrings("values-ko")
+        assertEquals("회차 선택", ko["bt_round_picker_title"])
+        assertEquals("전체 %1\$d회차", ko["bt_round_picker_sub"])
+        assertEquals("이전 회차", ko["bt_round_prev"])
+        assertEquals("다음 회차", ko["bt_round_next"])
+        assertEquals("종목 %1\$d개", ko["bt_round_stocks_fmt"])
+        assertEquals("최신", ko["bt_round_latest_badge"])
+        assertEquals("닫기", ko["bt_round_picker_close"])
+        assertTrue(ko.getValue("bt_round_empty").contains("조건 충족 종목이 없어요"))
+        val keys = listOf(
+            "bt_round_picker_title", "bt_round_picker_sub", "bt_round_prev", "bt_round_next",
+            "bt_round_open_picker", "bt_round_stocks_fmt", "bt_round_latest_badge",
+            "bt_round_picker_close", "bt_round_empty",
+        )
+        for ((lang, dir) in locales) {
+            val map = parseStrings(dir)
+            for (k in keys) {
+                assertTrue("$lang/$k missing", map.containsKey(k))
+                assertTrue("$lang/$k blank", map.getValue(k).isNotBlank())
+            }
+            assertTrue("$lang bt_round_picker_sub %1\$d", map.getValue("bt_round_picker_sub").contains("%1\$d"))
+            assertTrue("$lang bt_round_stocks_fmt %1\$d", map.getValue("bt_round_stocks_fmt").contains("%1\$d"))
+            if (lang != "ko" && lang != "en") {
+                assertTrue("$lang bt_round_picker_title translated", map.getValue("bt_round_picker_title") != ko.getValue("bt_round_picker_title"))
+                assertTrue("$lang bt_round_prev translated", map.getValue("bt_round_prev") != ko.getValue("bt_round_prev"))
+                assertTrue("$lang bt_round_next translated", map.getValue("bt_round_next") != ko.getValue("bt_round_next"))
+                assertTrue("$lang bt_round_empty translated", map.getValue("bt_round_empty") != ko.getValue("bt_round_empty"))
             }
         }
     }

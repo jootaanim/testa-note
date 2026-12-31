@@ -109,6 +109,15 @@
     <string name="bt_sub">Bagaimana jika Anda berinvestasi bobot sama (1/N) di penutupan yang direkomendasikan?</string>
     <string name="bt_round_fmt">Putaran %1$d · %2$s %3$s</string>
     <string name="bt_round_chip_fmt">Putaran %1$d · %2$s</string>
+    <string name="bt_round_picker_title">Pilih putaran</string>
+    <string name="bt_round_picker_sub">Total %1$d putaran</string>
+    <string name="bt_round_prev">Putaran sebelumnya</string>
+    <string name="bt_round_next">Putaran berikutnya</string>
+    <string name="bt_round_open_picker">Buka daftar putaran</string>
+    <string name="bt_round_stocks_fmt">%1$d saham</string>
+    <string name="bt_round_latest_badge">Terbaru</string>
+    <string name="bt_round_picker_close">Tutup</string>
+    <string name="bt_round_empty">Tidak ada saham yang memenuhi syarat di putaran ini.</string>
     <string name="bt_basis_rec">Direkomendasikan %1$s %2$s</string>
     <string name="bt_basis_latest">terbaru %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">terbaru %1$s %2$s</string>

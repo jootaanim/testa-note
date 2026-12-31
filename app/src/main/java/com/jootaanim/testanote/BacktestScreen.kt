@@ -6,9 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -40,12 +44,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
@@ -59,7 +65,6 @@ private val STOCK_COLORS = listOf(
 
 private fun stockColor(i: Int): Color = STOCK_COLORS[i % STOCK_COLORS.size]
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BacktestScreen(
     market: Market,
@@ -76,12 +81,13 @@ fun BacktestScreen(
     val context = LocalContext.current
     val res = context.resources
     val spec = AppData.spec(market)
-    // v1.0.5: 시장의 모든 회차(과거 회차 + 최신 회차). 회차 칩으로 골라 본다.
+    // v1.0.7: 시장의 모든 회차(오래된 회차 → 최신 회차). 한 줄 회차 선택 바 + 전체 회차 목록으로 골라 본다.
     val snapshots = spec.snapshots.ifEmpty { listOf(spec.snapshot) }
     var selectedSnapshotId by remember(market) { mutableStateOf<String?>(null) }
-    // 기본 선택은 최신 회차. 최신 회차가 빈 추천(조건 충족 0종목)이면 추천이 있는 마지막 회차로 시작한다.
-    val defaultSnapshot = snapshots.lastOrNull { it.stocks.isNotEmpty() } ?: snapshots.last()
-    val snapshot = snapshots.firstOrNull { it.id == selectedSnapshotId } ?: defaultSnapshot
+    var pickerOpen by remember(market) { mutableStateOf(false) }
+    // v1.0.7: 기본 선택은 항상 가장 최근에 생성한 회차(마지막 round = 최신 asOfDate).
+    val snapshot = snapshots.firstOrNull { it.id == selectedSnapshotId } ?: snapshots.last()
+    val currentIndex = snapshots.indexOfFirst { it.id == snapshot.id }.let { if (it >= 0) it else snapshots.lastIndex }
     val siteName = stringResource(spec.siteNameRes)
 
     var principalText by remember(market) {
@@ -133,6 +139,7 @@ fun BacktestScreen(
         DayTag.MANUAL -> res.getString(R.string.tag_manual)
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -214,33 +221,15 @@ fun BacktestScreen(
                 lineHeight = 19.sp,
             )
             Spacer(Modifier.height(12.dp))
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("bt_round_chip"),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                snapshots.forEach { snap ->
-                    val isSelected = snap.id == snapshot.id
-                    val label = if (snapshots.size == 1) {
-                        res.getString(
-                            R.string.bt_round_fmt,
-                            snap.round,
-                            Fmt.shortDate(snap.recDate),
-                            res.getString(snap.recNoteRes),
-                        )
-                    } else {
-                        res.getString(R.string.bt_round_chip_fmt, snap.round, Fmt.shortDate(snap.recDate))
-                    }
-                    PillChip(
-                        text = label,
-                        selected = isSelected,
-                        onClick = { if (!isSelected) selectedSnapshotId = snap.id },
-                        modifier = Modifier.testTag("bt_round_chip_${snap.id}"),
-                    )
-                }
-            }
+            // v1.0.7: 회차를 여러 줄 칩 대신 항상 한 줄 높이의 선택 바(‹ · 회차/날짜 ▾ · ›)로 고른다.
+            RoundSelectorBar(
+                snapshots = snapshots,
+                snapshot = snapshot,
+                currentIndex = currentIndex,
+                onPrev = { if (currentIndex > 0) selectedSnapshotId = snapshots[currentIndex - 1].id },
+                onNext = { if (currentIndex < snapshots.lastIndex) selectedSnapshotId = snapshots[currentIndex + 1].id },
+                onOpenPicker = { pickerOpen = true },
+            )
             Spacer(Modifier.height(10.dp))
 
             val basisParts = ArrayList<String>()
@@ -261,6 +250,17 @@ fun BacktestScreen(
                 lineHeight = 18.sp,
                 modifier = Modifier.testTag("bt_basis"),
             )
+            if (snapshot.stocks.isEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(R.string.bt_round_empty),
+                    color = c.amberText,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.testTag("bt_round_empty"),
+                )
+            }
 
             Spacer(Modifier.height(12.dp))
             Text(
@@ -302,14 +302,15 @@ fun BacktestScreen(
                         modifier = Modifier.testTag("bt_port_return"),
                     )
                     Spacer(Modifier.height(3.dp))
+                    val portCaption = if (snapshot.stocks.isEmpty()) "—" else res.getString(
+                        R.string.bt_port_caption,
+                        latest?.let { Fmt.shortDate(it.date) } ?: "—",
+                        latest?.let { dayTagText(it.tag) } ?: "—",
+                        moneyText(spec, principal),
+                        snapshot.stocks.size,
+                    )
                     Text(
-                        text = stringResource(
-                            R.string.bt_port_caption,
-                            latest?.let { Fmt.shortDate(it.date) } ?: "—",
-                            latest?.let { dayTagText(it.tag) } ?: "—",
-                            moneyText(spec, principal),
-                            snapshot.stocks.size,
-                        ),
+                        text = portCaption,
                         color = c.sub,
                         fontSize = 12.sp,
                         lineHeight = 17.sp,
@@ -369,6 +370,8 @@ fun BacktestScreen(
             }
         }
 
+        // 충족 종목이 없는 회차(최신 회차 포함)는 종목·차트·일별 카드를 숨기고 빈 회차 안내만 보여 준다.
+        if (snapshot.stocks.isNotEmpty()) {
         // ───── 종목별 현황 ─────
         FinCard {
             Text(
@@ -672,6 +675,7 @@ fun BacktestScreen(
                 }
             }
         }
+        }
 
         // ───── 수동 일별 가격 ─────
         FinCard {
@@ -809,6 +813,287 @@ fun BacktestScreen(
                 lineHeight = 18.sp,
             )
         }
+    }
+    if (pickerOpen) {
+        RoundPickerHost(
+            snapshots = snapshots,
+            snapshot = snapshot,
+            onSelect = { id ->
+                selectedSnapshotId = id
+                pickerOpen = false
+            },
+            onDismiss = { pickerOpen = false },
+        )
+    }
+    }
+}
+
+/**
+ * v1.0.7 — 백테스트 회차 선택 바. 회차가 아무리 누적돼도 항상 한 줄 높이(52dp)로 고정한다.
+ * 왼쪽 `‹` 더 이전(과거) 회차 · 가운데 `N회차 · MM/dd ▾`(누르면 전체 회차 목록) · 오른쪽 `›` 더 최근 회차.
+ */
+@Composable
+private fun RoundSelectorBar(
+    snapshots: List<BacktestSnapshot>,
+    snapshot: BacktestSnapshot,
+    currentIndex: Int,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onOpenPicker: () -> Unit,
+) {
+    val c = finColors
+    val res = LocalContext.current.resources
+    val label = res.getString(R.string.bt_round_chip_fmt, snapshot.round, Fmt.shortDate(snapshot.recDate))
+    val stockText = res.getString(R.string.bt_round_stocks_fmt, snapshot.stocks.size)
+    val isLatest = currentIndex == snapshots.lastIndex
+    val sub = if (isLatest) res.getString(R.string.bt_round_latest_badge) + " · " + stockText else stockText
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .testTag("bt_round_selector"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoundArrowButton(
+            pointsLeft = true,
+            enabled = currentIndex > 0,
+            description = res.getString(R.string.bt_round_prev),
+            onClick = onPrev,
+            modifier = Modifier.testTag("bt_round_prev"),
+        )
+        Spacer(Modifier.width(8.dp))
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(14.dp))
+                .background(c.fill)
+                .clickable(onClick = onOpenPicker)
+                .testTag("bt_round_current")
+                .semantics(mergeDescendants = true) {
+                    contentDescription = res.getString(R.string.bt_round_open_picker)
+                }
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    color = c.text,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = sub,
+                    color = if (isLatest) c.blueDeep else c.sub,
+                    fontSize = 11.5.sp,
+                    fontWeight = if (isLatest) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            Canvas(modifier = Modifier.size(12.dp)) {
+                val s = size.width / 12f
+                val path = Path().apply {
+                    moveTo(2f * s, 4f * s)
+                    lineTo(6f * s, 8.5f * s)
+                    lineTo(10f * s, 4f * s)
+                }
+                drawPath(
+                    path, c.sub,
+                    style = Stroke(width = 1.8f * s, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        RoundArrowButton(
+            pointsLeft = false,
+            enabled = currentIndex < snapshots.lastIndex,
+            description = res.getString(R.string.bt_round_next),
+            onClick = onNext,
+            modifier = Modifier.testTag("bt_round_next"),
+        )
+    }
+}
+
+/** 회차 이동 `‹` / `›` 버튼. */
+@Composable
+private fun RoundArrowButton(
+    pointsLeft: Boolean,
+    enabled: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = finColors
+    val tint = if (enabled) c.text else c.muted.copy(alpha = 0.35f)
+    Box(
+        modifier = modifier
+            .size(52.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.fill)
+            .clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(18.dp)) {
+            val s = size.width / 24f
+            val path = Path().apply {
+                if (pointsLeft) {
+                    moveTo(15f * s, 4f * s)
+                    lineTo(8f * s, 12f * s)
+                    lineTo(15f * s, 20f * s)
+                } else {
+                    moveTo(9f * s, 4f * s)
+                    lineTo(16f * s, 12f * s)
+                    lineTo(9f * s, 20f * s)
+                }
+            }
+            drawPath(
+                path, tint,
+                style = Stroke(width = 3f * s, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+    }
+}
+
+/**
+ * v1.0.7 — 전체 회차 선택 목록(최신 회차가 맨 위).
+ * 바깥 어두운 배경을 누르거나 `닫기`를 누르면 닫히고, 회차 행을 누르면 그 회차로 즉시 전환한다.
+ */
+@Composable
+private fun BoxScope.RoundPickerHost(
+    snapshots: List<BacktestSnapshot>,
+    snapshot: BacktestSnapshot,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val c = finColors
+    val res = LocalContext.current.resources
+    val newestFirst = remember(snapshots) { snapshots.asReversed() }
+    val latestId = snapshots.lastOrNull()?.id
+    Box(modifier = Modifier.matchParentSize().testTag("bt_round_picker_host")) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(Color.Black.copy(alpha = 0.42f))
+                .clickable(onClick = onDismiss)
+                .testTag("bt_round_picker_scrim"),
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .background(c.card)
+                .padding(top = 18.dp)
+                .testTag("bt_round_picker"),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.bt_round_picker_title),
+                        color = c.text,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(R.string.bt_round_picker_sub, snapshots.size),
+                        color = c.sub,
+                        fontSize = 12.5.sp,
+                        modifier = Modifier.testTag("bt_round_picker_sub"),
+                    )
+                }
+                FinButton(
+                    text = stringResource(R.string.bt_round_picker_close),
+                    onClick = onDismiss,
+                    modifier = Modifier.testTag("bt_round_picker_close"),
+                    style = ButtonStyle.SECONDARY,
+                    compact = true,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+                    .padding(horizontal = 12.dp)
+                    .testTag("bt_round_picker_list"),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
+            ) {
+                items(newestFirst, key = { it.id }) { snap ->
+                    val isSelected = snap.id == snapshot.id
+                    val isLatest = snap.id == latestId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (isSelected) c.blueSoft else c.fill)
+                            .clickable { onSelect(snap.id) }
+                            .testTag("bt_round_picker_item_${snap.id}")
+                            .semantics(mergeDescendants = true) {}
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (isSelected) CheckDot() else Spacer(Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = res.getString(
+                                    R.string.bt_round_chip_fmt,
+                                    snap.round,
+                                    Fmt.shortDate(snap.recDate),
+                                ),
+                                color = if (isSelected) c.blueDeep else c.text,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = res.getString(R.string.bt_round_stocks_fmt, snap.stocks.size),
+                                color = c.sub,
+                                fontSize = 12.sp,
+                            )
+                        }
+                        if (isLatest) {
+                            SmallBadge(
+                                text = stringResource(R.string.bt_round_latest_badge),
+                                fg = c.blueDeep,
+                                bg = if (isSelected) c.card else c.blueSoft,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 선택된 회차 행의 파란 체크 원. */
+@Composable
+private fun CheckDot() {
+    val blue = finColors.blue
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val s = size.width / 22f
+        drawCircle(color = blue, radius = 11f * s, center = Offset(11f * s, 11f * s))
+        val path = Path().apply {
+            moveTo(6f * s, 11.4f * s)
+            lineTo(9.6f * s, 15f * s)
+            lineTo(16.2f * s, 7.6f * s)
+        }
+        drawPath(
+            path, Color.White,
+            style = Stroke(width = 2.4f * s, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
     }
 }
 

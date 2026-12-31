@@ -27,7 +27,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.6/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.7/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.6/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.7/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -261,8 +261,9 @@ class ScreenshotRenderTest {
         compose.activityRule.scenario.recreate()
         compose.waitForIdle()
         tap("tab_backtest")
-        tap("bt_round_chip_r1-KR-2026-12-24")
-        runCatching { compose.onNodeWithTag("bt_round_chip").performScrollTo() }
+        tap("bt_round_current")
+        tap("bt_round_picker_item_r1-KR-2026-12-24")
+        runCatching { compose.onNodeWithTag("bt_round_selector").performScrollTo() }
         compose.waitForIdle()
         capture("08_backtest_past_round.png")
 
@@ -285,8 +286,9 @@ class ScreenshotRenderTest {
 
         // 09 v1.0.5 — '갱신' 후: 과거 1회차에 오늘(2026-12-31) 시세가 반영된 모습(상단 요약·회차 칩)
         tap("tab_backtest")
-        tap("bt_round_chip_r1-KR-2026-12-24")
-        runCatching { compose.onNodeWithTag("bt_round_chip").performScrollTo() }
+        tap("bt_round_current")
+        tap("bt_round_picker_item_r1-KR-2026-12-24")
+        runCatching { compose.onNodeWithTag("bt_round_selector").performScrollTo() }
         compose.waitForIdle()
         capture("09_backtest_past_round_today.png")
         // 오늘 시세가 붙은 일별 상세 표까지 보이도록 스크롤
@@ -315,5 +317,20 @@ class ScreenshotRenderTest {
         runCatching { compose.onNodeWithTag("filter_all").performScrollTo() }
         compose.waitForIdle()
         capture("03_count_10.png")
+
+        // v1.0.7 — 백테스트 한 줄 회차 선택 바 + 열린 전체 회차 선택 목록
+        TestaStore(ctx).savePicksFeed(sampleFeed(), 1_700_000_000_000L)
+        TestaStore(ctx).clearLiveQuotes(Market.KR)
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        tap("tab_backtest")
+        // 기본 선택은 가장 최근에 생성한 회차(3회차 · 12/31)
+        runCatching { compose.onNodeWithTag("bt_round_selector").performScrollTo() }
+        compose.waitForIdle()
+        capture("01_bt_single_line.png")
+        tap("bt_round_current")
+        compose.onNodeWithTag("bt_round_picker").fetchSemanticsNode()
+        compose.waitForIdle()
+        capture("02_bt_picker_open.png")
     }
 }

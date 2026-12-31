@@ -109,6 +109,15 @@
     <string name="bt_sub">What if you had invested equal weight (1/N) at the recommended close?</string>
     <string name="bt_round_fmt">Round %1$d · %2$s %3$s</string>
     <string name="bt_round_chip_fmt">Round %1$d · %2$s</string>
+    <string name="bt_round_picker_title">Select round</string>
+    <string name="bt_round_picker_sub">%1$d rounds in total</string>
+    <string name="bt_round_prev">Previous round</string>
+    <string name="bt_round_next">Next round</string>
+    <string name="bt_round_open_picker">Open round list</string>
+    <string name="bt_round_stocks_fmt">%1$d stocks</string>
+    <string name="bt_round_latest_badge">Latest</string>
+    <string name="bt_round_picker_close">Close</string>
+    <string name="bt_round_empty">No stocks met the conditions in this round.</string>
     <string name="bt_basis_rec">Recommended %1$s %2$s</string>
     <string name="bt_basis_latest">latest %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">latest %1$s %2$s</string>
@@ -254,7 +263,7 @@
     <string name="toast_quotes_fail">Couldn\'t load quotes. Keeping existing data.</string>
     <string name="toast_picks_fail">Couldn\'t load the latest picks. Keeping existing data.</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/3083008926</string>
-    <string name="app_version_label" translatable="false">v1.0.6</string>
+    <string name="app_version_label" translatable="false">v1.0.7</string>
     <string name="unit_kr" translatable="false">원</string>
     <string name="unit_jp" translatable="false">円</string>
     <string name="unit_us" translatable="false">$</string>
