@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T16:30:40+09:00",
+  "generatedAt": "2027-01-01T00:09:42+09:00",
   "source": "Yahoo Finance chart API v8 (interval=1d, range=6mo), instrumentType=EQUITY only",
   "rule": "5일>25일>75일선 정배열·세 선 모두 우상향, 종가 5일선 위. 양봉 5일선 회복 + 거래량 1배 이상 + 최근 10거래일 75일선 아래 마감 없음 = PERFECT, 정배열·5일선 위이나 일부 미충족 = NEAR. 손절가=최근 눌림 저점, 목표가=진입가+3×(진입가−손절가).",
   "markets": {
@@ -15,7 +15,7 @@
       "candidatesCount": 89,
       "analyzedCount": 89,
       "qualifiedCount": 10,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
         {
           "ticker": "011200",
@@ -200,7 +200,7 @@
       "candidatesCount": 97,
       "analyzedCount": 96,
       "qualifiedCount": 33,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
         {
           "ticker": "9020",
@@ -717,7 +717,7 @@
     "US": {
       "asOfDate": "2026-12-30",
       "asOfBasis": "prev_close",
-      "session": "pre",
+      "session": "open",
       "status": "ok",
       "stale": false,
       "lastError": null,
@@ -725,7 +725,7 @@
       "candidatesCount": 132,
       "analyzedCount": 130,
       "qualifiedCount": 10,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
         {
           "ticker": "PANW",
@@ -910,7 +910,7 @@
       "candidatesCount": 65,
       "analyzedCount": 64,
       "qualifiedCount": 7,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
         {
           "ticker": "2049",
@@ -1034,7 +1034,7 @@
       ]
     },
     "BR": {
-      "asOfDate": "2026-12-29",
+      "asOfDate": "2026-12-30",
       "asOfBasis": "prev_close",
       "session": "closed",
       "status": "ok",
@@ -1044,562 +1044,545 @@
       "candidatesCount": 67,
       "analyzedCount": 56,
       "qualifiedCount": 0,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": []
     },
     "DE": {
-      "asOfDate": "2026-12-29",
+      "asOfDate": "2026-12-30",
       "asOfBasis": "prev_close",
       "session": "closed",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 50개 중 49개 분석 · 조건 충족 18종목 · 조회 불가 1개 · 직전 확정 종가 기준",
+      "note": "후보 50개 중 49개 분석 · 조건 충족 17종목 · 조회 불가 1개 · 직전 확정 종가 기준",
       "candidatesCount": 50,
       "analyzedCount": 49,
-      "qualifiedCount": 18,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "qualifiedCount": 17,
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
         {
-          "ticker": "SRT3",
-          "name": "Sartorius",
-          "price": 303.8,
-          "changePct": -0.03,
-          "ma5": 302.42,
-          "ma25": 296.87,
-          "ma75": 279.03,
-          "volRatio": 1.15,
+          "ticker": "MUV2",
+          "name": "Munich Re",
+          "price": 600.0,
+          "changePct": 0.27,
+          "ma5": 596.8,
+          "ma25": 583.62,
+          "ma75": 557.0,
+          "volRatio": 1.28,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 283.7,
-          "targetPrice": 364.1,
+          "stopPrice": 567.8,
+          "targetPrice": 696.6,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
         },
         {
-          "ticker": "RAA",
-          "name": "Rational",
-          "price": 636.5,
-          "changePct": 0.47,
-          "ma5": 629.5,
-          "ma25": 624.08,
-          "ma75": 608.97,
-          "volRatio": 0.71,
+          "ticker": "BAYN",
+          "name": "Bayer",
+          "price": 55.74,
+          "changePct": 0.65,
+          "ma5": 55.67,
+          "ma25": 54.4,
+          "ma75": 50.91,
+          "volRatio": 1.08,
           "match": "NEAR",
-          "weakVolume": true,
-          "below75": true,
-          "notConfirmed": true,
-          "stopPrice": 598.0,
-          "targetPrice": 752.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.71배로 약세, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "QIA",
-          "name": "Qiagen",
-          "price": 45.71,
-          "changePct": 0.18,
-          "ma5": 45.57,
-          "ma25": 45.31,
-          "ma75": 43.14,
-          "volRatio": 0.62,
-          "match": "NEAR",
-          "weakVolume": true,
+          "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 45.22,
-          "targetPrice": 47.18,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.62배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "MUV2",
-          "name": "Munich Re",
-          "price": 598.4,
-          "changePct": -0.23,
-          "ma5": 593.0,
-          "ma25": 582.91,
-          "ma75": 555.81,
-          "volRatio": 0.57,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 567.8,
-          "targetPrice": 690.2,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.57배로 약세, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "SHL",
-          "name": "Siemens Healthineers",
-          "price": 46.08,
-          "changePct": -0.48,
-          "ma5": 45.74,
-          "ma25": 44.13,
-          "ma75": 41.92,
-          "volRatio": 0.56,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 43.28,
-          "targetPrice": 54.48,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.56배로 약세, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "SY1",
-          "name": "Symrise",
-          "price": 99.34,
-          "changePct": -0.12,
-          "ma5": 98.83,
-          "ma25": 98.0,
-          "ma75": 95.71,
-          "volRatio": 0.53,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 96.3,
-          "targetPrice": 108.46,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.53배로 약세, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "CON",
-          "name": "Continental",
-          "price": 78.18,
-          "changePct": -0.36,
-          "ma5": 77.89,
-          "ma25": 74.04,
-          "ma75": 71.03,
-          "volRatio": 0.52,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 74.42,
-          "targetPrice": 89.46,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.52배로 약세, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "EOAN",
-          "name": "E.ON",
-          "price": 19.34,
-          "changePct": -0.18,
-          "ma5": 19.16,
-          "ma25": 19.04,
-          "ma75": 18.34,
-          "volRatio": 0.51,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 18.51,
-          "targetPrice": 21.83,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.51배로 약세, 오늘 캔들이 양봉이 아님"
+          "stopPrice": 53.48,
+          "targetPrice": 62.52,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
         },
         {
           "ticker": "ALV",
           "name": "Allianz",
-          "price": 485.5,
-          "changePct": -0.1,
-          "ma5": 479.3,
-          "ma25": 464.72,
-          "ma75": 447.1,
-          "volRatio": 0.49,
+          "price": 486.4,
+          "changePct": 0.19,
+          "ma5": 483.12,
+          "ma25": 465.9,
+          "ma75": 447.66,
+          "volRatio": 1.06,
           "match": "NEAR",
-          "weakVolume": true,
+          "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
           "stopPrice": 447.2,
-          "targetPrice": 600.4,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.49배로 약세, 오늘 캔들이 양봉이 아님"
+          "targetPrice": 604.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
         },
         {
-          "ticker": "TEG",
-          "name": "TAG Immobilien",
-          "price": 12.45,
-          "changePct": -0.64,
-          "ma5": 12.26,
-          "ma25": 12.01,
-          "ma75": 11.42,
-          "volRatio": 0.48,
+          "ticker": "SY1",
+          "name": "Symrise",
+          "price": 100.1,
+          "changePct": 0.77,
+          "ma5": 99.36,
+          "ma25": 98.21,
+          "ma75": 95.87,
+          "volRatio": 1.05,
           "match": "NEAR",
-          "weakVolume": true,
+          "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 11.71,
-          "targetPrice": 14.67,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.48배로 약세, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "AIR",
-          "name": "Airbus",
-          "price": 209.05,
-          "changePct": -0.21,
-          "ma5": 208.72,
-          "ma25": 199.84,
-          "ma75": 196.64,
-          "volRatio": 0.48,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": true,
-          "notConfirmed": true,
-          "stopPrice": 193.1,
-          "targetPrice": 256.9,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.48배로 약세, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "DTE",
-          "name": "Deutsche Telekom",
-          "price": 29.36,
-          "changePct": 0.41,
-          "ma5": 29.02,
-          "ma25": 27.51,
-          "ma75": 26.74,
-          "volRatio": 0.46,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 26.87,
-          "targetPrice": 36.83,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.46배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "stopPrice": 96.3,
+          "targetPrice": 111.5,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
         },
         {
           "ticker": "RWE",
           "name": "RWE",
-          "price": 60.8,
+          "price": 60.6,
           "changePct": -0.33,
-          "ma5": 60.3,
-          "ma25": 59.0,
-          "ma75": 58.55,
-          "volRatio": 0.46,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": true,
-          "notConfirmed": true,
-          "stopPrice": 57.68,
-          "targetPrice": 70.16,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.46배로 약세, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "MRK",
-          "name": "Merck KGaA",
-          "price": 154.8,
-          "changePct": -1.05,
-          "ma5": 154.01,
-          "ma25": 153.28,
-          "ma75": 145.78,
-          "volRatio": 0.46,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 148.95,
-          "targetPrice": 172.35,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.46배로 약세, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "G1A",
-          "name": "GEA Group",
-          "price": 72.2,
-          "changePct": -0.69,
-          "ma5": 71.94,
-          "ma25": 70.64,
-          "ma75": 69.0,
-          "volRatio": 0.42,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 69.2,
-          "targetPrice": 81.2,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.42배로 약세, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "DTG",
-          "name": "Daimler Truck",
-          "price": 47.95,
-          "changePct": 0.1,
-          "ma5": 47.54,
-          "ma25": 44.54,
-          "ma75": 42.61,
-          "volRatio": 0.33,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 43.01,
-          "targetPrice": 62.77,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.33배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "P911",
-          "name": "Porsche AG",
-          "price": 47.52,
-          "changePct": 0.38,
-          "ma5": 47.32,
-          "ma25": 45.6,
-          "ma75": 44.65,
-          "volRatio": 0.24,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 44.61,
-          "targetPrice": 56.25,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.24배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "LEG",
-          "name": "LEG Immobilien",
-          "price": 58.05,
-          "changePct": 0.09,
-          "ma5": 57.33,
-          "ma25": 55.03,
-          "ma75": 49.89,
-          "volRatio": 0.14,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 55.6,
-          "targetPrice": 65.4,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.14배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        }
-      ]
-    },
-    "FR": {
-      "asOfDate": "2026-12-29",
-      "asOfBasis": "prev_close",
-      "session": "pre",
-      "status": "ok",
-      "stale": false,
-      "lastError": null,
-      "note": "후보 46개 중 45개 분석 · 조건 충족 12종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "candidatesCount": 46,
-      "analyzedCount": 45,
-      "qualifiedCount": 12,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
-      "picks": [
-        {
-          "ticker": "SCR",
-          "name": "SCOR",
-          "price": 39.64,
-          "changePct": 0.41,
-          "ma5": 39.28,
-          "ma25": 37.36,
-          "ma75": 34.8,
-          "volRatio": 1.46,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 36.92,
-          "targetPrice": 47.8,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "ERF",
-          "name": "Eurofins Scientific",
-          "price": 94.4,
-          "changePct": 0.08,
-          "ma5": 94.12,
-          "ma25": 90.7,
-          "ma75": 84.58,
-          "volRatio": 1.37,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 89.9,
-          "targetPrice": 107.9,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "ENGI",
-          "name": "Engie",
-          "price": 26.56,
-          "changePct": -0.75,
-          "ma5": 26.54,
-          "ma25": 25.93,
-          "ma75": 24.4,
-          "volRatio": 1.2,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 25.66,
-          "targetPrice": 29.26,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "SAF",
-          "name": "Safran",
-          "price": 331.2,
-          "changePct": 0.12,
-          "ma5": 329.14,
-          "ma25": 313.52,
-          "ma75": 311.63,
-          "volRatio": 1.1,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": true,
-          "notConfirmed": true,
-          "stopPrice": 306.4,
-          "targetPrice": 405.6,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 최근 10거래일 내 75일선 아래 마감 이력, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "CAP",
-          "name": "Capgemini",
-          "price": 130.8,
-          "changePct": 0.58,
-          "ma5": 129.4,
-          "ma25": 125.0,
-          "ma75": 119.76,
-          "volRatio": 1.07,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 119.05,
-          "targetPrice": 166.05,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "SAN",
-          "name": "Sanofi",
-          "price": 100.5,
-          "changePct": -0.18,
-          "ma5": 100.39,
-          "ma25": 98.69,
-          "ma75": 84.21,
+          "ma5": 60.56,
+          "ma25": 59.14,
+          "ma75": 58.59,
           "volRatio": 1.01,
           "match": "NEAR",
           "weakVolume": false,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 57.68,
+          "targetPrice": 69.36,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "QIA",
+          "name": "Qiagen",
+          "price": 45.6,
+          "changePct": -0.24,
+          "ma5": 45.59,
+          "ma25": 45.33,
+          "ma75": 43.26,
+          "volRatio": 1.0,
+          "match": "NEAR",
+          "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 95.84,
-          "targetPrice": 114.48,
+          "stopPrice": 45.25,
+          "targetPrice": 46.65,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
         },
         {
-          "ticker": "DSY",
-          "name": "Dassault Systèmes",
-          "price": 23.82,
-          "changePct": 0.72,
-          "ma5": 23.55,
-          "ma25": 23.05,
-          "ma75": 23.05,
-          "volRatio": 0.94,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": true,
-          "notConfirmed": true,
-          "stopPrice": 22.48,
-          "targetPrice": 27.84,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.94배로 1배 미만, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "ORA",
-          "name": "Orange",
-          "price": 17.24,
-          "changePct": 0.15,
-          "ma5": 17.2,
-          "ma25": 16.02,
-          "ma75": 15.08,
-          "volRatio": 0.86,
+          "ticker": "EOAN",
+          "name": "E.ON",
+          "price": 19.39,
+          "changePct": 0.21,
+          "ma5": 19.28,
+          "ma25": 19.07,
+          "ma75": 18.37,
+          "volRatio": 0.99,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 16.2,
-          "targetPrice": 20.36,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.86배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "stopPrice": 18.51,
+          "targetPrice": 22.03,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.99배로 1배 미만, 오늘 캔들이 양봉이 아님"
         },
         {
-          "ticker": "CS",
-          "name": "AXA",
-          "price": 48.96,
-          "changePct": 0.12,
-          "ma5": 48.63,
-          "ma25": 46.82,
-          "ma75": 44.75,
+          "ticker": "LHA",
+          "name": "Lufthansa",
+          "price": 8.98,
+          "changePct": 1.2,
+          "ma5": 8.88,
+          "ma25": 8.83,
+          "ma75": 8.13,
+          "volRatio": 0.89,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 8.7,
+          "targetPrice": 9.82,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.89배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "SHL",
+          "name": "Siemens Healthineers",
+          "price": 46.31,
+          "changePct": 0.5,
+          "ma5": 46.0,
+          "ma25": 44.26,
+          "ma75": 42.02,
+          "volRatio": 0.87,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 43.28,
+          "targetPrice": 55.4,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.87배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "CON",
+          "name": "Continental",
+          "price": 78.9,
+          "changePct": 0.92,
+          "ma5": 78.36,
+          "ma25": 74.36,
+          "ma75": 71.15,
           "volRatio": 0.83,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 45.7,
-          "targetPrice": 58.74,
+          "stopPrice": 74.42,
+          "targetPrice": 92.34,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.83배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
         },
         {
-          "ticker": "PUB",
-          "name": "Publicis Groupe",
-          "price": 105.35,
-          "changePct": -0.19,
-          "ma5": 105.14,
-          "ma25": 104.03,
-          "ma75": 101.14,
+          "ticker": "SRT3",
+          "name": "Sartorius",
+          "price": 304.3,
+          "changePct": 0.16,
+          "ma5": 303.16,
+          "ma25": 297.29,
+          "ma75": 280.05,
           "volRatio": 0.82,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 99.96,
-          "targetPrice": 121.52,
+          "stopPrice": 283.7,
+          "targetPrice": 366.1,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.82배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "MRK",
+          "name": "Merck KGaA",
+          "price": 154.95,
+          "changePct": 0.1,
+          "ma5": 154.55,
+          "ma25": 153.5,
+          "ma75": 146.11,
+          "volRatio": 0.82,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 148.95,
+          "targetPrice": 172.95,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.82배로 1배 미만, 오늘 캔들이 양봉이 아님"
         },
         {
-          "ticker": "AM",
-          "name": "Dassault Aviation",
-          "price": 372.4,
-          "changePct": 0.27,
-          "ma5": 370.52,
-          "ma25": 339.18,
-          "ma75": 310.26,
-          "volRatio": 0.79,
+          "ticker": "LEG",
+          "name": "LEG Immobilien",
+          "price": 57.8,
+          "changePct": -0.43,
+          "ma5": 57.7,
+          "ma25": 55.33,
+          "ma75": 50.04,
+          "volRatio": 0.81,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 55.6,
+          "targetPrice": 64.4,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.81배로 1배 미만, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "EVT",
+          "name": "Evotec",
+          "price": 3.14,
+          "changePct": 0.38,
+          "ma5": 3.06,
+          "ma25": 2.85,
+          "ma75": 2.84,
+          "volRatio": 0.75,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 2.76,
+          "targetPrice": 4.28,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.75배로 약세, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "DTE",
+          "name": "Deutsche Telekom",
+          "price": 29.37,
+          "changePct": 0.03,
+          "ma5": 29.2,
+          "ma25": 27.63,
+          "ma75": 26.74,
+          "volRatio": 0.74,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 344.2,
-          "targetPrice": 457.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.79배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "stopPrice": 26.87,
+          "targetPrice": 36.87,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.74배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
         },
         {
-          "ticker": "HO",
-          "name": "Thales",
-          "price": 286.9,
-          "changePct": 0.24,
-          "ma5": 283.94,
-          "ma25": 261.81,
-          "ma75": 239.97,
+          "ticker": "P911",
+          "name": "Porsche AG",
+          "price": 47.99,
+          "changePct": 0.99,
+          "ma5": 47.69,
+          "ma25": 45.8,
+          "ma75": 44.69,
+          "volRatio": 0.6,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 44.61,
+          "targetPrice": 58.13,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.60배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "DTG",
+          "name": "Daimler Truck",
+          "price": 48.18,
+          "changePct": 0.48,
+          "ma5": 47.9,
+          "ma25": 44.82,
+          "ma75": 42.66,
+          "volRatio": 0.5,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 43.01,
+          "targetPrice": 63.69,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.50배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        }
+      ]
+    },
+    "FR": {
+      "asOfDate": "2026-12-30",
+      "asOfBasis": "prev_close",
+      "session": "open",
+      "status": "ok",
+      "stale": false,
+      "lastError": null,
+      "note": "후보 46개 중 45개 분석 · 조건 충족 9종목 · 조회 불가 1개 · 직전 확정 종가 기준",
+      "candidatesCount": 46,
+      "analyzedCount": 45,
+      "qualifiedCount": 9,
+      "updatedAt": "2027-01-01T00:09:42+09:00",
+      "picks": [
+        {
+          "ticker": "ERF",
+          "name": "Eurofins Scientific",
+          "price": 94.62,
+          "changePct": 0.23,
+          "ma5": 94.32,
+          "ma25": 91.02,
+          "ma75": 84.86,
+          "volRatio": 1.2,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 90.1,
+          "targetPrice": 108.18,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "DSY",
+          "name": "Dassault Systèmes",
+          "price": 23.97,
+          "changePct": 0.63,
+          "ma5": 23.67,
+          "ma25": 23.12,
+          "ma75": 23.09,
+          "volRatio": 1.12,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 22.48,
+          "targetPrice": 28.44,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 최근 10거래일 내 75일선 아래 마감 이력, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "CAP",
+          "name": "Capgemini",
+          "price": 131.8,
+          "changePct": 0.76,
+          "ma5": 130.27,
+          "ma25": 125.48,
+          "ma75": 120.07,
+          "volRatio": 0.99,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 119.05,
+          "targetPrice": 170.05,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.99배로 1배 미만, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "PUB",
+          "name": "Publicis Groupe",
+          "price": 105.65,
+          "changePct": 0.28,
+          "ma5": 105.43,
+          "ma25": 104.2,
+          "ma75": 101.23,
+          "volRatio": 0.94,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 99.96,
+          "targetPrice": 122.72,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.94배로 1배 미만, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "AM",
+          "name": "Dassault Aviation",
+          "price": 372.8,
+          "changePct": 0.11,
+          "ma5": 371.96,
+          "ma25": 342.14,
+          "ma75": 311.37,
+          "volRatio": 0.9,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 344.2,
+          "targetPrice": 458.6,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.90배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "SAF",
+          "name": "Safran",
+          "price": 330.7,
+          "changePct": -0.15,
+          "ma5": 330.56,
+          "ma25": 314.78,
+          "ma75": 311.75,
+          "volRatio": 0.86,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 306.4,
+          "targetPrice": 403.6,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.86배로 1배 미만, 최근 10거래일 내 75일선 아래 마감 이력, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "CS",
+          "name": "AXA",
+          "price": 49.08,
+          "changePct": 0.25,
+          "ma5": 48.83,
+          "ma25": 46.97,
+          "ma75": 44.82,
           "volRatio": 0.73,
           "match": "NEAR",
           "weakVolume": true,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 261.1,
-          "targetPrice": 364.3,
+          "stopPrice": 45.7,
+          "targetPrice": 59.22,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.73배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "ORA",
+          "name": "Orange",
+          "price": 17.27,
+          "changePct": 0.23,
+          "ma5": 17.24,
+          "ma25": 16.1,
+          "ma75": 15.1,
+          "volRatio": 0.67,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 16.4,
+          "targetPrice": 19.88,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.67배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "HO",
+          "name": "Thales",
+          "price": 288.1,
+          "changePct": 0.42,
+          "ma5": 285.5,
+          "ma25": 264.15,
+          "ma75": 240.61,
+          "volRatio": 0.61,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 261.1,
+          "targetPrice": 369.1,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.61배로 약세, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
         }
       ]
     },
     "ES": {
       "asOfDate": "2026-12-30",
       "asOfBasis": "prev_close",
-      "session": "pre",
+      "session": "open",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 36개 중 2개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음 · 최신 거래일 이전 종목 33개 제외 · 조회 불가 1개 · 직전 확정 종가 기준",
+      "note": "후보 36개 중 35개 분석 · 조건 충족 12종목 · 조회 불가 1개 · 직전 확정 종가 기준",
       "candidatesCount": 36,
-      "analyzedCount": 2,
-      "qualifiedCount": 1,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "analyzedCount": 35,
+      "qualifiedCount": 12,
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
+        {
+          "ticker": "IAG",
+          "name": "IAG",
+          "price": 5.55,
+          "changePct": 1.5,
+          "ma5": 5.51,
+          "ma25": 5.45,
+          "ma75": 5.21,
+          "volRatio": 1.48,
+          "match": "PERFECT",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": false,
+          "stopPrice": 5.4,
+          "targetPrice": 6.0,
+          "reason": "5·25·75 정배열·세 선 우상향 / 양봉으로 5일선 회복(전일 5일선 아래→종가 위) / 거래량 1.48배 / 최근 10거래일 75일선 아래 마감 없음"
+        },
+        {
+          "ticker": "RED",
+          "name": "Redeia",
+          "price": 17.01,
+          "changePct": 0.47,
+          "ma5": 16.97,
+          "ma25": 16.95,
+          "ma75": 15.82,
+          "volRatio": 1.28,
+          "match": "PERFECT",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": false,
+          "stopPrice": 16.74,
+          "targetPrice": 17.82,
+          "reason": "5·25·75 정배열·세 선 우상향 / 양봉으로 5일선 회복(전일 5일선 아래→종가 위) / 거래량 1.28배 / 최근 10거래일 75일선 아래 마감 없음"
+        },
+        {
+          "ticker": "FCC",
+          "name": "FCC",
+          "price": 11.18,
+          "changePct": 1.08,
+          "ma5": 11.06,
+          "ma25": 10.88,
+          "ma75": 10.64,
+          "volRatio": 2.05,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": true,
+          "notConfirmed": true,
+          "stopPrice": 10.44,
+          "targetPrice": 13.4,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 최근 10거래일 내 75일선 아래 마감 이력, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
         {
           "ticker": "OHLA",
           "name": "OHLA",
@@ -1616,6 +1599,142 @@
           "stopPrice": 3.81,
           "targetPrice": 4.89,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "FAE",
+          "name": "Faes Farma",
+          "price": 5.05,
+          "changePct": 0.0,
+          "ma5": 5.02,
+          "ma25": 4.98,
+          "ma75": 4.85,
+          "volRatio": 1.13,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 4.82,
+          "targetPrice": 5.74,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "CIE",
+          "name": "CIE Automotive",
+          "price": 30.7,
+          "changePct": 0.0,
+          "ma5": 30.54,
+          "ma25": 28.94,
+          "ma75": 26.84,
+          "volRatio": 1.1,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 28.2,
+          "targetPrice": 38.2,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "IDR",
+          "name": "Indra Sistemas",
+          "price": 72.62,
+          "changePct": 0.3,
+          "ma5": 71.75,
+          "ma25": 65.97,
+          "ma75": 61.89,
+          "volRatio": 1.06,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 65.76,
+          "targetPrice": 93.2,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "CLNX",
+          "name": "Cellnex",
+          "price": 27.24,
+          "changePct": 0.96,
+          "ma5": 26.94,
+          "ma25": 26.08,
+          "ma75": 25.4,
+          "volRatio": 1.02,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 26.04,
+          "targetPrice": 30.84,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "ITX",
+          "name": "Inditex",
+          "price": 59.7,
+          "changePct": -0.17,
+          "ma5": 59.69,
+          "ma25": 58.94,
+          "ma75": 56.95,
+          "volRatio": 1.0,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 57.3,
+          "targetPrice": 66.9,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "TEF",
+          "name": "Telefónica",
+          "price": 3.76,
+          "changePct": 0.56,
+          "ma5": 3.74,
+          "ma25": 3.53,
+          "ma75": 3.44,
+          "volRatio": 0.99,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 3.51,
+          "targetPrice": 4.51,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.99배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "GEST",
+          "name": "Gestamp Automoción",
+          "price": 3.3,
+          "changePct": -0.9,
+          "ma5": 3.29,
+          "ma25": 3.12,
+          "ma75": 2.99,
+          "volRatio": 0.96,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 3.04,
+          "targetPrice": 4.08,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.96배로 1배 미만, 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "TRE",
+          "name": "Técnicas Reunidas",
+          "price": 36.36,
+          "changePct": 0.0,
+          "ma5": 36.16,
+          "ma25": 33.3,
+          "ma75": 29.69,
+          "volRatio": 0.71,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 32.08,
+          "targetPrice": 49.2,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.71배로 약세, 오늘 캔들이 양봉이 아님"
         }
       ]
     },
@@ -1630,7 +1749,7 @@
       "candidatesCount": 58,
       "analyzedCount": 58,
       "qualifiedCount": 2,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
         {
           "ticker": "ACES",
@@ -1669,33 +1788,50 @@
       ]
     },
     "VN": {
-      "asOfDate": "2026-12-30",
-      "asOfBasis": "prev_close",
-      "session": "open",
+      "asOfDate": "2026-12-31",
+      "asOfBasis": "today_close",
+      "session": "closed",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 63개 중 56개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 직전 확정 종가 기준",
+      "note": "후보 63개 중 56개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 당일 종가 반영",
       "candidatesCount": 63,
       "analyzedCount": 56,
-      "qualifiedCount": 1,
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "qualifiedCount": 2,
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "picks": [
         {
           "ticker": "VJC",
           "name": "Vietjet Aviation",
-          "price": 148000.0,
-          "changePct": 2.85,
-          "ma5": 142680.0,
-          "ma25": 136200.0,
-          "ma75": 133748.0,
+          "price": 158000.0,
+          "changePct": 6.76,
+          "ma5": 146380.0,
+          "ma25": 137156.0,
+          "ma75": 134164.0,
+          "volRatio": 4.52,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 132000.0,
+          "targetPrice": 236000.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+        },
+        {
+          "ticker": "VIC",
+          "name": "Vingroup",
+          "price": 246800.0,
+          "changePct": 0.73,
+          "ma5": 243320.0,
+          "ma25": 240952.0,
+          "ma75": 236060.0,
           "volRatio": 0.92,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 131900.0,
-          "targetPrice": 196300.0,
+          "stopPrice": 236000.0,
+          "targetPrice": 279200.0,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.92배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
         }
       ]
@@ -1708,7 +1844,7 @@
       "asOfDate": "2026-12-31",
       "source": "scan",
       "note": "후보 65개 중 64개 분석 · 조건 충족 7종목 · 조회 불가 1개 · 당일 종가 반영",
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "candidatesCount": 65,
       "qualifiedCount": 7,
       "picks": [
@@ -1794,12 +1930,48 @@
       "round": 4
     },
     {
+      "id": "scan-VN-2026-12-31",
+      "market": "VN",
+      "asOfDate": "2026-12-31",
+      "source": "scan",
+      "note": "후보 63개 중 56개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 당일 종가 반영",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
+      "candidatesCount": 63,
+      "qualifiedCount": 2,
+      "picks": [
+        {
+          "ticker": "VJC",
+          "name": "Vietjet Aviation",
+          "price": 158000.0,
+          "stopPrice": 132000.0,
+          "targetPrice": 236000.0,
+          "changePct": 6.76,
+          "volRatio": 4.52,
+          "ma5": 146380.0,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "VIC",
+          "name": "Vingroup",
+          "price": 246800.0,
+          "stopPrice": 236000.0,
+          "targetPrice": 279200.0,
+          "changePct": 0.73,
+          "volRatio": 0.92,
+          "ma5": 243320.0,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 5
+    },
+    {
       "id": "scan-KR-2026-12-30",
       "market": "KR",
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 89개 중 89개 분석 · 조건 충족 10종목 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "candidatesCount": 89,
       "qualifiedCount": 10,
       "picks": [
@@ -1923,7 +2095,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 97개 중 96개 분석 · 조건 충족 33종목 중 상위 30종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "candidatesCount": 97,
       "qualifiedCount": 33,
       "picks": [
@@ -2267,7 +2439,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 132개 중 130개 분석 · 조건 충족 10종목 · 조회 불가 2개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "candidatesCount": 132,
       "qualifiedCount": 10,
       "picks": [
@@ -2452,15 +2624,362 @@
       "round": 3
     },
     {
+      "id": "scan-DE-2026-12-30",
+      "market": "DE",
+      "asOfDate": "2026-12-30",
+      "source": "scan",
+      "note": "후보 50개 중 49개 분석 · 조건 충족 17종목 · 조회 불가 1개 · 직전 확정 종가 기준",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
+      "candidatesCount": 50,
+      "qualifiedCount": 17,
+      "picks": [
+        {
+          "ticker": "MUV2",
+          "name": "Munich Re",
+          "price": 600.0,
+          "stopPrice": 567.8,
+          "targetPrice": 696.6,
+          "changePct": 0.27,
+          "volRatio": 1.28,
+          "ma5": 596.8,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "BAYN",
+          "name": "Bayer",
+          "price": 55.74,
+          "stopPrice": 53.48,
+          "targetPrice": 62.52,
+          "changePct": 0.65,
+          "volRatio": 1.08,
+          "ma5": 55.67,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "ALV",
+          "name": "Allianz",
+          "price": 486.4,
+          "stopPrice": 447.2,
+          "targetPrice": 604.0,
+          "changePct": 0.19,
+          "volRatio": 1.06,
+          "ma5": 483.12,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "SY1",
+          "name": "Symrise",
+          "price": 100.1,
+          "stopPrice": 96.3,
+          "targetPrice": 111.5,
+          "changePct": 0.77,
+          "volRatio": 1.05,
+          "ma5": 99.36,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "RWE",
+          "name": "RWE",
+          "price": 60.6,
+          "stopPrice": 57.68,
+          "targetPrice": 69.36,
+          "changePct": -0.33,
+          "volRatio": 1.01,
+          "ma5": 60.56,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "QIA",
+          "name": "Qiagen",
+          "price": 45.6,
+          "stopPrice": 45.25,
+          "targetPrice": 46.65,
+          "changePct": -0.24,
+          "volRatio": 1.0,
+          "ma5": 45.59,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "EOAN",
+          "name": "E.ON",
+          "price": 19.39,
+          "stopPrice": 18.51,
+          "targetPrice": 22.03,
+          "changePct": 0.21,
+          "volRatio": 0.99,
+          "ma5": 19.28,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "LHA",
+          "name": "Lufthansa",
+          "price": 8.98,
+          "stopPrice": 8.7,
+          "targetPrice": 9.82,
+          "changePct": 1.2,
+          "volRatio": 0.89,
+          "ma5": 8.88,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "SHL",
+          "name": "Siemens Healthineers",
+          "price": 46.31,
+          "stopPrice": 43.28,
+          "targetPrice": 55.4,
+          "changePct": 0.5,
+          "volRatio": 0.87,
+          "ma5": 46.0,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "CON",
+          "name": "Continental",
+          "price": 78.9,
+          "stopPrice": 74.42,
+          "targetPrice": 92.34,
+          "changePct": 0.92,
+          "volRatio": 0.83,
+          "ma5": 78.36,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "SRT3",
+          "name": "Sartorius",
+          "price": 304.3,
+          "stopPrice": 283.7,
+          "targetPrice": 366.1,
+          "changePct": 0.16,
+          "volRatio": 0.82,
+          "ma5": 303.16,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "MRK",
+          "name": "Merck KGaA",
+          "price": 154.95,
+          "stopPrice": 148.95,
+          "targetPrice": 172.95,
+          "changePct": 0.1,
+          "volRatio": 0.82,
+          "ma5": 154.55,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "LEG",
+          "name": "LEG Immobilien",
+          "price": 57.8,
+          "stopPrice": 55.6,
+          "targetPrice": 64.4,
+          "changePct": -0.43,
+          "volRatio": 0.81,
+          "ma5": 57.7,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "EVT",
+          "name": "Evotec",
+          "price": 3.14,
+          "stopPrice": 2.76,
+          "targetPrice": 4.28,
+          "changePct": 0.38,
+          "volRatio": 0.75,
+          "ma5": 3.06,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "DTE",
+          "name": "Deutsche Telekom",
+          "price": 29.37,
+          "stopPrice": 26.87,
+          "targetPrice": 36.87,
+          "changePct": 0.03,
+          "volRatio": 0.74,
+          "ma5": 29.2,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "P911",
+          "name": "Porsche AG",
+          "price": 47.99,
+          "stopPrice": 44.61,
+          "targetPrice": 58.13,
+          "changePct": 0.99,
+          "volRatio": 0.6,
+          "ma5": 47.69,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "DTG",
+          "name": "Daimler Truck",
+          "price": 48.18,
+          "stopPrice": 43.01,
+          "targetPrice": 63.69,
+          "changePct": 0.48,
+          "volRatio": 0.5,
+          "ma5": 47.9,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 5
+    },
+    {
+      "id": "scan-FR-2026-12-30",
+      "market": "FR",
+      "asOfDate": "2026-12-30",
+      "source": "scan",
+      "note": "후보 46개 중 45개 분석 · 조건 충족 9종목 · 조회 불가 1개 · 직전 확정 종가 기준",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
+      "candidatesCount": 46,
+      "qualifiedCount": 9,
+      "picks": [
+        {
+          "ticker": "ERF",
+          "name": "Eurofins Scientific",
+          "price": 94.62,
+          "stopPrice": 90.1,
+          "targetPrice": 108.18,
+          "changePct": 0.23,
+          "volRatio": 1.2,
+          "ma5": 94.32,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "DSY",
+          "name": "Dassault Systèmes",
+          "price": 23.97,
+          "stopPrice": 22.48,
+          "targetPrice": 28.44,
+          "changePct": 0.63,
+          "volRatio": 1.12,
+          "ma5": 23.67,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "CAP",
+          "name": "Capgemini",
+          "price": 131.8,
+          "stopPrice": 119.05,
+          "targetPrice": 170.05,
+          "changePct": 0.76,
+          "volRatio": 0.99,
+          "ma5": 130.27,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "PUB",
+          "name": "Publicis Groupe",
+          "price": 105.65,
+          "stopPrice": 99.96,
+          "targetPrice": 122.72,
+          "changePct": 0.28,
+          "volRatio": 0.94,
+          "ma5": 105.43,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "AM",
+          "name": "Dassault Aviation",
+          "price": 372.8,
+          "stopPrice": 344.2,
+          "targetPrice": 458.6,
+          "changePct": 0.11,
+          "volRatio": 0.9,
+          "ma5": 371.96,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "SAF",
+          "name": "Safran",
+          "price": 330.7,
+          "stopPrice": 306.4,
+          "targetPrice": 403.6,
+          "changePct": -0.15,
+          "volRatio": 0.86,
+          "ma5": 330.56,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "CS",
+          "name": "AXA",
+          "price": 49.08,
+          "stopPrice": 45.7,
+          "targetPrice": 59.22,
+          "changePct": 0.25,
+          "volRatio": 0.73,
+          "ma5": 48.83,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "ORA",
+          "name": "Orange",
+          "price": 17.27,
+          "stopPrice": 16.4,
+          "targetPrice": 19.88,
+          "changePct": 0.23,
+          "volRatio": 0.67,
+          "ma5": 17.24,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "HO",
+          "name": "Thales",
+          "price": 288.1,
+          "stopPrice": 261.1,
+          "targetPrice": 369.1,
+          "changePct": 0.42,
+          "volRatio": 0.61,
+          "ma5": 285.5,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 5
+    },
+    {
       "id": "scan-ES-2026-12-30",
       "market": "ES",
       "asOfDate": "2026-12-30",
       "source": "scan",
-      "note": "후보 36개 중 2개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음 · 최신 거래일 이전 종목 33개 제외 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "note": "후보 36개 중 35개 분석 · 조건 충족 12종목 · 조회 불가 1개 · 직전 확정 종가 기준",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "candidatesCount": 36,
-      "qualifiedCount": 1,
+      "qualifiedCount": 12,
       "picks": [
+        {
+          "ticker": "IAG",
+          "name": "IAG",
+          "price": 5.55,
+          "stopPrice": 5.4,
+          "targetPrice": 6.0,
+          "changePct": 1.5,
+          "volRatio": 1.48,
+          "ma5": 5.51,
+          "match": "PERFECT"
+        },
+        {
+          "ticker": "RED",
+          "name": "Redeia",
+          "price": 17.01,
+          "stopPrice": 16.74,
+          "targetPrice": 17.82,
+          "changePct": 0.47,
+          "volRatio": 1.28,
+          "ma5": 16.97,
+          "match": "PERFECT"
+        },
+        {
+          "ticker": "FCC",
+          "name": "FCC",
+          "price": 11.18,
+          "stopPrice": 10.44,
+          "targetPrice": 13.4,
+          "changePct": 1.08,
+          "volRatio": 2.05,
+          "ma5": 11.06,
+          "match": "NEAR"
+        },
         {
           "ticker": "OHLA",
           "name": "OHLA",
@@ -2470,6 +2989,94 @@
           "changePct": 0.49,
           "volRatio": 1.49,
           "ma5": 4.03,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "FAE",
+          "name": "Faes Farma",
+          "price": 5.05,
+          "stopPrice": 4.82,
+          "targetPrice": 5.74,
+          "changePct": 0.0,
+          "volRatio": 1.13,
+          "ma5": 5.02,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "CIE",
+          "name": "CIE Automotive",
+          "price": 30.7,
+          "stopPrice": 28.2,
+          "targetPrice": 38.2,
+          "changePct": 0.0,
+          "volRatio": 1.1,
+          "ma5": 30.54,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "IDR",
+          "name": "Indra Sistemas",
+          "price": 72.62,
+          "stopPrice": 65.76,
+          "targetPrice": 93.2,
+          "changePct": 0.3,
+          "volRatio": 1.06,
+          "ma5": 71.75,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "CLNX",
+          "name": "Cellnex",
+          "price": 27.24,
+          "stopPrice": 26.04,
+          "targetPrice": 30.84,
+          "changePct": 0.96,
+          "volRatio": 1.02,
+          "ma5": 26.94,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "ITX",
+          "name": "Inditex",
+          "price": 59.7,
+          "stopPrice": 57.3,
+          "targetPrice": 66.9,
+          "changePct": -0.17,
+          "volRatio": 1.0,
+          "ma5": 59.69,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "TEF",
+          "name": "Telefónica",
+          "price": 3.76,
+          "stopPrice": 3.51,
+          "targetPrice": 4.51,
+          "changePct": 0.56,
+          "volRatio": 0.99,
+          "ma5": 3.74,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "GEST",
+          "name": "Gestamp Automoción",
+          "price": 3.3,
+          "stopPrice": 3.04,
+          "targetPrice": 4.08,
+          "changePct": -0.9,
+          "volRatio": 0.96,
+          "ma5": 3.29,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "TRE",
+          "name": "Técnicas Reunidas",
+          "price": 36.36,
+          "stopPrice": 32.08,
+          "targetPrice": 49.2,
+          "changePct": 0.0,
+          "volRatio": 0.71,
+          "ma5": 36.16,
           "match": "NEAR"
         }
       ],
@@ -2482,7 +3089,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 58개 중 58개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:30:40+09:00",
+      "updatedAt": "2027-01-01T00:09:42+09:00",
       "candidatesCount": 58,
       "qualifiedCount": 2,
       "picks": [
@@ -2534,7 +3141,20 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-31",
+          "close": [
+            158000.0
+          ],
+          "high": [
+            158000.0
+          ],
+          "low": [
+            147200.0
+          ]
+        }
+      ],
       "round": 4
     },
     {
@@ -3028,7 +3648,71 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-30",
+          "close": [
+            304.3,
+            632.0,
+            45.6,
+            600.0,
+            46.31,
+            100.1,
+            78.9,
+            19.39,
+            486.4,
+            12.28,
+            208.0,
+            29.37,
+            60.6,
+            154.95,
+            72.0,
+            48.18,
+            47.99,
+            57.8
+          ],
+          "high": [
+            305.4,
+            638.0,
+            45.76,
+            604.0,
+            46.43,
+            100.2,
+            78.9,
+            19.48,
+            487.9,
+            12.43,
+            209.8,
+            29.54,
+            60.94,
+            156.15,
+            72.55,
+            48.43,
+            47.99,
+            58.1
+          ],
+          "low": [
+            302.6,
+            632.0,
+            45.6,
+            599.6,
+            46.1,
+            99.54,
+            78.22,
+            19.33,
+            485.3,
+            12.27,
+            208.0,
+            29.19,
+            60.48,
+            154.95,
+            72.0,
+            48.07,
+            47.49,
+            57.45
+          ]
+        }
+      ],
       "round": 4
     },
     {
@@ -3174,7 +3858,53 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-30",
+          "close": [
+            39.28,
+            94.62,
+            26.58,
+            330.7,
+            131.8,
+            100.56,
+            23.97,
+            17.27,
+            49.08,
+            105.65,
+            372.8,
+            288.1
+          ],
+          "high": [
+            39.76,
+            95.04,
+            26.67,
+            330.8,
+            132.75,
+            101.6,
+            24.06,
+            17.31,
+            49.22,
+            106.35,
+            373.4,
+            288.2
+          ],
+          "low": [
+            39.28,
+            93.78,
+            26.47,
+            328.7,
+            131.45,
+            100.44,
+            23.82,
+            17.22,
+            49.01,
+            105.3,
+            369.6,
+            285.4
+          ]
+        }
+      ],
       "round": 4
     },
     {
@@ -3221,7 +3951,26 @@
           "match": "NEAR"
         }
       ],
-      "track": [],
+      "track": [
+        {
+          "date": "2026-12-30",
+          "close": [
+            5.05,
+            3.3,
+            3.76
+          ],
+          "high": [
+            5.11,
+            3.35,
+            3.76
+          ],
+          "low": [
+            5.03,
+            3.27,
+            3.73
+          ]
+        }
+      ],
       "round": 4
     },
     {
@@ -3321,6 +4070,21 @@
           "low": [
             142200.0,
             51000.0
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "close": [
+            158000.0,
+            53000.0
+          ],
+          "high": [
+            158000.0,
+            53000.0
+          ],
+          "low": [
+            147200.0,
+            49400.0
           ]
         }
       ],
@@ -3690,6 +4454,24 @@
             78.02,
             207.5
           ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            45.6,
+            78.9,
+            208.0
+          ],
+          "high": [
+            45.76,
+            78.9,
+            209.8
+          ],
+          "low": [
+            45.6,
+            78.22,
+            208.0
+          ]
         }
       ],
       "round": 3
@@ -3756,6 +4538,24 @@
             100.42,
             207.45
           ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            94.62,
+            100.56,
+            209.55
+          ],
+          "high": [
+            95.04,
+            101.6,
+            209.75
+          ],
+          "low": [
+            93.78,
+            100.44,
+            208.1
+          ]
         }
       ],
       "round": 3
@@ -3821,6 +4621,24 @@
             11.04,
             30.55,
             4.6
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            11.18,
+            30.7,
+            4.6
+          ],
+          "high": [
+            11.2,
+            30.8,
+            4.63
+          ],
+          "low": [
+            10.94,
+            30.6,
+            4.58
           ]
         }
       ],
@@ -3972,6 +4790,21 @@
           "low": [
             51000.0,
             142200.0
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "close": [
+            53000.0,
+            158000.0
+          ],
+          "high": [
+            53000.0,
+            158000.0
+          ],
+          "low": [
+            49400.0,
+            147200.0
           ]
         }
       ],
@@ -4290,6 +5123,21 @@
             142200.0,
             51000.0
           ]
+        },
+        {
+          "date": "2026-12-31",
+          "close": [
+            158000.0,
+            53000.0
+          ],
+          "high": [
+            158000.0,
+            53000.0
+          ],
+          "low": [
+            147200.0,
+            49400.0
+          ]
         }
       ],
       "round": 1
@@ -4374,6 +5222,24 @@
             93.78,
             100.42
           ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            288.1,
+            94.62,
+            100.56
+          ],
+          "high": [
+            288.2,
+            95.04,
+            101.6
+          ],
+          "low": [
+            285.4,
+            93.78,
+            100.44
+          ]
         }
       ],
       "round": 2
@@ -4457,6 +5323,24 @@
             3.28,
             30.55,
             67.45
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            3.3,
+            30.7,
+            67.85
+          ],
+          "high": [
+            3.35,
+            30.8,
+            68.4
+          ],
+          "low": [
+            3.27,
+            30.6,
+            67.7
           ]
         }
       ],
@@ -4746,6 +5630,24 @@
             48.85,
             26.56
           ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            131.8,
+            49.08,
+            26.58
+          ],
+          "high": [
+            132.75,
+            49.22,
+            26.67
+          ],
+          "low": [
+            131.45,
+            49.01,
+            26.47
+          ]
         }
       ],
       "round": 1
@@ -4829,6 +5731,24 @@
             3.28,
             67.45,
             30.55
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            3.3,
+            67.85,
+            30.7
+          ],
+          "high": [
+            3.35,
+            68.4,
+            30.8
+          ],
+          "low": [
+            3.27,
+            67.7,
+            30.6
           ]
         }
       ],
@@ -4976,6 +5896,24 @@
             46.08,
             47.82
           ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            208.0,
+            46.31,
+            48.18
+          ],
+          "high": [
+            209.8,
+            46.43,
+            48.43
+          ],
+          "low": [
+            208.0,
+            46.1,
+            48.07
+          ]
         }
       ],
       "round": 2
@@ -5121,6 +6059,24 @@
             46.08,
             207.5,
             29.13
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "close": [
+            46.31,
+            208.0,
+            29.37
+          ],
+          "high": [
+            46.43,
+            209.8,
+            29.54
+          ],
+          "low": [
+            46.1,
+            208.0,
+            29.19
           ]
         }
       ],
