@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T16:00:44+09:00",
+  "generatedAt": "2026-12-31T16:30:40+09:00",
   "source": "Yahoo Finance chart API v8 (interval=1d, range=6mo), instrumentType=EQUITY only",
   "rule": "5일>25일>75일선 정배열·세 선 모두 우상향, 종가 5일선 위. 양봉 5일선 회복 + 거래량 1배 이상 + 최근 10거래일 75일선 아래 마감 없음 = PERFECT, 정배열·5일선 위이나 일부 미충족 = NEAR. 손절가=최근 눌림 저점, 목표가=진입가+3×(진입가−손절가).",
   "markets": {
@@ -15,7 +15,7 @@
       "candidatesCount": 89,
       "analyzedCount": 89,
       "qualifiedCount": 10,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "011200",
@@ -200,7 +200,7 @@
       "candidatesCount": 97,
       "analyzedCount": 96,
       "qualifiedCount": 33,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "9020",
@@ -725,7 +725,7 @@
       "candidatesCount": 132,
       "analyzedCount": 130,
       "qualifiedCount": 10,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "PANW",
@@ -910,7 +910,7 @@
       "candidatesCount": 65,
       "analyzedCount": 64,
       "qualifiedCount": 7,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "2049",
@@ -1044,7 +1044,7 @@
       "candidatesCount": 67,
       "analyzedCount": 56,
       "qualifiedCount": 0,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": []
     },
     "DE": {
@@ -1058,7 +1058,7 @@
       "candidatesCount": 50,
       "analyzedCount": 49,
       "qualifiedCount": 18,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "SRT3",
@@ -1379,7 +1379,7 @@
       "candidatesCount": 46,
       "analyzedCount": 45,
       "qualifiedCount": 12,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "SCR",
@@ -1598,7 +1598,7 @@
       "candidatesCount": 36,
       "analyzedCount": 2,
       "qualifiedCount": 1,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "OHLA",
@@ -1630,7 +1630,7 @@
       "candidatesCount": 58,
       "analyzedCount": 58,
       "qualifiedCount": 2,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "ACES",
@@ -1679,7 +1679,7 @@
       "candidatesCount": 63,
       "analyzedCount": 56,
       "qualifiedCount": 1,
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "picks": [
         {
           "ticker": "VJC",
@@ -1708,7 +1708,7 @@
       "asOfDate": "2026-12-31",
       "source": "scan",
       "note": "후보 65개 중 64개 분석 · 조건 충족 7종목 · 조회 불가 1개 · 당일 종가 반영",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 65,
       "qualifiedCount": 7,
       "picks": [
@@ -1799,7 +1799,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 89개 중 89개 분석 · 조건 충족 10종목 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 89,
       "qualifiedCount": 10,
       "picks": [
@@ -1923,7 +1923,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 97개 중 96개 분석 · 조건 충족 33종목 중 상위 30종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 97,
       "qualifiedCount": 33,
       "picks": [
@@ -2267,7 +2267,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 132개 중 130개 분석 · 조건 충족 10종목 · 조회 불가 2개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 132,
       "qualifiedCount": 10,
       "picks": [
@@ -2457,7 +2457,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 36개 중 2개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음 · 최신 거래일 이전 종목 33개 제외 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 36,
       "qualifiedCount": 1,
       "picks": [
@@ -2482,7 +2482,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 58개 중 58개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 58,
       "qualifiedCount": 2,
       "picks": [
@@ -2518,7 +2518,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 63개 중 56개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 63,
       "qualifiedCount": 1,
       "picks": [
@@ -2825,7 +2825,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 50개 중 49개 분석 · 조건 충족 18종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 50,
       "qualifiedCount": 18,
       "picks": [
@@ -3037,7 +3037,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 46개 중 45개 분석 · 조건 충족 12종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T16:00:44+09:00",
+      "updatedAt": "2026-12-31T16:30:40+09:00",
       "candidatesCount": 46,
       "qualifiedCount": 12,
       "picks": [
