@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T06:00:44+09:00",
+  "generatedAt": "2027-01-01T06:30:35+09:00",
   "source": "Yahoo Finance chart API v8 (interval=1d, range=6mo), instrumentType=EQUITY only",
   "rule": "5일>25일>75일선 정배열·세 선 모두 우상향, 종가 5일선 위. 양봉 5일선 회복 + 거래량 1배 이상 + 최근 10거래일 75일선 아래 마감 없음 = PERFECT, 정배열·5일선 위이나 일부 미충족 = NEAR. 손절가=최근 눌림 저점, 목표가=진입가+3×(진입가−손절가).",
   "markets": {
@@ -15,7 +15,7 @@
       "candidatesCount": 89,
       "analyzedCount": 89,
       "qualifiedCount": 10,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "011200",
@@ -200,7 +200,7 @@
       "candidatesCount": 97,
       "analyzedCount": 96,
       "qualifiedCount": 33,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "9020",
@@ -725,8 +725,25 @@
       "candidatesCount": 132,
       "analyzedCount": 130,
       "qualifiedCount": 6,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
+        {
+          "ticker": "LMT",
+          "name": "Lockheed Martin",
+          "price": 628.87,
+          "changePct": -0.86,
+          "ma5": 627.78,
+          "ma25": 612.14,
+          "ma75": 577.69,
+          "volRatio": 1.39,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 573.01,
+          "targetPrice": 796.45,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
+        },
         {
           "ticker": "CRWD",
           "name": "CrowdStrike",
@@ -735,7 +752,7 @@
           "ma5": 264.74,
           "ma25": 246.75,
           "ma75": 246.17,
-          "volRatio": 1.25,
+          "volRatio": 1.33,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
@@ -752,7 +769,7 @@
           "ma5": 509.17,
           "ma25": 457.03,
           "ma75": 396.72,
-          "volRatio": 1.13,
+          "volRatio": 1.18,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
@@ -769,31 +786,31 @@
           "ma5": 209.39,
           "ma25": 189.71,
           "ma75": 185.07,
-          "volRatio": 0.99,
+          "volRatio": 1.03,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
           "stopPrice": 186.74,
           "targetPrice": 281.94,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.99배로 1배 미만, 오늘 캔들이 양봉이 아님"
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
         },
         {
-          "ticker": "LMT",
-          "name": "Lockheed Martin",
-          "price": 628.57,
-          "changePct": -0.9,
-          "ma5": 627.72,
-          "ma25": 612.13,
-          "ma75": 577.69,
-          "volRatio": 0.95,
+          "ticker": "MCD",
+          "name": "McDonald's",
+          "price": 288.55,
+          "changePct": -0.06,
+          "ma5": 288.45,
+          "ma25": 283.26,
+          "ma75": 263.2,
+          "volRatio": 0.97,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 573.01,
-          "targetPrice": 795.25,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.95배로 1배 미만, 오늘 캔들이 양봉이 아님"
+          "stopPrice": 274.8,
+          "targetPrice": 329.8,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.97배로 1배 미만, 오늘 캔들이 양봉이 아님"
         },
         {
           "ticker": "CME",
@@ -803,31 +820,14 @@
           "ma5": 323.1,
           "ma25": 317.7,
           "ma75": 299.63,
-          "volRatio": 0.82,
+          "volRatio": 0.86,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
           "stopPrice": 304.27,
           "targetPrice": 382.39,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.82배로 1배 미만, 오늘 캔들이 양봉이 아님"
-        },
-        {
-          "ticker": "MCD",
-          "name": "McDonald's",
-          "price": 288.57,
-          "changePct": -0.05,
-          "ma5": 288.45,
-          "ma25": 283.26,
-          "ma75": 263.2,
-          "volRatio": 0.63,
-          "match": "NEAR",
-          "weakVolume": true,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 274.8,
-          "targetPrice": 329.88,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.63배로 약세, 오늘 캔들이 양봉이 아님"
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.86배로 1배 미만, 오늘 캔들이 양봉이 아님"
         }
       ]
     },
@@ -842,7 +842,7 @@
       "candidatesCount": 65,
       "analyzedCount": 64,
       "qualifiedCount": 3,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "2603",
@@ -908,7 +908,7 @@
       "candidatesCount": 67,
       "analyzedCount": 56,
       "qualifiedCount": 0,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": []
     },
     "DE": {
@@ -922,7 +922,7 @@
       "candidatesCount": 50,
       "analyzedCount": 49,
       "qualifiedCount": 17,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "MUV2",
@@ -1226,7 +1226,7 @@
       "candidatesCount": 46,
       "analyzedCount": 45,
       "qualifiedCount": 8,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "SAN",
@@ -1377,7 +1377,7 @@
       "candidatesCount": 36,
       "analyzedCount": 35,
       "qualifiedCount": 9,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "FCC",
@@ -1545,7 +1545,7 @@
       "candidatesCount": 58,
       "analyzedCount": 58,
       "qualifiedCount": 2,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "ACES",
@@ -1584,34 +1584,51 @@
       ]
     },
     "VN": {
-      "asOfDate": "2026-12-30",
+      "asOfDate": "2026-12-31",
       "asOfBasis": "prev_close",
       "session": "pre",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 63개 중 56개 분석 · 조건 충족 1종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 직전 확정 종가 기준",
+      "note": "후보 63개 중 56개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 직전 확정 종가 기준",
       "candidatesCount": 63,
       "analyzedCount": 56,
-      "qualifiedCount": 1,
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "qualifiedCount": 2,
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "picks": [
         {
           "ticker": "VJC",
           "name": "Vietjet Aviation",
           "price": 148000.0,
-          "changePct": 2.85,
-          "ma5": 142680.0,
-          "ma25": 136200.0,
-          "ma75": 133748.0,
-          "volRatio": 0.92,
+          "changePct": 0.0,
+          "ma5": 144380.0,
+          "ma25": 136756.0,
+          "ma75": 134030.67,
+          "volRatio": null,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 131900.0,
-          "targetPrice": 196300.0,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.92배로 1배 미만, 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
+          "stopPrice": 132000.0,
+          "targetPrice": 196000.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "VIC",
+          "name": "Vingroup",
+          "price": 245000.0,
+          "changePct": 0.0,
+          "ma5": 242960.0,
+          "ma25": 240880.0,
+          "ma75": 236036.0,
+          "volRatio": null,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 236000.0,
+          "targetPrice": 272000.0,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
         }
       ]
     }
@@ -1623,10 +1640,21 @@
       "asOfDate": "2026-12-31",
       "source": "scan",
       "note": "후보 132개 중 130개 분석 · 조건 충족 6종목 · 조회 불가 2개 · 당일 종가 반영",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 132,
       "qualifiedCount": 6,
       "picks": [
+        {
+          "ticker": "LMT",
+          "name": "Lockheed Martin",
+          "price": 628.87,
+          "stopPrice": 573.01,
+          "targetPrice": 796.45,
+          "changePct": -0.86,
+          "volRatio": 1.39,
+          "ma5": 627.78,
+          "match": "NEAR"
+        },
         {
           "ticker": "CRWD",
           "name": "CrowdStrike",
@@ -1634,7 +1662,7 @@
           "stopPrice": 234.61,
           "targetPrice": 374.45,
           "changePct": -0.93,
-          "volRatio": 1.25,
+          "volRatio": 1.33,
           "ma5": 264.74,
           "match": "NEAR"
         },
@@ -1645,7 +1673,7 @@
           "stopPrice": 451.73,
           "targetPrice": 701.49,
           "changePct": -1.67,
-          "volRatio": 1.13,
+          "volRatio": 1.18,
           "ma5": 509.17,
           "match": "NEAR"
         },
@@ -1656,19 +1684,19 @@
           "stopPrice": 186.74,
           "targetPrice": 281.94,
           "changePct": -1.12,
-          "volRatio": 0.99,
+          "volRatio": 1.03,
           "ma5": 209.39,
           "match": "NEAR"
         },
         {
-          "ticker": "LMT",
-          "name": "Lockheed Martin",
-          "price": 628.57,
-          "stopPrice": 573.01,
-          "targetPrice": 795.25,
-          "changePct": -0.9,
-          "volRatio": 0.95,
-          "ma5": 627.72,
+          "ticker": "MCD",
+          "name": "McDonald's",
+          "price": 288.55,
+          "stopPrice": 274.8,
+          "targetPrice": 329.8,
+          "changePct": -0.06,
+          "volRatio": 0.97,
+          "ma5": 288.45,
           "match": "NEAR"
         },
         {
@@ -1678,19 +1706,8 @@
           "stopPrice": 304.27,
           "targetPrice": 382.39,
           "changePct": -0.13,
-          "volRatio": 0.82,
+          "volRatio": 0.86,
           "ma5": 323.1,
-          "match": "NEAR"
-        },
-        {
-          "ticker": "MCD",
-          "name": "McDonald's",
-          "price": 288.57,
-          "stopPrice": 274.8,
-          "targetPrice": 329.88,
-          "changePct": -0.05,
-          "volRatio": 0.63,
-          "ma5": 288.45,
           "match": "NEAR"
         }
       ],
@@ -1794,7 +1811,7 @@
       "asOfDate": "2026-12-31",
       "source": "scan",
       "note": "후보 46개 중 45개 분석 · 조건 충족 8종목 · 조회 불가 1개 · 당일 종가 반영",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 46,
       "qualifiedCount": 8,
       "picks": [
@@ -1896,7 +1913,7 @@
       "asOfDate": "2026-12-31",
       "source": "scan",
       "note": "후보 36개 중 35개 분석 · 조건 충족 9종목 · 조회 불가 1개 · 당일 종가 반영",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 36,
       "qualifiedCount": 9,
       "picks": [
@@ -2008,31 +2025,29 @@
       "market": "VN",
       "asOfDate": "2026-12-31",
       "source": "scan",
-      "note": "후보 63개 중 56개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 당일 종가 반영",
-      "updatedAt": "2027-01-01T00:09:42+09:00",
+      "note": "후보 63개 중 56개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 직전 확정 종가 기준",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 63,
       "qualifiedCount": 2,
       "picks": [
         {
           "ticker": "VJC",
           "name": "Vietjet Aviation",
-          "price": 158000.0,
+          "price": 148000.0,
           "stopPrice": 132000.0,
-          "targetPrice": 236000.0,
-          "changePct": 6.76,
-          "volRatio": 4.52,
-          "ma5": 146380.0,
+          "targetPrice": 196000.0,
+          "changePct": 0.0,
+          "ma5": 144380.0,
           "match": "NEAR"
         },
         {
           "ticker": "VIC",
           "name": "Vingroup",
-          "price": 246800.0,
+          "price": 245000.0,
           "stopPrice": 236000.0,
-          "targetPrice": 279200.0,
-          "changePct": 0.73,
-          "volRatio": 0.92,
-          "ma5": 243320.0,
+          "targetPrice": 272000.0,
+          "changePct": 0.0,
+          "ma5": 242960.0,
           "match": "NEAR"
         }
       ],
@@ -2045,7 +2060,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 89개 중 89개 분석 · 조건 충족 10종목 · 직전 확정 종가 기준",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 89,
       "qualifiedCount": 10,
       "picks": [
@@ -2169,7 +2184,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 97개 중 96개 분석 · 조건 충족 33종목 중 상위 30종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 97,
       "qualifiedCount": 33,
       "picks": [
@@ -2633,15 +2648,15 @@
           "date": "2026-12-31",
           "close": [
             514.17,
-            628.57,
+            628.87,
             210.54,
             225.65,
-            586.94,
+            587.01,
             105.71,
             134.31,
             323.8,
-            288.57,
-            250.08
+            288.55,
+            250.05
           ],
           "high": [
             531.4,
@@ -2677,7 +2692,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 65개 중 64개 분석 · 조건 충족 3종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 65,
       "qualifiedCount": 3,
       "picks": [
@@ -2743,7 +2758,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 50개 중 49개 분석 · 조건 충족 17종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 50,
       "qualifiedCount": 17,
       "picks": [
@@ -3286,7 +3301,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 58개 중 58개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 직전 확정 종가 기준",
-      "updatedAt": "2027-01-01T06:00:44+09:00",
+      "updatedAt": "2027-01-01T06:30:35+09:00",
       "candidatesCount": 58,
       "qualifiedCount": 2,
       "picks": [
@@ -3342,13 +3357,13 @@
         {
           "date": "2026-12-31",
           "close": [
-            158000.0
+            148000.0
           ],
           "high": [
-            158000.0
+            148000.0
           ],
           "low": [
-            147200.0
+            148000.0
           ]
         }
       ],
@@ -3553,7 +3568,7 @@
           "date": "2026-12-31",
           "close": [
             210.54,
-            663.79,
+            663.6,
             323.8
           ],
           "high": [
@@ -4353,16 +4368,16 @@
         {
           "date": "2026-12-31",
           "close": [
-            158000.0,
-            53000.0
+            148000.0,
+            52000.0
           ],
           "high": [
-            158000.0,
-            53000.0
+            148000.0,
+            52000.0
           ],
           "low": [
-            147200.0,
-            49400.0
+            148000.0,
+            52000.0
           ]
         }
       ],
@@ -4621,8 +4636,8 @@
           "date": "2026-12-31",
           "close": [
             261.78,
-            236.31,
-            227.99
+            236.33,
+            228.02
           ],
           "high": [
             266.82,
@@ -5127,16 +5142,16 @@
         {
           "date": "2026-12-31",
           "close": [
-            53000.0,
-            158000.0
+            52000.0,
+            148000.0
           ],
           "high": [
-            53000.0,
-            158000.0
+            52000.0,
+            148000.0
           ],
           "low": [
-            49400.0,
-            147200.0
+            52000.0,
+            148000.0
           ]
         }
       ],
@@ -5459,16 +5474,16 @@
         {
           "date": "2026-12-31",
           "close": [
-            158000.0,
-            53000.0
+            148000.0,
+            52000.0
           ],
           "high": [
-            158000.0,
-            53000.0
+            148000.0,
+            52000.0
           ],
           "low": [
-            147200.0,
-            49400.0
+            148000.0,
+            52000.0
           ]
         }
       ],
@@ -5918,9 +5933,9 @@
         {
           "date": "2026-12-31",
           "close": [
-            207.63,
-            663.79,
-            340.89
+            207.66,
+            663.6,
+            340.96
           ],
           "high": [
             209.41,
