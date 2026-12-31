@@ -101,6 +101,7 @@
     <string name="bt_title">推奨後のバックテスト</string>
     <string name="bt_sub">推奨日の終値に均等配分（1/Nずつ）で投資していたら、今の収益率は？</string>
     <string name="bt_round_fmt">第%1$d回・%2$s %3$s</string>
+    <string name="bt_round_chip_fmt">第%1$d回・%2$s</string>
     <string name="bt_basis_rec">推奨日 %1$s %2$s</string>
     <string name="bt_basis_latest">最新 %1$s %2$s（%3$s）</string>
     <string name="bt_basis_latest_nonote">最新 %1$s %2$s</string>

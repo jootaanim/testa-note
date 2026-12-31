@@ -45,23 +45,8 @@ object AppData {
         val out = LinkedHashMap<Market, MarketSpec>()
         for ((market, fm) in feed.markets) {
             val base = MARKETS.getValue(market)
-            val snapshot = BacktestSnapshot(
-                id = "scan-${market.id}-${fm.asOfDate}",
-                market = market,
-                round = 1,
-                recDate = fm.asOfDate,
-                recNoteRes = R.string.rec_note_close,
-                holidayNoteRes = null,
-                stocks = fm.picks,
-                days = listOf(
-                    BacktestDay(
-                        date = fm.asOfDate,
-                        tag = DayTag.BASE,
-                        noteRes = R.string.note_basis_close,
-                        prices = fm.picks.associate { it.code to it.entry },
-                    )
-                ),
-            )
+            val snapshots = buildSnapshots(market, fm, feed.historyFor(market))
+            val latest = snapshots.last()
             out[market] = base.copy(
                 asOfDate = fm.asOfDate,
                 retrievedDate = dateKst(feed.generatedAtMillis),
@@ -69,7 +54,8 @@ object AppData {
                 perfectCount = fm.picks.count { it.match == MatchLevel.PERFECT },
                 nearCount = fm.picks.count { it.match == MatchLevel.NEAR },
                 picks = fm.picks,
-                snapshot = snapshot,
+                snapshot = latest,
+                snapshots = snapshots,
                 // 내장 "2026-12-24 종가 기준 검증 완료" 배지는 동적 데이터에 붙이지 않는다
                 verifiedNoteRes = null,
                 stale = fm.stale,
@@ -81,6 +67,130 @@ object AppData {
             )
         }
         dynamicSpecs = out
+    }
+
+    /**
+     * 시장 1개의 모든 회차 스냅샷(오래된 회차 → 최신 회차).
+     *
+     * - history 회차를 스캐너와 같은 순서(기준일 → 내장 → updatedAt → id)로 정렬해 회차 번호를 매기고,
+     *   각 회차의 track(일별 종가·고가·저가)을 BASE 다음의 CLOSE 일들로 붙인다.
+     * - markets 의 최신 추천도 마지막 회차로 포함한다. history 에 같은 회차가 있으면 track 을 합치고,
+     *   최신 추천의 종목 정보(선정 사유 등)를 쓴다.
+     */
+    private fun buildSnapshots(
+        market: Market,
+        fm: FeedMarket,
+        rounds: List<FeedHistoryRound>,
+    ): List<BacktestSnapshot> {
+        val sorted = rounds.sortedWith(
+            compareBy<FeedHistoryRound>(
+                { it.asOfDate },
+                { if (it.source == "builtin") 0 else 1 },
+                { it.updatedAt ?: "" },
+                { it.id },
+            )
+        )
+        // 스캐너가 매긴 회차 번호가 정렬 순서와 1..n 으로 맞으면 그대로 쓰고, 아니면 순서대로 다시 매긴다.
+        val sequential = sorted.indices.all { sorted[it].round == it + 1 }
+        val latestId = "scan-${market.id}-${fm.asOfDate}"
+        val matchedIdx = sorted.indexOfFirst { it.id == latestId }.let { idx ->
+            if (idx >= 0) idx else sorted.indexOfFirst { it.asOfDate == fm.asOfDate && it.source != "builtin" }
+        }
+        val out = ArrayList<BacktestSnapshot>()
+        for ((i, h) in sorted.withIndex()) {
+            val round = if (sequential) (h.round ?: (i + 1)) else (i + 1)
+            if (i == matchedIdx) {
+                out += BacktestSnapshot(
+                    id = latestId,
+                    market = market,
+                    round = round,
+                    recDate = fm.asOfDate,
+                    recNoteRes = R.string.rec_note_close,
+                    holidayNoteRes = null,
+                    stocks = fm.picks,
+                    days = snapshotDays(fm.asOfDate, fm.picks, h.picks, h.track),
+                )
+            } else {
+                out += BacktestSnapshot(
+                    id = h.id,
+                    market = market,
+                    round = round,
+                    recDate = h.asOfDate,
+                    recNoteRes = R.string.rec_note_close,
+                    holidayNoteRes = null,
+                    stocks = h.picks,
+                    days = snapshotDays(h.asOfDate, h.picks, h.picks, h.track),
+                )
+            }
+        }
+        if (matchedIdx < 0) {
+            val nextRound = (out.maxOfOrNull { it.round } ?: 0) + 1
+            out += BacktestSnapshot(
+                id = latestId,
+                market = market,
+                round = nextRound,
+                recDate = fm.asOfDate,
+                recNoteRes = R.string.rec_note_close,
+                holidayNoteRes = null,
+                stocks = fm.picks,
+                days = snapshotDays(fm.asOfDate, fm.picks, fm.picks, emptyList()),
+            )
+        }
+        return out.sortedBy { it.round }.distinctBy { it.id }
+    }
+
+    /** 추천일 BASE 행 + track 일별 CLOSE 행(날짜 오름차순, 중복 날짜 제거). track 배열은 trackStocks 순서와 같다. */
+    private fun snapshotDays(
+        recDate: String,
+        stocks: List<StockPick>,
+        trackStocks: List<StockPick>,
+        track: List<FeedTrackDay>,
+    ): List<BacktestDay> {
+        val days = ArrayList<BacktestDay>()
+        days += BacktestDay(
+            date = recDate,
+            tag = DayTag.BASE,
+            noteRes = R.string.note_basis_close,
+            prices = stocks.associate { it.code to it.entry },
+        )
+        val seen = HashSet<String>().apply { add(recDate) }
+        for (t in track.sortedBy { it.date }) {
+            if (t.date <= recDate || !seen.add(t.date)) continue
+            val rawClose = LinkedHashMap<String, Double>()
+            val rawHigh = LinkedHashMap<String, Double>()
+            val rawLow = LinkedHashMap<String, Double>()
+            for (j in trackStocks.indices) {
+                val code = trackStocks[j].code
+                val c = t.close.getOrNull(j) ?: continue
+                if (c <= 0.0) continue
+                rawClose[code] = c
+                rawHigh[code] = t.high.getOrNull(j)?.takeIf { it > 0.0 } ?: c
+                rawLow[code] = t.low.getOrNull(j)?.takeIf { it > 0.0 } ?: c
+            }
+            if (stocks.any { !rawClose.containsKey(it.code) }) continue
+            days += BacktestDay(
+                date = t.date,
+                tag = DayTag.CLOSE,
+                noteRes = null,
+                prices = stocks.associate { it.code to rawClose.getValue(it.code) },
+                high = stocks.associate { it.code to rawHigh.getValue(it.code) },
+                low = stocks.associate { it.code to rawLow.getValue(it.code) },
+            )
+        }
+        return days
+    }
+
+    /**
+     * `↻ 갱신` 이 이 시장에서 시세를 조회해야 할 종목 — 최신 추천뿐 아니라 모든 과거 회차 종목까지
+     * 코드 기준 중복 없이 모은다. 피드가 있으면 새 피드(적용 예정) 기준, 없으면 현재 스펙 기준.
+     */
+    fun quotePicksFor(market: Market, feed: PicksFeed?): List<StockPick> {
+        if (feed != null && feed.markets.containsKey(market)) return feed.picksForQuotes(market)
+        val out = LinkedHashMap<String, StockPick>()
+        for (s in spec(market).snapshots) {
+            for (p in s.stocks) out.putIfAbsent(p.code, p)
+        }
+        return out.values.toList()
     }
 
     /** 시장의 화면용 스펙 — picks.json 교체본이 있으면 그것을, 없으면 내장 데이터를 돌려준다. */

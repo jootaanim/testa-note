@@ -18,13 +18,53 @@ data class FeedMarket(
     val asOfBasis: String? = null,
 )
 
+/** history 회차의 일별 추적 1일 — close/high/low 배열은 그 회차 picks 순서와 같다. */
+data class FeedTrackDay(
+    val date: String,
+    val close: List<Double>,
+    val high: List<Double>,
+    val low: List<Double>,
+)
+
+/** picks.json history 의 추천 회차 1개(과거 추천 + 일별 종가 추적). */
+data class FeedHistoryRound(
+    val id: String,
+    val market: Market,
+    val asOfDate: String,
+    /** 스캐너가 매긴 회차 번호(오래된 것 = 1). 없거나 이상하면 AppData 가 순서대로 다시 매긴다. */
+    val round: Int?,
+    /** builtin(내장 검증값) | scan(자동 스캔). */
+    val source: String?,
+    val note: String?,
+    val updatedAt: String?,
+    val picks: List<StockPick>,
+    val track: List<FeedTrackDay>,
+)
+
 /** 매일 자동 스캐너가 GitHub Pages 에 게시하는 picks.json 전체. */
 data class PicksFeed(
     val schemaVersion: Int,
     val generatedAtMillis: Long,
     val generatedAtText: String,
     val markets: Map<Market, FeedMarket>,
-)
+    /** 누적 히스토리 회차(시장별). 없거나 깨진 항목은 비어 있거나 건너뛴다. */
+    val history: List<FeedHistoryRound> = emptyList(),
+) {
+    fun historyFor(market: Market): List<FeedHistoryRound> = history.filter { it.market == market }
+
+    /**
+     * 이 시장에서 시세를 조회해야 할 종목 — 최신 추천 + 모든 과거 회차 종목을 코드 기준 중복 없이 모은다.
+     * 첫 등장(최신 추천 우선)의 StockPick 을 유지한다.
+     */
+    fun picksForQuotes(market: Market): List<StockPick> {
+        val out = LinkedHashMap<String, StockPick>()
+        markets[market]?.picks?.forEach { out.putIfAbsent(it.code, it) }
+        for (h in historyFor(market)) {
+            for (p in h.picks) out.putIfAbsent(p.code, p)
+        }
+        return out.values.toList()
+    }
+}
 
 /**
  * picks.json 스키마 검증·파싱.
@@ -56,11 +96,13 @@ object PicksFeedParser {
                 out[market] = fm
             }
             if (out.isEmpty()) return null
+            val history = parseHistory(root.optJSONArray("history"))
             PicksFeed(
                 schemaVersion = schema,
                 generatedAtMillis = generatedMillis,
                 generatedAtText = generatedText,
                 markets = out,
+                history = history,
             )
         } catch (_: Exception) {
             null
@@ -96,18 +138,98 @@ object PicksFeedParser {
         )
     }
 
-    private fun parsePick(p: JSONObject): StockPick? {
+    /** history 배열 — 깨진 회차는 조용히 건너뛰고 정상 회차만 돌려준다(절대 예외로 전체를 버리지 않는다). */
+    private fun parseHistory(arr: org.json.JSONArray?): List<FeedHistoryRound> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<FeedHistoryRound>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val round = try {
+                parseHistoryRound(obj)
+            } catch (_: Exception) {
+                null
+            }
+            if (round != null) out += round
+        }
+        return out
+    }
+
+    private fun parseHistoryRound(obj: JSONObject): FeedHistoryRound? {
+        val market = Market.fromId(obj.optString("market", "").trim()) ?: return null
+        val asOfDate = obj.optString("asOfDate", "").trim()
+        if (!TestaStore.isValidDate(asOfDate)) return null
+        val picksArr = obj.optJSONArray("picks") ?: return null
+        val picks = ArrayList<StockPick>()
+        for (i in 0 until picksArr.length()) {
+            val p = picksArr.optJSONObject(i) ?: return null
+            picks += parsePick(p, lenient = true) ?: return null
+        }
+        if (picks.isEmpty()) return null
+        val id = obj.optString("id", "").trim().ifEmpty { "scan-${market.id}-$asOfDate" }
+        val round = if (obj.has("round") && !obj.isNull("round")) {
+            obj.optInt("round", 0).takeIf { it > 0 }
+        } else null
+        val source = obj.optString("source", "").takeIf { it == "builtin" || it == "scan" }
+        val note = obj.optString("note", "").takeIf { it.isNotBlank() && !obj.isNull("note") }
+        val updatedAt = obj.optString("updatedAt", "").takeIf { it.isNotBlank() && !obj.isNull("updatedAt") }
+        val track = parseTrack(obj.optJSONArray("track"), asOfDate, picks.size)
+        return FeedHistoryRound(
+            id = id,
+            market = market,
+            asOfDate = asOfDate,
+            round = round,
+            source = source,
+            note = note,
+            updatedAt = updatedAt,
+            picks = picks,
+            track = track,
+        )
+    }
+
+    /** track: [{date, close:[..], high:[..], low:[..]}] — picks 순서와 같은 길이, 날짜 오름차순 중복 제거. */
+    private fun parseTrack(arr: org.json.JSONArray?, asOfDate: String, n: Int): List<FeedTrackDay> {
+        if (arr == null || n <= 0) return emptyList()
+        val byDate = java.util.TreeMap<String, FeedTrackDay>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val date = o.optString("date", "").trim()
+            if (!TestaStore.isValidDate(date) || date <= asOfDate) continue
+            val close = parsePriceArray(o.optJSONArray("close"), n) ?: continue
+            val high = parsePriceArray(o.optJSONArray("high"), n) ?: close
+            val low = parsePriceArray(o.optJSONArray("low"), n) ?: close
+            byDate[date] = FeedTrackDay(date = date, close = close, high = high, low = low)
+        }
+        return byDate.values.toList()
+    }
+
+    private fun parsePriceArray(arr: org.json.JSONArray?, n: Int): List<Double>? {
+        if (arr == null || arr.length() != n) return null
+        val out = ArrayList<Double>(n)
+        for (i in 0 until n) {
+            if (arr.isNull(i)) return null
+            val v = arr.optDouble(i, Double.NaN)
+            if (v.isNaN() || v.isInfinite() || v <= 0.0) return null
+            out += v
+        }
+        return out
+    }
+
+    /**
+     * 종목 1개 파싱. lenient=true(history 회차)면 changePct·volRatio 가 없어도 0.0 으로 받아들인다
+     * — history 의 compact pick 은 일부 선택 필드를 생략할 수 있다.
+     */
+    private fun parsePick(p: JSONObject, lenient: Boolean = false): StockPick? {
         val ticker = p.optString("ticker", "").trim()
         val name = p.optString("name", "").trim()
         if (ticker.isEmpty() || name.isEmpty()) return null
         val price = finite(p, "price") ?: return null
         if (price <= 0.0) return null
-        val changePct = finite(p, "changePct") ?: return null
+        val changePct = finite(p, "changePct") ?: if (lenient) 0.0 else return null
         val stop = finite(p, "stopPrice") ?: return null
         val target = finite(p, "targetPrice") ?: return null
         if (stop <= 0.0 || stop >= price) return null
         if (target <= price) return null
-        val volRatio = finite(p, "volRatio") ?: 0.0
+        val volRatio = finite(p, "volRatio") ?: if (lenient) 0.0 else return null
         if (volRatio < 0.0) return null
         val ma5 = finite(p, "ma5")?.takeIf { it > 0.0 }
         val match = if (p.optString("match", "NEAR").equals("PERFECT", ignoreCase = true)) {

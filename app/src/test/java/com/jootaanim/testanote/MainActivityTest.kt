@@ -463,7 +463,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.4")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.5")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
@@ -881,5 +881,149 @@ class MainActivityTest {
         compose.onNodeWithTag("stocks_stale_reason")
             .assertTextContains("Yahoo Finance 요청 실패 10/10건: HTTP 429", substring = true)
         compose.onNodeWithTag("stocks_asof").assertTextContains("2026-12-24", substring = true)
+    }
+
+    // ───────────── v1.0.5: 과거 회차 보기 + 갱신 시 과거 회차 오늘 시세 반영 ─────────────
+
+    /** KR 최신(12-30, 3회차) + 과거 1·2회차(추적 일별 종가 포함) history 피드. */
+    private fun historyKrFeed(): String = """
+        {
+          "schemaVersion": 1,
+          "generatedAt": "2026-12-31T08:03:37+09:00",
+          "markets": {
+            "KR": {
+              "asOfDate": "2026-12-30", "asOfBasis": "prev_close", "status": "ok", "stale": false, "lastError": null,
+              "note": "후보 89개 중 89개 분석 · 조건 충족 10종목 중 상위 3종목", "candidatesCount": 89,
+              "picks": [
+                {"ticker":"011200","name":"HMM","price":24700.0,"changePct":4.22,"volRatio":2.91,"match":"PERFECT",
+                 "stopPrice":21700.0,"targetPrice":33700.0,"reason":"5·25·75 정배열"},
+                {"ticker":"035900","name":"JYP Ent.","price":53300.0,"changePct":9.67,"volRatio":5.58,"match":"NEAR",
+                 "stopPrice":45500.0,"targetPrice":76700.0}
+              ]
+            }
+          },
+          "history": [
+            {"id":"r1-KR-2026-12-24","market":"KR","asOfDate":"2026-12-24","source":"builtin","round":1,
+             "note": "내장 검증 추천 (2026-12-28 앱 내장값)",
+             "picks":[
+               {"ticker":"018260","name":"삼성에스디에스","price":305500.0,"changePct":5.53,"volRatio":1.22,"match":"PERFECT","stopPrice":267000.0,"targetPrice":421000.0},
+               {"ticker":"086280","name":"현대글로비스","price":234500.0,"changePct":1.96,"volRatio":1.87,"match":"NEAR","stopPrice":207500.0,"targetPrice":315500.0}
+             ],
+             "track":[{"date":"2026-12-28","close":[302500.0,222500.0],"high":[311000.0,234500.0],"low":[299500.0,222000.0]}]},
+            {"id":"scan-KR-2026-12-29","market":"KR","asOfDate":"2026-12-29","source":"scan","round":2,
+             "note": "직전 확정 종가 기준",
+             "picks":[{"ticker":"028050","name":"삼성E&A","price":71600.0,"changePct":3.32,"volRatio":0.87,"match":"NEAR","stopPrice":63200.0,"targetPrice":96800.0}],
+             "track":[{"date":"2026-12-30","close":[72000.0],"high":[72500.0],"low":[71000.0]}]},
+            {"id":"scan-KR-2026-12-30","market":"KR","asOfDate":"2026-12-30","source":"scan","round":3,
+             "note": "직전 확정 종가 기준",
+             "picks":[
+               {"ticker":"011200","name":"HMM","price":24700.0,"changePct":4.22,"volRatio":2.91,"match":"PERFECT","stopPrice":21700.0,"targetPrice":33700.0},
+               {"ticker":"035900","name":"JYP Ent.","price":53300.0,"changePct":9.67,"volRatio":5.58,"match":"NEAR","stopPrice":45500.0,"targetPrice":76700.0}
+             ],
+             "track":[]}
+          ]
+        }
+    """.trimIndent()
+
+    private fun applyHistoryFeed(): String {
+        val feed = historyKrFeed()
+        TestaStore(ctx).savePicksFeed(feed, 1_700_000_000_000L)
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        return feed
+    }
+
+    @Test
+    fun backtest_allRoundChips_shown_andSelectingPastRoundSwitchesData() {
+        applyHistoryFeed()
+        click("tab_backtest")
+
+        // 회차 칩 3개가 보이고 기본 선택은 최신(3회차 · 12/30)
+        assertShown("bt_round_chip_r1-KR-2026-12-24")
+        assertShown("bt_round_chip_scan-KR-2026-12-29")
+        assertShown("bt_round_chip_scan-KR-2026-12-30")
+        compose.onNodeWithTag("bt_round_chip_scan-KR-2026-12-30").assertTextContains("3회차", substring = true)
+        compose.onNodeWithTag("bt_round_chip_scan-KR-2026-12-30").assertTextContains("12/30", substring = true)
+        compose.onNodeWithTag("bt_round_chip_r1-KR-2026-12-24").assertTextContains("1회차", substring = true)
+        compose.onNodeWithTag("bt_round_chip_scan-KR-2026-12-29").assertTextContains("2회차", substring = true)
+        assertShown("bt_stock_011200")
+        assertFalse(exists("bt_stock_018260"))
+
+        // 1회차 칩 → 그 회차 종목·추적일(12-28)·수익률로 즉시 전환
+        click("bt_round_chip_r1-KR-2026-12-24")
+        assertShown("bt_stock_018260")
+        assertShown("bt_stock_086280")
+        assertFalse(exists("bt_stock_011200"))
+        scrollTo("bt_basis")
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-24", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-28", substring = true)
+        compose.onNodeWithTag("bt_basis").assertTextContains("종가", substring = true)
+        // (302500-305500)/305500 = -0.9820%, (222500-234500)/234500 = -5.1173% → -3.05%
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-3.05%", substring = true)
+        assertShown("bt_day_2026-12-24")
+        assertShown("bt_day_2026-12-28")
+        scrollTo("bt_day_2026-12-28")
+        compose.onNodeWithTag("bt_day_price_018260_2026-12-28", useUnmergedTree = true).assertTextContains("302,500원")
+
+        // 2회차 칩 → 1종목(028050) 추적 12-30 +0.56%
+        click("bt_round_chip_scan-KR-2026-12-29")
+        assertShown("bt_stock_028050")
+        assertFalse(exists("bt_stock_018260"))
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+0.56%", substring = true)
+        assertShown("bt_day_2026-12-30")
+
+        // 다른 시장 갔다 오면 기본 선택(최신 회차)으로 초기화된다
+        click("bt_market_chip_US")
+        click("bt_market_chip_KR")
+        assertShown("bt_stock_011200")
+        assertFalse(exists("bt_stock_028050"))
+    }
+
+    @Test
+    fun refresh_pastRound_includesAllRoundCodes_andAppliesTodayQuote() {
+        val feed = applyHistoryFeed()
+        PicksFetcher.testOverride = { feed }
+        val requested = ArrayList<String>()
+        QuoteFetcher.testOverride = { _, picks ->
+            requested.clear()
+            requested += picks.map { it.code }
+            val quotes = mapOf(
+                "011200" to LiveQuote(25000.0, 1.21, 1.2, "2026-12-31", 25200.0, 24800.0, false),
+                "035900" to LiveQuote(54000.0, 1.31, 1.1, "2026-12-31", 54500.0, 53200.0, false),
+                "018260" to LiveQuote(320000.0, 2.1, 1.2, "2026-12-31", 321000.0, 318000.0, false),
+                "086280" to LiveQuote(240000.0, 1.4, 1.0, "2026-12-31", 241000.0, 238000.0, false),
+                "028050" to LiveQuote(73000.0, 0.8, 1.0, "2026-12-31", 73500.0, 72000.0, false),
+            )
+            picks.associate { it.code to quotes.getValue(it.code) }
+        }
+
+        click("tab_backtest")
+        click("bt_round_chip_r1-KR-2026-12-24")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("-3.05%", substring = true)
+
+        click("btn_refresh_backtest")
+        waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
+
+        // 최신 + 과거 모든 회차 종목을 중복 없이 조회했다 (011200·035900 은 최신과 3회차에 중복)
+        assertEquals(setOf("011200", "035900", "018260", "086280", "028050"), requested.toSet())
+        assertEquals(5, requested.size)
+        assertEquals(5, TestaStore(ctx).liveQuotes(Market.KR).size)
+
+        // 선택했던 1회차에 오늘(12-31) 시세가 반영: 305500→320000(+4.7463%), 234500→240000(+2.3454%) → +3.55%
+        assertShown("bt_stock_018260")
+        scrollTo("bt_basis")
+        compose.onNodeWithTag("bt_basis").assertTextContains("2026-12-31", substring = true)
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+3.55%", substring = true)
+        assertShown("bt_day_2026-12-31")
+        scrollTo("bt_day_2026-12-31")
+        compose.onNodeWithTag("bt_day_price_018260_2026-12-31", useUnmergedTree = true).assertTextContains("320,000원")
+
+        // 2회차도 같은 갱신 시세로 오늘 수익률 반영: 71600→73000 = +1.96%
+        click("bt_round_chip_scan-KR-2026-12-29")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+1.96%", substring = true)
+
+        // 최신 3회차: HMM 24700→25000(+1.2146%), JYP 53300→54000(+1.3133%) → +1.26%
+        click("bt_round_chip_scan-KR-2026-12-30")
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+1.26%", substring = true)
     }
 }

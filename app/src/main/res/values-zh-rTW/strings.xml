@@ -101,6 +101,7 @@
     <string name="bt_title">推薦後回測</string>
     <string name="bt_sub">若在推薦日收盤以等權重（各 1/N）買進，現在報酬率是多少？</string>
     <string name="bt_round_fmt">第 %1$d 次 · %2$s %3$s</string>
+    <string name="bt_round_chip_fmt">第 %1$d 次 · %2$s</string>
     <string name="bt_basis_rec">推薦日 %1$s %2$s</string>
     <string name="bt_basis_latest">最新 %1$s %2$s（%3$s）</string>
     <string name="bt_basis_latest_nonote">最新 %1$s %2$s</string>

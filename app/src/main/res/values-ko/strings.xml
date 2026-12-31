@@ -101,6 +101,7 @@
     <string name="bt_title">추천 이후 백테스트</string>
     <string name="bt_sub">추천일 종가에 동일비중(1/N씩)으로 투자했다면 지금 수익률은?</string>
     <string name="bt_round_fmt">%1$d회차 · %2$s %3$s</string>
+    <string name="bt_round_chip_fmt">%1$d회차 · %2$s</string>
     <string name="bt_basis_rec">추천일 %1$s %2$s</string>
     <string name="bt_basis_latest">최신 %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">최신 %1$s %2$s</string>

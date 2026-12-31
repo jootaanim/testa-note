@@ -118,7 +118,10 @@ data class MarketSpec(
     val perfectCount: Int,
     val nearCount: Int,
     val picks: List<StockPick>,
+    /** 기본(최신) 회차 스냅샷. */
     val snapshot: BacktestSnapshot,
+    /** picks.json history 의 모든 회차 스냅샷 — 오래된 회차 → 최신 회차 순. 내장 데이터는 [snapshot] 하나. */
+    val snapshots: List<BacktestSnapshot> = listOf(snapshot),
     val searchExample: String,
     val verifiedNoteRes: Int? = null,
     /** picks.json 의 해당 시장이 최신 스캔 실패로 이전 데이터를 유지한 상태인지. */

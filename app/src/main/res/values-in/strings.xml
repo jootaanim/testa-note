@@ -101,6 +101,7 @@
     <string name="bt_title">Backtest setelah rekomendasi</string>
     <string name="bt_sub">Bagaimana jika Anda berinvestasi bobot sama (1/N) di penutupan yang direkomendasikan?</string>
     <string name="bt_round_fmt">Putaran %1$d · %2$s %3$s</string>
+    <string name="bt_round_chip_fmt">Putaran %1$d · %2$s</string>
     <string name="bt_basis_rec">Direkomendasikan %1$s %2$s</string>
     <string name="bt_basis_latest">terbaru %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">terbaru %1$s %2$s</string>

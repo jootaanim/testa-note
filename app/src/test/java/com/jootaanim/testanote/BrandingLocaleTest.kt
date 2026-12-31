@@ -197,17 +197,17 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.4\""))
-        assertTrue(gradle.contains("versionCode = 5"))
+        assertTrue(gradle.contains("versionName = \"1.0.5\""))
+        assertTrue(gradle.contains("versionCode = 6"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.4", mainStrings["app_version_label"])
-        // 무료 + AdMob 광고 전용(v1.0.4) — 인앱 결제 라이브러리 없음
+        assertEquals("v1.0.5", mainStrings["app_version_label"])
+        // 무료 + AdMob 광고 전용(v1.0.5) — 인앱 결제 라이브러리 없음
         assertFalse("billing 의존성이 남아 있다", gradle.contains("billing"))
     }
 
-    /** v1.0.4 — 인앱 결제 코드·리소스·문서가 0건이어야 한다(무료 + 광고 전용). */
+    /** v1.0.5 — 인앱 결제 코드·리소스·문서가 0건이어야 한다(무료 + 광고 전용). */
     @Test
     fun noBillingOrInAppPurchase_inAppResourcesDocsAndGradle() {
         val banned = listOf("billing", "BILLING", "Billing", "remove_ads", "AdFreeStore", "BillingManager", "billing_enabled")

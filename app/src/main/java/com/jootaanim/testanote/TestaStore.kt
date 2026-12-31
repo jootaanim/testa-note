@@ -87,7 +87,6 @@ class TestaStore(context: Context) {
     fun manualDays(market: Market): Map<String, Map<String, Double>> {
         val out = LinkedHashMap<String, Map<String, Double>>()
         val prefix = manualPrefix(market)
-        val spec = AppData.spec(market)
         for ((key, value) in prefs.all) {
             if (!key.startsWith(prefix)) continue
             val date = key.substring(prefix.length)
@@ -96,13 +95,14 @@ class TestaStore(context: Context) {
             try {
                 val obj = JSONObject(raw)
                 val prices = LinkedHashMap<String, Double>()
-                var ok = true
-                for (pick in spec.picks) {
-                    val p = obj.optDouble(pick.code, Double.NaN)
-                    if (p.isNaN() || p <= 0.0) { ok = false; break }
-                    prices[pick.code] = p
+                for (code in obj.keys()) {
+                    if (obj.isNull(code)) continue
+                    val p = obj.optDouble(code, Double.NaN)
+                    if (!p.isNaN() && !p.isInfinite() && p > 0.0) prices[code] = p
                 }
-                if (ok) out[date] = prices
+                // v1.0.5: 회차(스냅샷)마다 종목이 달라질 수 있어 저장된 종목을 그대로 돌려준다.
+                // 선택된 회차에 없는 종목이 섞인 날은 BacktestScreen 이 걸러낸다.
+                if (prices.isNotEmpty()) out[date] = prices
             } catch (_: Exception) {
                 // 깨진 값은 건너뛴다
             }

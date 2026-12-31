@@ -4,11 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,7 +27,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.4/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.5/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -42,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.4/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.5/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -100,6 +102,20 @@ class ScreenshotRenderTest {
         assertTrue("condition not met within ${timeoutMs}ms", cond())
     }
 
+    private fun tap(tag: String) {
+        runCatching { compose.onNodeWithTag(tag).performScrollTo() }
+        compose.waitForIdle()
+        val node = compose.onNodeWithTag(tag)
+        val displayed = runCatching { node.assertIsDisplayed() }.isSuccess
+        if (displayed) {
+            node.performClick()
+        } else {
+            // 가로 스크롤 줄 안의 칩 등 세로 화면 밖에 있는 노드는 시맨틱 클릭으로 누른다.
+            node.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        }
+        compose.waitForIdle()
+    }
+
     private fun sampleFeed(): String = """
         {
           "schemaVersion": 1,
@@ -124,7 +140,36 @@ class ScreenshotRenderTest {
                  "stopPrice":88900.0,"targetPrice":114100.0,"reason":"5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.74배로 약세"}
               ]
             }
-          }
+          },
+          "history": [
+            {"id":"r1-KR-2026-12-24","market":"KR","asOfDate":"2026-12-24","source":"builtin","round":1,
+             "note":"내장 검증 추천 (2026-12-28 앱 내장값)",
+             "picks":[
+               {"ticker":"018260","name":"삼성에스디에스","price":305500.0,"changePct":5.53,"volRatio":1.22,"match":"PERFECT","ma5":298000.0,"stopPrice":267000.0,"targetPrice":421000.0},
+               {"ticker":"086280","name":"현대글로비스","price":234500.0,"changePct":1.96,"volRatio":1.87,"match":"NEAR","ma5":224000.0,"stopPrice":207500.0,"targetPrice":315500.0},
+               {"ticker":"218410","name":"RFHIC","price":89900.0,"changePct":4.29,"volRatio":0.62,"match":"NEAR","ma5":85600.0,"stopPrice":79500.0,"targetPrice":121100.0}
+             ],
+             "track":[
+               {"date":"2026-12-28","close":[302500.0,222500.0,94400.0],"high":[311000.0,234500.0,94700.0],"low":[299500.0,222000.0,86800.0]},
+               {"date":"2026-12-29","close":[303500.0,223500.0,94100.0],"high":[308000.0,225000.0,95000.0],"low":[300000.0,221000.0,92000.0]},
+               {"date":"2026-12-30","close":[305000.0,225000.0,95000.0],"high":[307000.0,227000.0,96000.0],"low":[302000.0,223000.0,93500.0]}
+             ]},
+            {"id":"scan-KR-2026-12-29","market":"KR","asOfDate":"2026-12-29","source":"scan","round":2,
+             "note":"후보 89개 중 89개 분석 · 조건 충족 10종목 중 상위 3종목",
+             "picks":[
+               {"ticker":"000660","name":"SK하이닉스","price":498000.0,"changePct":3.1,"volRatio":1.8,"match":"PERFECT","stopPrice":450000.0,"targetPrice":642000.0},
+               {"ticker":"035420","name":"NAVER","price":215000.0,"changePct":1.4,"volRatio":1.1,"match":"NEAR","stopPrice":196000.0,"targetPrice":272000.0}
+             ],
+             "track":[{"date":"2026-12-30","close":[501000.0,216500.0],"high":[505000.0,218000.0],"low":[495000.0,213000.0]}]},
+            {"id":"scan-KR-2026-12-31","market":"KR","asOfDate":"2026-12-31","source":"scan","round":3,
+             "note":"후보 89개 중 89개 분석 · 조건 충족 3종목 · 당일 종가 반영",
+             "picks":[
+               {"ticker":"018260","name":"삼성에스디에스","price":308000.0,"changePct":1.32,"volRatio":1.21,"match":"PERFECT","stopPrice":291000.0,"targetPrice":359000.0},
+               {"ticker":"086280","name":"현대글로비스","price":226500.0,"changePct":0.89,"volRatio":0.92,"match":"NEAR","stopPrice":213000.0,"targetPrice":267000.0},
+               {"ticker":"218410","name":"RFHIC","price":95200.0,"changePct":-0.31,"volRatio":0.74,"match":"NEAR","stopPrice":88900.0,"targetPrice":114100.0}
+             ],
+             "track":[]}
+          ]
         }
     """.trimIndent()
 
@@ -183,15 +228,25 @@ class ScreenshotRenderTest {
         compose.onNodeWithTag("contact_screen").fetchSemanticsNode()
         capture("05_contact.png")
 
-        // 06 v1.0.4 — 장마감 후 '갱신': 당일 종가 기준 추천·시세·손절/목표·평가 표시
+        // 06 v1.0.5 — '갱신' 전: history 피드(1·2·3회차)가 적용된 백테스트에서 1회차 선택 화면
         compose.onNodeWithTag("contact_close").performClick()
         compose.waitForIdle()
+        TestaStore(ctx).savePicksFeed(sampleFeed(), 1_700_000_000_000L)
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        tap("tab_backtest")
+        tap("bt_round_chip_r1-KR-2026-12-24")
+        runCatching { compose.onNodeWithTag("bt_round_chip").performScrollTo() }
+        compose.waitForIdle()
+        capture("08_backtest_past_round.png")
+
+        // 06 v1.0.4 — 장마감 후 '갱신': 당일 종가 기준 추천·시세·손절/목표·평가 표시
         compose.onNodeWithTag("tab_stocks").performClick()
         compose.waitForIdle()
         PicksFetcher.testOverride = { sampleFeed() }
         QuoteFetcher.testOverride = { _, picks ->
             val all = todayCloseQuotes()
-            picks.associate { it.code to (all[it.code] ?: LiveQuote(1.0, 0.0, null, "2026-12-31")) }
+            picks.associate { it.code to (all[it.code] ?: LiveQuote(500000.0, 0.0, null, "2026-12-31")) }
         }
         compose.onNodeWithTag("btn_refresh_stocks").performScrollTo().performClick()
         waitUntil { TestaStore(ctx).liveMeta(Market.KR) != null }
@@ -201,5 +256,20 @@ class ScreenshotRenderTest {
         runCatching { compose.onNodeWithTag("stock_card_018260").performScrollTo() }
         compose.waitForIdle()
         capture("07_today_close_stocks.png")
+
+        // 09 v1.0.5 — '갱신' 후: 과거 1회차에 오늘(2026-12-31) 시세가 반영된 모습(상단 요약·회차 칩)
+        tap("tab_backtest")
+        tap("bt_round_chip_r1-KR-2026-12-24")
+        runCatching { compose.onNodeWithTag("bt_round_chip").performScrollTo() }
+        compose.waitForIdle()
+        capture("09_backtest_past_round_today.png")
+        // 오늘 시세가 붙은 일별 상세 표까지 보이도록 스크롤
+        runCatching { compose.onNodeWithTag("bt_day_2026-12-31").performScrollTo() }
+        compose.waitForIdle()
+        capture("10_backtest_past_round_today_days.png")
+        // 1회차 오늘 기준 수익률·평가금액 요약으로 다시 스크롤
+        runCatching { compose.onNodeWithTag("bt_port_return").performScrollTo() }
+        compose.waitForIdle()
+        capture("11_backtest_past_round_today_return.png")
     }
 }

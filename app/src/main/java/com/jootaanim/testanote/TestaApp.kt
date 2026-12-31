@@ -125,15 +125,15 @@ fun TestaApp(
                 // 1) picks.json — 유효한 스키마면 시장별 추천 종목·기준일을 통째로 교체할 준비
                 val body = runCatching { PicksFetcher.fetch() }.getOrNull()
                 val feed = PicksFeedParser.parse(body)
-                // 피드가 있으면 그 시장의 최신 추천으로 시세를 조회하고, 없으면(피드 업데이트 불가) 기존 추천으로 조회한다.
-                val feedMarket = feed?.markets?.get(target)
-                val effectivePicks = feedMarket?.picks ?: AppData.spec(target).picks
-                val quoteResult = if (effectivePicks.isEmpty()) {
+                // 피드가 있으면 그 시장의 최신 추천 + 과거 회차 종목, 없으면(피드 업데이트 불가) 기존 스펙의 모든 회차 종목.
+                // 과거 회차 종목의 오늘 시세도 함께 받아야 회차를 바꿔 볼 때 오늘 수익률이 반영된다.
+                val quotePicks = AppData.quotePicksFor(target, feed)
+                val quoteResult = if (quotePicks.isEmpty()) {
                     null
                 } else {
-                    runCatching { QuoteFetcher.fetch(target, effectivePicks) }.getOrNull()
+                    runCatching { QuoteFetcher.fetch(target, quotePicks) }.getOrNull()
                 }
-                RefreshFetched(now, body, feed, quoteResult, effectivePicks.isEmpty())
+                RefreshFetched(now, body, feed, quoteResult, quotePicks.isEmpty())
             }
             // 1) 추천 목록 교체·캐시 저장
             var picksOk = false

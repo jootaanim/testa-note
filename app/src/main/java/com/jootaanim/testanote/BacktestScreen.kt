@@ -3,6 +3,7 @@ package com.jootaanim.testanote
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,34 +74,45 @@ fun BacktestScreen(
     val context = LocalContext.current
     val res = context.resources
     val spec = AppData.spec(market)
-    val snapshot = spec.snapshot
+    // v1.0.5: 시장의 모든 회차(과거 회차 + 최신 회차). 회차 칩으로 골라 본다.
+    val snapshots = spec.snapshots.ifEmpty { listOf(spec.snapshot) }
+    var selectedSnapshotId by remember(market) { mutableStateOf<String?>(null) }
+    val snapshot = snapshots.firstOrNull { it.id == selectedSnapshotId } ?: snapshots.last()
     val siteName = stringResource(spec.siteNameRes)
 
     var principalText by remember(market) {
         mutableStateOf(Fmt.formatNumber(store.principal(market), spec.decimals, spec.trimZeros))
     }
     var manualVersion by remember(market) { mutableStateOf(0) }
-    var selectedDate by remember(market) { mutableStateOf<String?>(null) }
-    var dateInput by remember(market) { mutableStateOf("") }
-    var priceInputs by remember(market) { mutableStateOf(List(spec.picks.size) { "" }) }
-    var msgText by remember(market) { mutableStateOf<String?>(null) }
-    var msgWarn by remember(market) { mutableStateOf(false) }
+    var selectedDate by remember(market, snapshot.id) { mutableStateOf<String?>(null) }
+    var dateInput by remember(market, snapshot.id) { mutableStateOf("") }
+    var priceInputs by remember(market, snapshot.id) { mutableStateOf(List(snapshot.stocks.size) { "" }) }
+    var msgText by remember(market, snapshot.id) { mutableStateOf<String?>(null) }
+    var msgWarn by remember(market, snapshot.id) { mutableStateOf(false) }
 
     val principal = Fmt.parseNumber(principalText) ?: 0.0
-    val manual = remember(market, manualVersion) { store.manualDays(market) }
-    // 갱신 버튼으로 받아온 공개 시세 — 추천일 이후 날짜이고 전 종목 값이 있으면 그 달의 시세로 반영한다.
+    val manualAll = remember(market, manualVersion) { store.manualDays(market) }
+    // 수동 입력은 선택한 회차의 종목이 모두 들어 있는 날만 반영한다(다른 회차 종목과 섞이지 않게).
+    val manual = remember(snapshot, manualAll) {
+        manualAll.filterValues { m ->
+            snapshot.stocks.isNotEmpty() && snapshot.stocks.all { m.containsKey(it.code) }
+        }
+    }
+    // 갱신 버튼으로 받아온 공개 시세 — 선택한 회차의 추천일 이후 날짜이고 그 회차 종목 값이 모두 있으면 반영한다.
+    // track 에 같은 날짜의 종가가 이미 있어도 더 최신/장중 시세면 이 값이 그 날을 덮어쓴다(BacktestCalc).
     val liveDay = remember(snapshot, liveQuotes, liveMeta) {
         val meta = liveMeta
-        if (meta != null && meta.quoteDate > snapshot.recDate && spec.picks.all { liveQuotes.containsKey(it.code) }) {
-            val anyOpen = spec.picks.any { liveQuotes.getValue(it.code).marketOpen }
+        if (meta != null && snapshot.stocks.isNotEmpty() && meta.quoteDate > snapshot.recDate &&
+            snapshot.stocks.all { liveQuotes.containsKey(it.code) }) {
+            val anyOpen = snapshot.stocks.any { liveQuotes.getValue(it.code).marketOpen }
             BacktestDay(
                 date = meta.quoteDate,
                 tag = if (anyOpen) DayTag.LIVE else DayTag.CLOSE,
                 noteRes = null,
                 noteText = res.getString(R.string.note_refresh_time_fmt, Fmt.timeHm(meta.fetchedAtMillis)),
-                prices = spec.picks.associate { it.code to liveQuotes.getValue(it.code).price },
-                high = spec.picks.mapNotNull { p -> liveQuotes[p.code]?.dayHigh?.let { p.code to it } }.toMap(),
-                low = spec.picks.mapNotNull { p -> liveQuotes[p.code]?.dayLow?.let { p.code to it } }.toMap(),
+                prices = snapshot.stocks.associate { it.code to liveQuotes.getValue(it.code).price },
+                high = snapshot.stocks.mapNotNull { p -> liveQuotes[p.code]?.dayHigh?.let { p.code to it } }.toMap(),
+                low = snapshot.stocks.mapNotNull { p -> liveQuotes[p.code]?.dayLow?.let { p.code to it } }.toMap(),
             )
         } else {
             null
@@ -198,18 +210,32 @@ fun BacktestScreen(
                 lineHeight = 19.sp,
             )
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillChip(
-                    text = stringResource(
-                        R.string.bt_round_fmt,
-                        snapshot.round,
-                        Fmt.shortDate(snapshot.recDate),
-                        res.getString(snapshot.recNoteRes),
-                    ),
-                    selected = true,
-                    onClick = {},
-                    modifier = Modifier.testTag("bt_round_chip"),
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .testTag("bt_round_chip"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                snapshots.forEach { snap ->
+                    val isSelected = snap.id == snapshot.id
+                    val label = if (snapshots.size == 1) {
+                        res.getString(
+                            R.string.bt_round_fmt,
+                            snap.round,
+                            Fmt.shortDate(snap.recDate),
+                            res.getString(snap.recNoteRes),
+                        )
+                    } else {
+                        res.getString(R.string.bt_round_chip_fmt, snap.round, Fmt.shortDate(snap.recDate))
+                    }
+                    PillChip(
+                        text = label,
+                        selected = isSelected,
+                        onClick = { if (!isSelected) selectedSnapshotId = snap.id },
+                        modifier = Modifier.testTag("bt_round_chip_${snap.id}"),
+                    )
+                }
             }
             Spacer(Modifier.height(10.dp))
 
@@ -278,7 +304,7 @@ fun BacktestScreen(
                             latest?.let { Fmt.shortDate(it.date) } ?: "—",
                             latest?.let { dayTagText(it.tag) } ?: "—",
                             moneyText(spec, principal),
-                            spec.picks.size,
+                            snapshot.stocks.size,
                         ),
                         color = c.sub,
                         fontSize = 12.sp,
@@ -483,7 +509,7 @@ fun BacktestScreen(
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LegendItem(stringResource(R.string.bt_legend_port), c.text)
-                spec.picks.forEachIndexed { i, p ->
+                snapshot.stocks.forEachIndexed { i, p ->
                     LegendItem(p.name, stockColor(i))
                 }
             }
@@ -674,7 +700,7 @@ fun BacktestScreen(
                 keyboardType = KeyboardType.Ascii,
             )
             Spacer(Modifier.height(10.dp))
-            spec.picks.forEachIndexed { i, pick ->
+            snapshot.stocks.forEachIndexed { i, pick ->
                 Text(
                     text = stringResource(R.string.bt_price_label, pick.name),
                     color = c.sub,
@@ -723,7 +749,7 @@ fun BacktestScreen(
                         } else {
                             val prices = LinkedHashMap<String, Double>()
                             var badName: String? = null
-                            spec.picks.forEachIndexed { i, pick ->
+                            snapshot.stocks.forEachIndexed { i, pick ->
                                 val v = Fmt.parseNumber(priceInputs.getOrElse(i) { "" })
                                 if (v == null || v <= 0.0) {
                                     if (badName == null) badName = pick.name
@@ -739,7 +765,7 @@ fun BacktestScreen(
                                 store.saveManualDay(market, date, prices)
                                 msgText = res.getString(R.string.bt_msg_saved, date)
                                 msgWarn = false
-                                priceInputs = List(spec.picks.size) { "" }
+                                priceInputs = List(snapshot.stocks.size) { "" }
                                 manualVersion++
                                 selectedDate = null
                             }
