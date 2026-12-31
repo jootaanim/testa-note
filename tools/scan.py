@@ -14,7 +14,9 @@ Yahoo Finance chart v8 API(일봉 6개월)로 10개 시장의 후보 종목을 �
   (closed|open|pre)을 기록해 어느 날짜의 종가인지 명확히 남긴다.
 - 장마감 직후 일봉이 종목마다 늦게 반영될 때는 뒤처진 종목만 잠깐 기다렸다 다시 조회하고,
   그래도 오늘 봉을 받은 종목이 과반이 아니면 오늘 봉을 쓰지 않고 직전 확정 거래일 기준으로 선정한다.
-- 조건을 충족하는 종목이 3개 미만이면 억지로 채우지 않고 실제 개수 + 사유(note)만 저장한다.
+- 조건을 충족하는 종목은 점수(_tie) 순으로 최대 30개(MAX_STORED_PICKS)까지 저장한다.
+  조건을 충족하는 종목이 3개 미만이면 억지로 채우지 않고 실제 개수 + 사유(note)만 저장한다.
+  앱은 저장된 종목 중 상위 5개를 기본으로 보여 주고, 3·5·10·전체 중 골라 표시할 수 있다.
 - 한 시장이 실패해도 나머지 시장은 갱신하고, 실패한 시장은 기존 picks.json의
   이전 정상 데이터를 유지(stale: true, lastError 기록)한다.
 """
@@ -62,6 +64,9 @@ MIN_HISTORY = 75
 PULLBACK_WINDOW = 10   # 직전 눌림 저점(손절가) 탐색 구간
 BELOW75_WINDOW = 10    # 최근 75일선 아래 마감 이력 탐색 구간
 WEAK_VOLUME_RATIO = 0.8
+
+# 한 회차에 저장하는 조건 충족 종목 상한(앱에서 기본 상위 5개·선택 3/10/전체로 표시)
+MAX_STORED_PICKS = 30
 
 # 누적 히스토리(history): 새 추천이 나와도 이전 회차를 지우지 않고 계속 백테스팅한다.
 HISTORY_MAX_ROUNDS_PER_MARKET = 15   # 시장별로 보존하는 최근 회차 수(오래된 것부터 정리)
@@ -826,7 +831,7 @@ def scan_market(market: str, candidates: list, args, now: dt.datetime, chart_cac
 
     qualified.sort(key=lambda p: p["_tie"], reverse=True)
     qcount = len(qualified)
-    top = qualified[:3]
+    top = qualified[:MAX_STORED_PICKS]
     for p in top:
         p.pop("_tie", None)
 
@@ -835,10 +840,10 @@ def scan_market(market: str, candidates: list, args, now: dt.datetime, chart_cac
         note = f"후보 {total}개 중 {analyzed}개 분석 · 조건 충족 종목 없음 — 억지로 채우지 않음"
     elif qcount < 3:
         note = f"후보 {total}개 중 {analyzed}개 분석 · 조건 충족 {qcount}종목뿐 — 억지로 채우지 않음"
-    elif qcount > 3:
-        note = f"후보 {total}개 중 {analyzed}개 분석 · 조건 충족 {qcount}종목 중 상위 3종목"
+    elif qcount > MAX_STORED_PICKS:
+        note = f"후보 {total}개 중 {analyzed}개 분석 · 조건 충족 {qcount}종목 중 상위 {MAX_STORED_PICKS}종목"
     else:
-        note = f"후보 {total}개 중 {analyzed}개 분석 · 조건 충족 3종목"
+        note = f"후보 {total}개 중 {analyzed}개 분석 · 조건 충족 {qcount}종목"
     if lagging > 0:
         note += f" · 최신 거래일 이전 종목 {lagging}개 제외"
     if unavailable:

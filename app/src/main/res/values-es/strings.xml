@@ -66,6 +66,13 @@
     <string name="filter_all">Todos</string>
     <string name="filter_perfect">Coincidencia exacta</string>
     <string name="filter_near">Cercano</string>
+    <string name="count_label">Cantidad mostrada</string>
+    <string name="count_chip_3">3</string>
+    <string name="count_chip_5">5</string>
+    <string name="count_chip_10">10</string>
+    <string name="count_chip_all">Todos</string>
+    <string name="count_summary_fmt">Total %1$d cumplen · mostrando los %2$d mejores</string>
+    <string name="count_summary_all_fmt">Total %1$d cumplen · mostrando todas</string>
     <string name="badge_perfect">Exacto</string>
     <string name="badge_near">Cercano</string>
     <string name="badge_weak">Volumen débil</string>

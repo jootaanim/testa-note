@@ -66,6 +66,13 @@
     <string name="filter_all">전체</string>
     <string name="filter_perfect">완벽 일치</string>
     <string name="filter_near">근접</string>
+    <string name="count_label">표시 개수</string>
+    <string name="count_chip_3">3개</string>
+    <string name="count_chip_5">5개</string>
+    <string name="count_chip_10">10개</string>
+    <string name="count_chip_all">전체</string>
+    <string name="count_summary_fmt">총 %1$d개 충족 · 상위 %2$d개 표시</string>
+    <string name="count_summary_all_fmt">총 %1$d개 충족 · 전체 표시</string>
     <string name="badge_perfect">완벽 일치</string>
     <string name="badge_near">근접</string>
     <string name="badge_weak">거래량 약세</string>

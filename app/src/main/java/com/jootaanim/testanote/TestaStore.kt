@@ -19,6 +19,7 @@ class TestaStore(context: Context) {
     companion object {
         const val PREFS_NAME = "testa_note_prefs"
         const val KEY_MARKET = "selected_market"
+        const val KEY_PICK_COUNT = "pick_count"
         const val KEY_CHECK_PREFIX = "check_"
         const val KEY_PRINCIPAL_PREFIX = "bt_principal_"
         const val KEY_MANUAL_PREFIX = "bt_manual_"
@@ -53,6 +54,14 @@ class TestaStore(context: Context) {
 
     fun setMarket(market: Market) {
         prefs.edit().putString(KEY_MARKET, market.id).commit()
+    }
+
+    // ───── 종목 탭 표시 개수 (v1.0.6) ─────
+    /** 저장된 값이 없거나 알 수 없는 값이면 기본 상위 5개. */
+    fun pickCount(): PickCount = PickCount.fromKey(prefs.getString(KEY_PICK_COUNT, null)) ?: PickCount.DEFAULT
+
+    fun setPickCount(count: PickCount) {
+        prefs.edit().putString(KEY_PICK_COUNT, count.key).commit()
     }
 
     // ───── 체크리스트 ─────

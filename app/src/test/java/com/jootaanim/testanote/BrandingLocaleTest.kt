@@ -197,17 +197,17 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.5\""))
-        assertTrue(gradle.contains("versionCode = 6"))
+        assertTrue(gradle.contains("versionName = \"1.0.6\""))
+        assertTrue(gradle.contains("versionCode = 7"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.5", mainStrings["app_version_label"])
-        // 무료 + AdMob 광고 전용(v1.0.5) — 인앱 결제 라이브러리 없음
+        assertEquals("v1.0.6", mainStrings["app_version_label"])
+        // 무료 + AdMob 광고 전용(v1.0.6) — 인앱 결제 라이브러리 없음
         assertFalse("billing 의존성이 남아 있다", gradle.contains("billing"))
     }
 
-    /** v1.0.5 — 인앱 결제 코드·리소스·문서가 0건이어야 한다(무료 + 광고 전용). */
+    /** v1.0.6 — 인앱 결제 코드·리소스·문서가 0건이어야 한다(무료 + 광고 전용). */
     @Test
     fun noBillingOrInAppPurchase_inAppResourcesDocsAndGradle() {
         val banned = listOf("billing", "BILLING", "Billing", "remove_ads", "AdFreeStore", "BillingManager", "billing_enabled")
@@ -273,6 +273,37 @@ class BrandingLocaleTest {
             val map = parseStrings(dir)
             for (k in listOf("live_badge_close", "live_basis_close_fmt", "asof_basis_today")) {
                 assertTrue("$lang/$k translated", map.getValue(k) != ko.getValue(k))
+            }
+        }
+    }
+
+    @Test
+    fun pickCountStrings_inAllTenLocales() {
+        val ko = parseStrings("values-ko")
+        assertEquals("표시 개수", ko["count_label"])
+        assertEquals("3개", ko["count_chip_3"])
+        assertEquals("5개", ko["count_chip_5"])
+        assertEquals("10개", ko["count_chip_10"])
+        assertEquals("전체", ko["count_chip_all"])
+        assertEquals("총 %1\$d개 충족 · 상위 %2\$d개 표시", ko["count_summary_fmt"])
+        assertEquals("총 %1\$d개 충족 · 전체 표시", ko["count_summary_all_fmt"])
+        val keys = listOf(
+            "count_label", "count_chip_3", "count_chip_5", "count_chip_10", "count_chip_all",
+            "count_summary_fmt", "count_summary_all_fmt",
+        )
+        for ((lang, dir) in locales) {
+            val map = parseStrings(dir)
+            for (k in keys) {
+                assertTrue("$lang/$k missing", map.containsKey(k))
+                assertTrue("$lang/$k blank", map.getValue(k).isNotBlank())
+            }
+            assertTrue("$lang count_summary_fmt %1\$d", map.getValue("count_summary_fmt").contains("%1\$d"))
+            assertTrue("$lang count_summary_fmt %2\$d", map.getValue("count_summary_fmt").contains("%2\$d"))
+            assertTrue("$lang count_summary_all_fmt %1\$d", map.getValue("count_summary_all_fmt").contains("%1\$d"))
+            if (lang != "ko" && lang != "en") {
+                assertTrue("$lang count_label translated", map.getValue("count_label") != ko.getValue("count_label"))
+                assertTrue("$lang count_summary_fmt translated", map.getValue("count_summary_fmt") != ko.getValue("count_summary_fmt"))
+                assertTrue("$lang count_summary_all_fmt translated", map.getValue("count_summary_all_fmt") != ko.getValue("count_summary_all_fmt"))
             }
         }
     }

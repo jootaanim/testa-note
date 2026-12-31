@@ -66,6 +66,13 @@
     <string name="filter_all">Alle</string>
     <string name="filter_perfect">Perfekte Übereinstimmung</string>
     <string name="filter_near">Knapp</string>
+    <string name="count_label">Angezeigte Anzahl</string>
+    <string name="count_chip_3">3</string>
+    <string name="count_chip_5">5</string>
+    <string name="count_chip_10">10</string>
+    <string name="count_chip_all">Alle</string>
+    <string name="count_summary_fmt">Insgesamt %1$d erfüllt · Top %2$d angezeigt</string>
+    <string name="count_summary_all_fmt">Insgesamt %1$d erfüllt · alle angezeigt</string>
     <string name="badge_perfect">Perfekt</string>
     <string name="badge_near">Knapp</string>
     <string name="badge_weak">Schwaches Volumen</string>

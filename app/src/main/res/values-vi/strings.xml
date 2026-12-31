@@ -66,6 +66,13 @@
     <string name="filter_all">Tất cả</string>
     <string name="filter_perfect">Khớp hoàn toàn</string>
     <string name="filter_near">Gần đạt</string>
+    <string name="count_label">Số lượng hiển thị</string>
+    <string name="count_chip_3">3</string>
+    <string name="count_chip_5">5</string>
+    <string name="count_chip_10">10</string>
+    <string name="count_chip_all">Tất cả</string>
+    <string name="count_summary_fmt">Tổng %1$d mã đạt · hiển thị %2$d mã hàng đầu</string>
+    <string name="count_summary_all_fmt">Tổng %1$d mã đạt · hiển thị tất cả</string>
     <string name="badge_perfect">Hoàn toàn</string>
     <string name="badge_near">Gần đạt</string>
     <string name="badge_weak">Khối lượng yếu</string>

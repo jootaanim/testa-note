@@ -66,6 +66,13 @@
     <string name="filter_all">全部</string>
     <string name="filter_perfect">完全符合</string>
     <string name="filter_near">接近</string>
+    <string name="count_label">顯示數量</string>
+    <string name="count_chip_3">3 檔</string>
+    <string name="count_chip_5">5 檔</string>
+    <string name="count_chip_10">10 檔</string>
+    <string name="count_chip_all">全部</string>
+    <string name="count_summary_fmt">共 %1$d 檔符合 · 顯示前 %2$d 檔</string>
+    <string name="count_summary_all_fmt">共 %1$d 檔符合 · 全部顯示</string>
     <string name="badge_perfect">完全符合</string>
     <string name="badge_near">接近</string>
     <string name="badge_weak">成交量偏弱</string>

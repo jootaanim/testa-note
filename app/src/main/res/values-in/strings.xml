@@ -66,6 +66,13 @@
     <string name="filter_all">Semua</string>
     <string name="filter_perfect">Cocok penuh</string>
     <string name="filter_near">Mendekati</string>
+    <string name="count_label">Jumlah ditampilkan</string>
+    <string name="count_chip_3">3</string>
+    <string name="count_chip_5">5</string>
+    <string name="count_chip_10">10</string>
+    <string name="count_chip_all">Semua</string>
+    <string name="count_summary_fmt">Total %1$d memenuhi · menampilkan %2$d teratas</string>
+    <string name="count_summary_all_fmt">Total %1$d memenuhi · menampilkan semua</string>
     <string name="badge_perfect">Cocok penuh</string>
     <string name="badge_near">Mendekati</string>
     <string name="badge_weak">Volume lemah</string>

@@ -66,6 +66,13 @@
     <string name="filter_all">すべて</string>
     <string name="filter_perfect">完全一致</string>
     <string name="filter_near">近似</string>
+    <string name="count_label">表示件数</string>
+    <string name="count_chip_3">3件</string>
+    <string name="count_chip_5">5件</string>
+    <string name="count_chip_10">10件</string>
+    <string name="count_chip_all">すべて</string>
+    <string name="count_summary_fmt">合計 %1$d銘柄が条件達成 · 上位 %2$d銘柄を表示</string>
+    <string name="count_summary_all_fmt">合計 %1$d銘柄が条件達成 · すべて表示</string>
     <string name="badge_perfect">完全一致</string>
     <string name="badge_near">近似</string>
     <string name="badge_weak">出来高弱い</string>

@@ -40,6 +40,26 @@ enum class StockFilter(val key: String, val labelRes: Int) {
     NEAR("near", R.string.filter_near),
 }
 
+/** 종목 탭 표시 개수 선택 칩(v1.0.6) — 기본 상위 5개. */
+enum class PickCount(val key: String, val limit: Int, val labelRes: Int) {
+    THREE("3", 3, R.string.count_chip_3),
+    FIVE("5", 5, R.string.count_chip_5),
+    TEN("10", 10, R.string.count_chip_10),
+    ALL("all", Int.MAX_VALUE, R.string.count_chip_all);
+
+    companion object {
+        val DEFAULT = FIVE
+        fun fromKey(key: String?): PickCount? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/**
+ * 충족 종목 중 위에서 [count]개만 — 조건 충족이 그보다 적으면 억지로 채우지 않고 있는 만큼만 보여 준다.
+ * [PickCount.ALL] 이면 저장된 충족 종목 전체.
+ */
+fun visiblePicks(picks: List<StockPick>, count: PickCount): List<StockPick> =
+    if (count == PickCount.ALL) picks else picks.take(count.limit)
+
 @Composable
 fun MarketChipsRow(
     selected: Market,
@@ -70,6 +90,8 @@ fun StocksScreen(
     market: Market,
     filter: StockFilter,
     onFilterChange: (StockFilter) -> Unit,
+    pickCount: PickCount,
+    onPickCountChange: (PickCount) -> Unit,
     onMarketChange: (Market) -> Unit,
     onUseInCalculator: (StockPick) -> Unit,
     onOpenUrl: (String) -> Unit,
@@ -86,7 +108,11 @@ fun StocksScreen(
     var searchText by remember(market) { mutableStateOf("") }
     var searchError by remember(market) { mutableStateOf(false) }
 
-    val filtered = spec.picks.filter {
+    val totalQualified = spec.picks.size
+    // v1.0.6: 상위 5개(기본)·3개·10개·전체 중 고른 개수만 보여 준다. 0~N개면 있는 만큼만 표시.
+    val shownPicks = visiblePicks(spec.picks, pickCount)
+    val cappedByCount = pickCount != PickCount.ALL && totalQualified > pickCount.limit
+    val filtered = shownPicks.filter {
         when (filter) {
             StockFilter.ALL -> true
             StockFilter.PERFECT -> it.match == MatchLevel.PERFECT
@@ -283,6 +309,46 @@ fun StocksScreen(
             }
         }
 
+        // 표시 개수 선택 칩(v1.0.6) — 기본 5개, 선택값은 TestaStore(SharedPreferences)에 저장
+        FinCard(padding = 16.dp) {
+            Text(
+                text = stringResource(R.string.count_label),
+                color = c.text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("count_label"),
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .testTag("count_chips"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (pc in PickCount.entries) {
+                    PillChip(
+                        text = stringResource(pc.labelRes),
+                        selected = pc == pickCount,
+                        onClick = { onPickCountChange(pc) },
+                        modifier = Modifier.testTag("count_chip_${pc.key}"),
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = if (cappedByCount) {
+                    stringResource(R.string.count_summary_fmt, totalQualified, pickCount.limit)
+                } else {
+                    stringResource(R.string.count_summary_all_fmt, totalQualified)
+                },
+                color = c.sub,
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+                modifier = Modifier.testTag("count_summary"),
+            )
+        }
+
         // 필터 칩
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -320,9 +386,9 @@ fun StocksScreen(
             }
         }
 
-        if (spec.picks.size < 3) {
+        if (totalQualified < 3) {
             Text(
-                text = stringResource(R.string.picks_few, spec.picks.size, spec.asOfDate),
+                text = stringResource(R.string.picks_few, totalQualified, spec.asOfDate),
                 color = c.sub,
                 fontSize = 12.5.sp,
                 lineHeight = 18.sp,

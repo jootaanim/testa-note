@@ -73,6 +73,7 @@ fun TestaApp(
     var market by remember { mutableStateOf(store.ensureMarket(locale)) }
     var tab by remember { mutableStateOf(AppTab.STOCKS) }
     var filter by remember { mutableStateOf(StockFilter.ALL) }
+    var pickCount by remember { mutableStateOf(store.pickCount()) }
     var showContact by remember { mutableStateOf(false) }
     var checks by remember { mutableStateOf((1..TestaStore.CHECK_COUNT).map { store.isChecked(it) }) }
     var liveVersion by remember { mutableStateOf(0) }
@@ -189,6 +190,11 @@ fun TestaApp(
                                     market = market,
                                     filter = filter,
                                     onFilterChange = { filter = it },
+                                    pickCount = pickCount,
+                                    onPickCountChange = {
+                                        pickCount = it
+                                        store.setPickCount(it)
+                                    },
                                     onMarketChange = { switchMarket(it) },
                                     onUseInCalculator = { pick ->
                                         val spec = AppData.spec(market)

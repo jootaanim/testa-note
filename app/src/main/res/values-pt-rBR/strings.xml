@@ -66,6 +66,13 @@
     <string name="filter_all">Todos</string>
     <string name="filter_perfect">Correspondência exata</string>
     <string name="filter_near">Próximo</string>
+    <string name="count_label">Quantidade exibida</string>
+    <string name="count_chip_3">3</string>
+    <string name="count_chip_5">5</string>
+    <string name="count_chip_10">10</string>
+    <string name="count_chip_all">Todos</string>
+    <string name="count_summary_fmt">Total de %1$d qualificadas · exibindo as %2$d melhores</string>
+    <string name="count_summary_all_fmt">Total de %1$d qualificadas · exibindo todas</string>
     <string name="badge_perfect">Exato</string>
     <string name="badge_near">Próximo</string>
     <string name="badge_weak">Volume fraco</string>

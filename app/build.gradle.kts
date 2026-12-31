@@ -36,8 +36,8 @@ android {
         applicationId = "com.jootaanim.testanote"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.0.6"
         // Google AdMob 앱 ID (테스타 투자노트, pub-4656291081553950).
         // AndroidManifest.xml 의 com.google.android.gms.ads.APPLICATION_ID 로 들어간다.
         // 디버그 빌드는 아래 debug 블록에서 Google 공식 테스트 앱 ID로 덮어쓴다.
@@ -122,7 +122,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // Google AdMob (하단 배너 광고) — Kotlin 2.1.21 호환 검증된 24.9.0
     implementation("com.google.android.gms:play-services-ads:24.9.0")
-    // 무료 + AdMob 광고 전용(v1.0.4) — 인앱 결제 라이브러리 없음.
+    // 무료 + AdMob 광고 전용(v1.0.4~) — 인앱 결제 라이브러리 없음.
 
     testImplementation(platform("androidx.compose:compose-bom:2025.06.00"))
     testImplementation("junit:junit:4.13.2")

@@ -66,6 +66,13 @@
     <string name="filter_all">All</string>
     <string name="filter_perfect">Perfect match</string>
     <string name="filter_near">Near</string>
+    <string name="count_label">Number shown</string>
+    <string name="count_chip_3">3</string>
+    <string name="count_chip_5">5</string>
+    <string name="count_chip_10">10</string>
+    <string name="count_chip_all">All</string>
+    <string name="count_summary_fmt">Total %1$d qualified · showing top %2$d</string>
+    <string name="count_summary_all_fmt">Total %1$d qualified · showing all</string>
     <string name="badge_perfect">Perfect</string>
     <string name="badge_near">Near</string>
     <string name="badge_weak">Weak volume</string>
@@ -247,7 +254,7 @@
     <string name="toast_quotes_fail">Couldn\'t load quotes. Keeping existing data.</string>
     <string name="toast_picks_fail">Couldn\'t load the latest picks. Keeping existing data.</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/3083008926</string>
-    <string name="app_version_label" translatable="false">v1.0.5</string>
+    <string name="app_version_label" translatable="false">v1.0.6</string>
     <string name="unit_kr" translatable="false">원</string>
     <string name="unit_jp" translatable="false">円</string>
     <string name="unit_us" translatable="false">$</string>

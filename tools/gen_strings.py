@@ -304,6 +304,45 @@ K("market_verified_kr",
 K("filter_all", "All", "전체", "すべて", "全部", "Todos", "Todos", "Alle", "Tous", "Semua", "Tất cả")
 K("filter_perfect", "Perfect match", "완벽 일치", "完全一致", "完全符合", "Coincidencia exacta", "Correspondência exata", "Perfekte Übereinstimmung", "Correspondance parfaite", "Cocok penuh", "Khớp hoàn toàn")
 K("filter_near", "Near", "근접", "近似", "接近", "Cercano", "Próximo", "Knapp", "Proche", "Mendekati", "Gần đạt")
+
+# ───────────── 표시 개수 선택 칩 (v1.0.6) ─────────────
+K("count_label",
+  "Number shown",
+  "표시 개수",
+  "表示件数",
+  "顯示數量",
+  "Cantidad mostrada",
+  "Quantidade exibida",
+  "Angezeigte Anzahl",
+  "Nombre affiché",
+  "Jumlah ditampilkan",
+  "Số lượng hiển thị")
+K("count_chip_3", "3", "3개", "3件", "3 檔", "3", "3", "3", "3", "3", "3")
+K("count_chip_5", "5", "5개", "5件", "5 檔", "5", "5", "5", "5", "5", "5")
+K("count_chip_10", "10", "10개", "10件", "10 檔", "10", "10", "10", "10", "10", "10")
+K("count_chip_all", "All", "전체", "すべて", "全部", "Todos", "Todos", "Alle", "Tous", "Semua", "Tất cả")
+K("count_summary_fmt",
+  "Total %1$d qualified · showing top %2$d",
+  "총 %1$d개 충족 · 상위 %2$d개 표시",
+  "合計 %1$d銘柄が条件達成 · 上位 %2$d銘柄を表示",
+  "共 %1$d 檔符合 · 顯示前 %2$d 檔",
+  "Total %1$d cumplen · mostrando los %2$d mejores",
+  "Total de %1$d qualificadas · exibindo as %2$d melhores",
+  "Insgesamt %1$d erfüllt · Top %2$d angezeigt",
+  "Total %1$d qualifiées · les %2$d premières affichées",
+  "Total %1$d memenuhi · menampilkan %2$d teratas",
+  "Tổng %1$d mã đạt · hiển thị %2$d mã hàng đầu")
+K("count_summary_all_fmt",
+  "Total %1$d qualified · showing all",
+  "총 %1$d개 충족 · 전체 표시",
+  "合計 %1$d銘柄が条件達成 · すべて表示",
+  "共 %1$d 檔符合 · 全部顯示",
+  "Total %1$d cumplen · mostrando todas",
+  "Total de %1$d qualificadas · exibindo todas",
+  "Insgesamt %1$d erfüllt · alle angezeigt",
+  "Total %1$d qualifiées · toutes affichées",
+  "Total %1$d memenuhi · menampilkan semua",
+  "Tổng %1$d mã đạt · hiển thị tất cả")
 K("badge_perfect", "Perfect", "완벽 일치", "完全一致", "完全符合", "Exacto", "Exato", "Perfekt", "Parfait", "Cocok penuh", "Hoàn toàn")
 K("badge_near", "Near", "근접", "近似", "接近", "Cercano", "Próximo", "Knapp", "Proche", "Mendekati", "Gần đạt")
 K("badge_weak", "Weak volume", "거래량 약세", "出来高弱い", "成交量偏弱", "Volumen débil", "Volume fraco", "Schwaches Volumen", "Volume faible", "Volume lemah", "Khối lượng yếu")
@@ -461,6 +500,7 @@ K("bt_sub",
   "Bagaimana jika Anda berinvestasi bobot sama (1/N) di penutupan yang direkomendasikan?",
   "Nếu bạn đầu tư chia đều (1/N) tại giá đóng cửa được khuyến nghị thì sao?")
 K("bt_round_fmt", "Round %1$d · %2$s %3$s", "%1$d회차 · %2$s %3$s", "第%1$d回・%2$s %3$s", "第 %1$d 次 · %2$s %3$s", "Ronda %1$d · %2$s %3$s", "Rodada %1$d · %2$s %3$s", "Runde %1$d · %2$s %3$s", "Tour %1$d · %2$s %3$s", "Putaran %1$d · %2$s %3$s", "Vòng %1$d · %2$s %3$s")
+K("bt_round_chip_fmt", "Round %1$d · %2$s", "%1$d회차 · %2$s", "第%1$d回・%2$s", "第 %1$d 次 · %2$s", "Ronda %1$d · %2$s", "Rodada %1$d · %2$s", "Runde %1$d · %2$s", "Tour %1$d · %2$s", "Putaran %1$d · %2$s", "Vòng %1$d · %2$s")
 K("bt_basis_rec", "Recommended %1$s %2$s", "추천일 %1$s %2$s", "推奨日 %1$s %2$s", "推薦日 %1$s %2$s", "Recomendado %1$s %2$s", "Recomendado %1$s %2$s", "Empfohlen %1$s %2$s", "Recommandé le %1$s %2$s", "Direkomendasikan %1$s %2$s", "Khuyến nghị %1$s %2$s")
 K("bt_basis_latest", "latest %1$s %2$s (%3$s)", "최신 %1$s %2$s (%3$s)", "最新 %1$s %2$s（%3$s）", "最新 %1$s %2$s（%3$s）", "último %1$s %2$s (%3$s)", "último %1$s %2$s (%3$s)", "zuletzt %1$s %2$s (%3$s)", "dernier %1$s %2$s (%3$s)", "terbaru %1$s %2$s (%3$s)", "mới nhất %1$s %2$s (%3$s)")
 K("bt_basis_latest_nonote", "latest %1$s %2$s", "최신 %1$s %2$s", "最新 %1$s %2$s", "最新 %1$s %2$s", "último %1$s %2$s", "último %1$s %2$s", "zuletzt %1$s %2$s", "dernier %1$s %2$s", "terbaru %1$s %2$s", "mới nhất %1$s %2$s")
@@ -1306,7 +1346,7 @@ K("toast_picks_fail",
 # 기본 strings.xml 에만 두는 비번역 항목 (단위·버전·광고 ID)
 NON_TRANSLATABLE = {
     "admob_banner_unit_id": "ca-app-pub-4656291081553950/3083008926",
-    "app_version_label": "v1.0.4",
+    "app_version_label": "v1.0.6",
     "unit_kr": "원",
     "unit_jp": "円",
     "unit_us": "$",

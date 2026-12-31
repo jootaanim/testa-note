@@ -463,7 +463,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.5")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.6")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
@@ -1025,5 +1025,164 @@ class MainActivityTest {
         // 최신 3회차: HMM 24700→25000(+1.2146%), JYP 53300→54000(+1.3133%) → +1.26%
         click("bt_round_chip_scan-KR-2026-12-30")
         compose.onNodeWithTag("bt_port_return").assertTextContains("+1.26%", substring = true)
+    }
+
+    // ───────────── v1.0.6: 상위 5개 기본 표시 + 표시 개수 선택(3·5·10·전체) ─────────────
+
+    /**
+     * KR 최신 추천 n개(티커 P01..Pn) + 히스토리 1회차(histN개, 티커 H01.., 12-30 추적 종가 포함) 피드.
+     * 모든 최신 종목은 2026-12-30(2회차), 히스토리는 2026-12-29(1회차) 기준이다.
+     */
+    private fun feedWithPicks(n: Int, histN: Int = 0): String {
+        fun pick(prefix: String, i: Int, price: Double): String {
+            val code = prefix + "%02d".format(i)
+            val stop = "%.1f".format(price * 0.9)
+            val target = "%.1f".format(price * 1.3)
+            val match = if (i == 1) "PERFECT" else "NEAR"
+            return """{"ticker":"$code","name":"종목$code","price":$price,"changePct":1.0,"volRatio":1.2,"match":"$match","stopPrice":$stop,"targetPrice":$target,"reason":"테스트 사유"}"""
+        }
+        val picks = (1..n).joinToString(",\n") { pick("P", it, 1000.0 + it * 10) }
+        val historyBlock = if (histN > 0) {
+            val hp = (1..histN).joinToString(",\n") { pick("H", it, 500.0 + it * 10) }
+            val closeArr = (1..histN).joinToString(",") { "%.1f".format(505.0 + it * 10) }
+            val highArr = (1..histN).joinToString(",") { "%.1f".format(510.0 + it * 10) }
+            val lowArr = (1..histN).joinToString(",") { "%.1f".format(500.0 + it * 10) }
+            """,
+          "history": [
+            {"id":"scan-KR-2026-12-29","market":"KR","asOfDate":"2026-12-29","source":"scan","round":1,
+             "note": "테스트 과거 회차", "picks": [$hp],
+             "track": [{"date":"2026-12-30","close":[$closeArr],"high":[$highArr],"low":[$lowArr]}]}
+          ]"""
+        } else ""
+        return """{
+          "schemaVersion": 1,
+          "generatedAt": "2026-12-30T15:05:00+09:00",
+          "markets": {
+            "KR": {
+              "asOfDate": "2026-12-30", "status": "ok", "stale": false, "lastError": null,
+              "note": "후보 100개 중 100개 분석 · 조건 충족 ${n}종목", "candidatesCount": 100,
+              "analyzedCount": 100, "qualifiedCount": $n, "updatedAt": "2026-12-30T15:05:00+09:00",
+              "picks": [$picks]
+            }
+          }$historyBlock
+        }""".trimIndent()
+    }
+
+    private fun applyFeed(feed: String) {
+        TestaStore(ctx).savePicksFeed(feed, 1_700_000_000_000L)
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun pickCount_defaultsToFive_withBuiltInThreeShowsAllThree() {
+        assertEquals(PickCount.FIVE, TestaStore(ctx).pickCount())
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 3개 충족 · 전체 표시")
+        for (tag in listOf("count_chip_3", "count_chip_5", "count_chip_10", "count_chip_all")) assertShown(tag)
+        assertShown("stock_card_018260")
+        assertShown("stock_card_086280")
+        assertShown("stock_card_218410")
+    }
+
+    @Test
+    fun pickCount_defaultsToFive_showsTopFiveOfMoreThanThree() {
+        applyFeed(feedWithPicks(n = 12))
+        assertEquals(PickCount.FIVE, TestaStore(ctx).pickCount())
+
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 12개 충족 · 상위 5개 표시")
+        // 기본 상위 5개만 카드로 보이고 6번째부터는 그리지 않는다
+        for (i in 1..5) assertShown("stock_card_P%02d".format(i))
+        assertFalse(exists("stock_card_P06"))
+        assertFalse(exists("stock_card_P12"))
+        // 상단 메타는 저장된 12종목 전체 기준
+        compose.onNodeWithTag("stocks_meta").assertTextContains("완벽 일치 1", substring = true)
+        compose.onNodeWithTag("stocks_meta").assertTextContains("근접 11", substring = true)
+    }
+
+    @Test
+    fun pickCount_switching3_5_10_all_changesCardsAndPersists() {
+        applyFeed(feedWithPicks(n = 12))
+
+        click("count_chip_3")
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 12개 충족 · 상위 3개 표시")
+        assertTrue(exists("stock_card_P03"))
+        assertFalse(exists("stock_card_P04"))
+        assertEquals(PickCount.THREE, TestaStore(ctx).pickCount())
+
+        click("count_chip_10")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 12개 충족 · 상위 10개 표시")
+        assertTrue(exists("stock_card_P10"))
+        assertFalse(exists("stock_card_P11"))
+        assertEquals(PickCount.TEN, TestaStore(ctx).pickCount())
+
+        click("count_chip_all")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 12개 충족 · 전체 표시")
+        for (i in 1..12) assertTrue("P%02d".format(i), exists("stock_card_P%02d".format(i)))
+        assertEquals(PickCount.ALL, TestaStore(ctx).pickCount())
+
+        // 재시작(재생성) 후에도 선택한 값이 유지된다
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertEquals(PickCount.ALL, TestaStore(ctx).pickCount())
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 12개 충족 · 전체 표시")
+        assertTrue(exists("stock_card_P12"))
+
+        click("count_chip_5")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 12개 충족 · 상위 5개 표시")
+        assertFalse(exists("stock_card_P06"))
+        assertEquals(PickCount.FIVE, TestaStore(ctx).pickCount())
+    }
+
+    @Test
+    fun pickCount_fewerThanFiveQualified_notPadded() {
+        applyFeed(feedWithPicks(n = 4))
+        // 기본 5개지만 4개뿐 → 있는 4개만, 5번째를 억지로 채우지 않는다
+        assertShown("stock_card_P01")
+        assertShown("stock_card_P04")
+        assertFalse(exists("stock_card_P05"))
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 4개 충족 · 전체 표시")
+
+        click("count_chip_3")
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 4개 충족 · 상위 3개 표시")
+        assertTrue(exists("stock_card_P03"))
+        assertFalse(exists("stock_card_P04"))
+
+        click("count_chip_10")
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 4개 충족 · 전체 표시")
+        assertTrue(exists("stock_card_P04"))
+        assertFalse(exists("stock_card_P05"))
+    }
+
+    @Test
+    fun backtest_roundWithManyPicks_usesAllStoredPicks() {
+        // 최신 8종목 + 과거 1회차 6종목(추적 종가 포함) — 백테스트는 표시 개수와 무관하게 회차 전체 종목을 쓴다
+        applyFeed(feedWithPicks(n = 8, histN = 6))
+        // 종목 탭 기본은 여전히 상위 5개
+        scrollTo("count_summary")
+        compose.onNodeWithTag("count_summary").assertTextContains("총 8개 충족 · 상위 5개 표시")
+        assertTrue(exists("stock_card_P05"))
+        assertFalse(exists("stock_card_P06"))
+
+        click("tab_backtest")
+        assertShown("bt_stock_P01")
+        assertShown("bt_stock_P08")
+        assertFalse(exists("bt_stock_H01"))
+
+        // 과거 1회차(6종목) → 저장된 6종목 전체로 백테스트
+        click("bt_round_chip_scan-KR-2026-12-29")
+        assertShown("bt_stock_H01")
+        assertShown("bt_stock_H06")
+        assertFalse(exists("bt_stock_H07"))
+        assertFalse(exists("bt_stock_P01"))
+        // H01 510→515(+0.9804%) … H06 560→565(+0.8929%) 평균 +0.9355% → +0.94%
+        compose.onNodeWithTag("bt_port_return").assertTextContains("+0.94%", substring = true)
+        assertShown("bt_day_2026-12-30")
     }
 }

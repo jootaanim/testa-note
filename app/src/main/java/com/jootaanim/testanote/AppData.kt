@@ -46,7 +46,11 @@ object AppData {
         for ((market, fm) in feed.markets) {
             val base = MARKETS.getValue(market)
             val snapshots = buildSnapshots(market, fm, feed.historyFor(market))
-            val latest = snapshots.last()
+            // 기본 스냅샷 = 이 시장의 현재 추천(markets)과 같은 회차. 히스토리에 현재 기준일보다
+            // 더 새로운 날짜의 회차가 남아 있는 날(스캔이 직전 확정 거래일로 되돌아간 경우)에도
+            // spec.picks·asOfDate 와 기본 스냅샷이 어긋나지 않게 한다.
+            val latest = snapshots.firstOrNull { it.recDate == fm.asOfDate && it.stocks == fm.picks }
+                ?: snapshots.last()
             out[market] = base.copy(
                 asOfDate = fm.asOfDate,
                 retrievedDate = dateKst(feed.generatedAtMillis),

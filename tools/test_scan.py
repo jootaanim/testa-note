@@ -386,6 +386,78 @@ class TrackUnitTest(unittest.TestCase):
         self.assertEqual(stats, {"ok": 0, "failed": 0, "skipped": 1})
 
 
+class StoredPicksLimitTest(unittest.TestCase):
+    """조건 충족 종목이 3개를 넘을 때 상위 30개(MAX_STORED_PICKS)까지 저장·정렬되고 note 가 실제 개수에 맞는지."""
+
+    def _args(self):
+        return mock.Mock(workers=1, delay=0.0, timeout=1.0, retries=0, lag_retry_delay=0.0)
+
+    def _chart(self, last_date, vol_mult):
+        # 모두 같은 상승 시계열 — 마지막 거래일 거래량 배수만 달리해 점수(_tie) 순서를 결정한다
+        ch = rising_chart(last_date, session="closed", local_today=last_date)
+        ch["bars"][-1]["volume"] = 100.0 * vol_mult
+        return ch
+
+    def _run(self, n, last_date="2026-12-31"):
+        codes = [f"S{i:02d}" for i in range(n)]
+        charts = {c: self._chart(last_date, i + 1) for i, c in enumerate(codes)}
+        candidates = [{"code": c, "name": "종목" + c} for c in codes]
+        kst = dt.timezone(dt.timedelta(hours=9))
+        now = dt.datetime(2026, 12, 31, 16, 0, tzinfo=kst).astimezone(dt.timezone.utc)
+
+        def fake_fetch(market, code, a, idx, n_):
+            ch = charts[code]
+            return ("ok", ch, scan.analyze(ch))
+
+        with mock.patch.object(scan, "fetch_symbol", side_effect=fake_fetch):
+            return scan.scan_market("KR", candidates, self._args(), now)
+
+    def test_more_than_three_qualified_keeps_top_30_sorted(self):
+        self.assertEqual(scan.MAX_STORED_PICKS, 30)
+        result = self._run(35)
+        self.assertTrue(result["ok"])
+        e = result["entry"]
+        self.assertEqual(e["qualifiedCount"], 35)
+        self.assertEqual(len(e["picks"]), 30)
+        # _tie 내림차순 = 거래량 배수(여기서는 vol_mult) 내림차순
+        self.assertEqual([p["ticker"] for p in e["picks"]], [f"S{i:02d}" for i in range(34, 4, -1)])
+        ratios = [p["volRatio"] for p in e["picks"]]
+        self.assertEqual(ratios, sorted(ratios, reverse=True))
+        self.assertIn("조건 충족 35종목 중 상위 30종목", e["note"])
+
+    def test_three_to_thirty_qualified_are_all_stored(self):
+        seven = self._run(7)["entry"]
+        self.assertEqual(seven["qualifiedCount"], 7)
+        self.assertEqual(len(seven["picks"]), 7)
+        self.assertIn("조건 충족 7종목", seven["note"])
+        self.assertNotIn("억지로", seven["note"])
+        self.assertNotIn("상위", seven["note"])
+
+        three = self._run(3)["entry"]
+        self.assertEqual(len(three["picks"]), 3)
+        self.assertEqual(three["note"].split(" · ")[0], "후보 3개 중 3개 분석")
+        self.assertIn("조건 충족 3종목", three["note"])
+        self.assertNotIn("상위", three["note"])
+
+        thirty = self._run(30)["entry"]
+        self.assertEqual(len(thirty["picks"]), 30)
+        self.assertIn("조건 충족 30종목", thirty["note"])
+        self.assertNotIn("상위", thirty["note"])
+
+    def test_fewer_than_three_qualified_are_not_padded(self):
+        two = self._run(2)["entry"]
+        self.assertEqual(two["qualifiedCount"], 2)
+        self.assertEqual([p["ticker"] for p in two["picks"]], ["S01", "S00"])
+        self.assertIn("조건 충족 2종목뿐 — 억지로 채우지 않음", two["note"])
+
+    def test_history_stores_the_same_top_list(self):
+        entry = self._run(35)["entry"]
+        history = []
+        self.assertTrue(scan.upsert_scan_history(history, "KR", entry))
+        self.assertEqual(len(history[0]["picks"]), 30)
+        self.assertEqual([p["ticker"] for p in history[0]["picks"]], [p["ticker"] for p in entry["picks"]])
+
+
 class MainFlowTest(unittest.TestCase):
     """scan.main() 전체 흐름 — 네트워크 없이 scan_market / fetch_chart_for 를 대체."""
 

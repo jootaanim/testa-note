@@ -27,7 +27,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.5/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.6/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.5/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.6/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -173,6 +173,32 @@ class ScreenshotRenderTest {
         }
     """.trimIndent()
 
+    /** v1.0.6 — KR 12종목 충족 피드(기본 5개·3개·10개·전체 선택을 비교하기 위한 샘플). */
+    private fun countFeed(): String {
+        fun pick(i: Int, price: Double): String {
+            val code = "P%02d".format(i)
+            val stop = "%.1f".format(price * 0.9)
+            val target = "%.1f".format(price * 1.3)
+            val match = if (i == 1) "PERFECT" else "NEAR"
+            return """{"ticker":"$code","name":"종목$code","price":$price,"changePct":1.0,"volRatio":1.2,"match":"$match","stopPrice":$stop,"targetPrice":$target,"reason":"5·25·75 정배열·세 선 우상향, 종가 5일선 위"}"""
+        }
+        val picks = (1..12).joinToString(",\n") { pick(it, 1000.0 + it * 10) }
+        return """{
+          "schemaVersion": 1,
+          "generatedAt": "2026-12-31T16:05:00+09:00",
+          "markets": {
+            "KR": {
+              "asOfDate": "2026-12-31", "asOfBasis": "today_close", "session": "closed",
+              "status": "ok", "stale": false, "lastError": null,
+              "note": "후보 89개 중 89개 분석 · 조건 충족 12종목 · 당일 종가 반영",
+              "candidatesCount": 89, "analyzedCount": 89, "qualifiedCount": 12,
+              "updatedAt": "2026-12-31T16:05:00+09:00",
+              "picks": [$picks]
+            }
+          }
+        }""".trimIndent()
+    }
+
     private fun todayCloseQuotes(): Map<String, LiveQuote> = mapOf(
         "018260" to LiveQuote(308000.0, 1.32, 1.21, "2026-12-31", 309500.0, 303000.0, false,
             ma5 = 302000.0, ma25 = 264000.0, ma75 = 231000.0, aligned = true, above5 = true, qualified = true,
@@ -271,5 +297,23 @@ class ScreenshotRenderTest {
         runCatching { compose.onNodeWithTag("bt_port_return").performScrollTo() }
         compose.waitForIdle()
         capture("11_backtest_past_round_today_return.png")
+
+        // v1.0.6 — 표시 개수 선택: 기본 5개(상위 5개) 화면과 전체·10개 선택 화면
+        TestaStore(ctx).savePicksFeed(countFeed(), 1_700_000_000_000L)
+        TestaStore(ctx).clearLiveQuotes(Market.KR)
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        tap("count_chip_5")
+        runCatching { compose.onNodeWithTag("filter_all").performScrollTo() }
+        compose.waitForIdle()
+        capture("01_top5_default.png")
+        tap("count_chip_all")
+        runCatching { compose.onNodeWithTag("filter_all").performScrollTo() }
+        compose.waitForIdle()
+        capture("02_count_selector.png")
+        tap("count_chip_10")
+        runCatching { compose.onNodeWithTag("filter_all").performScrollTo() }
+        compose.waitForIdle()
+        capture("03_count_10.png")
     }
 }

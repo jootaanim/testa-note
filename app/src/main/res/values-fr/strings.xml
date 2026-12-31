@@ -66,6 +66,13 @@
     <string name="filter_all">Tous</string>
     <string name="filter_perfect">Correspondance parfaite</string>
     <string name="filter_near">Proche</string>
+    <string name="count_label">Nombre affiché</string>
+    <string name="count_chip_3">3</string>
+    <string name="count_chip_5">5</string>
+    <string name="count_chip_10">10</string>
+    <string name="count_chip_all">Tous</string>
+    <string name="count_summary_fmt">Total %1$d qualifiées · les %2$d premières affichées</string>
+    <string name="count_summary_all_fmt">Total %1$d qualifiées · toutes affichées</string>
     <string name="badge_perfect">Parfait</string>
     <string name="badge_near">Proche</string>
     <string name="badge_weak">Volume faible</string>

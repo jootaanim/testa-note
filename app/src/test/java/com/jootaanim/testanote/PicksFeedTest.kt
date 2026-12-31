@@ -512,6 +512,50 @@ class PicksFeedTest {
     }
 
     @Test
+    fun applyFeed_marketOlderThanNewestHistoryRound_defaultSnapshotFollowsCurrentPicks() {
+        // 라이브 사례: markets KR 은 12-29(직전 확정 종가)인데 history 에는 12-30 회차가 남아 있다.
+        val feedText = """
+            {
+              "schemaVersion": 1,
+              "generatedAt": "2026-12-31T11:11:12+09:00",
+              "markets": {
+                "KR": {
+                  "asOfDate": "2026-12-29", "status": "ok", "stale": false, "lastError": null,
+                  "note": "직전 확정 종가 기준", "candidatesCount": 89,
+                  "picks": [
+                    {"ticker":"028050","name":"삼성E&A","price":71600.0,"changePct":3.32,"volRatio":0.87,"match":"NEAR","stopPrice":63200.0,"targetPrice":96800.0}
+                  ]
+                }
+              },
+              "history": [
+                {"id":"scan-KR-2026-12-29","market":"KR","asOfDate":"2026-12-29","source":"scan","round":1,
+                 "picks":[{"ticker":"028050","name":"삼성E&A","price":71600.0,"stopPrice":63200.0,"targetPrice":96800.0}],
+                 "track":[{"date":"2026-12-30","close":[72000.0],"high":[72500.0],"low":[71000.0]}]},
+                {"id":"scan-KR-2026-12-30","market":"KR","asOfDate":"2026-12-30","source":"scan","round":2,
+                 "picks":[{"ticker":"011200","name":"HMM","price":24700.0,"stopPrice":21700.0,"targetPrice":33700.0}],
+                 "track":[]}
+              ]
+            }
+        """.trimIndent()
+        val feed = PicksFeedParser.parse(feedText)!!
+        AppData.applyFeed(feed, 1L)
+        val kr = AppData.spec(Market.KR)
+        assertEquals("2026-12-29", kr.asOfDate)
+        assertEquals("2026-12-29", kr.snapshot.recDate)
+        assertEquals("scan-KR-2026-12-29", kr.snapshot.id)
+        assertEquals(listOf("028050"), kr.snapshot.stocks.map { it.code })
+        assertEquals(kr.picks.map { it.code }, kr.snapshot.stocks.map { it.code })
+        // 두 회차가 모두 남아 있고(오래된 12-29 → 최신 12-30), 라운드 번호도 연속이다
+        assertEquals(listOf(1, 2), kr.snapshots.map { it.round })
+        assertEquals(listOf("scan-KR-2026-12-29", "scan-KR-2026-12-30"), kr.snapshots.map { it.id })
+        assertEquals(listOf("2026-12-29", "2026-12-30"), kr.snapshots.map { it.recDate })
+        // 12-29 회차는 현재 추천 종목 + 12-30 track 종가를 합친다
+        assertEquals(listOf("2026-12-29", "2026-12-30"), kr.snapshot.days.map { it.date })
+        assertEquals(72000.0, kr.snapshot.days[1].prices.getValue("028050"), 0.001)
+        AppData.applyFeed(null, 0L)
+    }
+
+    @Test
     fun applyFeed_feedWithoutHistory_keepsSingleLatestSnapshot() {
         val feed = PicksFeedParser.parse(validFeed)!!
         AppData.applyFeed(feed, 1L)
@@ -587,8 +631,11 @@ class PicksFeedTest {
             val spec = AppData.spec(m)
             assertTrue("$m snapshots", spec.snapshots.isNotEmpty())
             assertEquals("$m round 순번", spec.snapshots.indices.map { it + 1 }, spec.snapshots.map { it.round })
-            assertEquals("$m 기본 스냅샷은 최신 회차", spec.snapshots.last(), spec.snapshot)
+            // 기본 스냅샷은 현재 추천(markets)과 같은 회차 — 라이브 데이터에 현재보다 새 날짜의 히스토리 회차가
+            // 남아 있어도(스캔이 직전 확정 거래일로 되돌아간 날) 기준일·종목이 picks 와 일치한다.
+            assertEquals("$m 기본 스냅샷 기준일", spec.asOfDate, spec.snapshot.recDate)
             assertEquals("$m 최신 종목", spec.snapshot.stocks.map { it.code }, spec.picks.map { it.code })
+            assertTrue("$m 스냅샷 날짜 순서", spec.snapshots.last().recDate >= spec.snapshot.recDate)
             for (s in spec.snapshots) {
                 assertTrue("$m ${s.id} days", s.days.isNotEmpty())
                 assertEquals(s.recDate, s.days.first().date)

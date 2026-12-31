@@ -288,4 +288,27 @@ class TestaLogicTest {
         assertEquals(DayTag.MANUAL, m.latest!!.tag)
         assertEquals(0.0, m.portRet, 0.0001)
     }
+
+    @Test
+    fun visiblePicks_limitsByPickCount_andNeverPads() {
+        val picks = (1..7).map {
+            StockPick("P$it", "종목$it", 1000.0 + it, 900.0 + it, 1300.0 + it, 1.0, 1.2, MatchLevel.NEAR)
+        }
+        // 기본은 상위 5개
+        assertEquals(PickCount.FIVE, PickCount.DEFAULT)
+        assertEquals("5", PickCount.FIVE.key)
+        assertEquals(listOf("P1", "P2", "P3", "P4", "P5"), visiblePicks(picks, PickCount.FIVE).map { it.code })
+        assertEquals(3, visiblePicks(picks, PickCount.THREE).size)
+        assertEquals(7, visiblePicks(picks, PickCount.TEN).size)
+        assertEquals(7, visiblePicks(picks, PickCount.ALL).size)
+        // 조건 충족이 N개보다 적으면 억지로 채우지 않고 있는 만큼만
+        assertEquals(3, visiblePicks(picks.take(3), PickCount.FIVE).size)
+        assertEquals(listOf("P1", "P2"), visiblePicks(picks.take(2), PickCount.TEN).map { it.code })
+        assertEquals(emptyList<StockPick>(), visiblePicks(emptyList(), PickCount.ALL))
+        // 저장값 해석 — 모르는 값·없음은 기본(5)으로
+        assertEquals(PickCount.ALL, PickCount.fromKey("all"))
+        assertEquals(PickCount.THREE, PickCount.fromKey("3"))
+        assertNull(PickCount.fromKey("99"))
+        assertNull(PickCount.fromKey(null))
+    }
 }
