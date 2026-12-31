@@ -3,11 +3,12 @@ package com.jootaanim.testanote
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,6 +59,7 @@ private val STOCK_COLORS = listOf(
 
 private fun stockColor(i: Int): Color = STOCK_COLORS[i % STOCK_COLORS.size]
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BacktestScreen(
     market: Market,
@@ -77,7 +79,9 @@ fun BacktestScreen(
     // v1.0.5: 시장의 모든 회차(과거 회차 + 최신 회차). 회차 칩으로 골라 본다.
     val snapshots = spec.snapshots.ifEmpty { listOf(spec.snapshot) }
     var selectedSnapshotId by remember(market) { mutableStateOf<String?>(null) }
-    val snapshot = snapshots.firstOrNull { it.id == selectedSnapshotId } ?: snapshots.last()
+    // 기본 선택은 최신 회차. 최신 회차가 빈 추천(조건 충족 0종목)이면 추천이 있는 마지막 회차로 시작한다.
+    val defaultSnapshot = snapshots.lastOrNull { it.stocks.isNotEmpty() } ?: snapshots.last()
+    val snapshot = snapshots.firstOrNull { it.id == selectedSnapshotId } ?: defaultSnapshot
     val siteName = stringResource(spec.siteNameRes)
 
     var principalText by remember(market) {
@@ -210,12 +214,12 @@ fun BacktestScreen(
                 lineHeight = 19.sp,
             )
             Spacer(Modifier.height(12.dp))
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .testTag("bt_round_chip"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 snapshots.forEach { snap ->
                     val isSelected = snap.id == snapshot.id
