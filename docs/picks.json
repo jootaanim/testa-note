@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T09:37:33+09:00",
+  "generatedAt": "2026-12-31T11:11:12+09:00",
   "source": "Yahoo Finance chart API v8 (interval=1d, range=6mo), instrumentType=EQUITY only",
   "rule": "5일>25일>75일선 정배열·세 선 모두 우상향, 종가 5일선 위. 양봉 5일선 회복 + 거래량 1배 이상 + 최근 10거래일 75일선 아래 마감 없음 = PERFECT, 정배열·5일선 위이나 일부 미충족 = NEAR. 손절가=최근 눌림 저점, 목표가=진입가+3×(진입가−손절가).",
   "markets": {
@@ -15,7 +15,7 @@
       "candidatesCount": 89,
       "analyzedCount": 89,
       "qualifiedCount": 10,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "011200",
@@ -81,7 +81,7 @@
       "candidatesCount": 97,
       "analyzedCount": 96,
       "qualifiedCount": 33,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "9020",
@@ -137,67 +137,67 @@
       ]
     },
     "US": {
-      "asOfDate": "2026-12-30",
-      "asOfBasis": "today_close",
+      "asOfDate": "2026-12-29",
+      "asOfBasis": "prev_close",
       "session": "closed",
       "status": "ok",
       "stale": false,
       "lastError": null,
-      "note": "후보 132개 중 130개 분석 · 조건 충족 10종목 중 상위 3종목 · 조회 불가 2개 · 당일 종가 반영",
+      "note": "후보 132개 중 130개 분석 · 조건 충족 28종목 중 상위 3종목 · 조회 불가 2개 · 직전 확정 종가 기준",
       "candidatesCount": 132,
       "analyzedCount": 130,
-      "qualifiedCount": 10,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "qualifiedCount": 28,
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
-        {
-          "ticker": "PANW",
-          "name": "Palo Alto Networks",
-          "price": 522.92,
-          "changePct": 3.0,
-          "ma5": 505.66,
-          "ma25": 450.58,
-          "ma75": 394.87,
-          "volRatio": 1.82,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 439.7,
-          "targetPrice": 772.58,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
-        {
-          "ticker": "LMT",
-          "name": "Lockheed Martin",
-          "price": 634.31,
-          "changePct": 1.11,
-          "ma5": 626.12,
-          "ma25": 610.45,
-          "ma75": 576.42,
-          "volRatio": 1.73,
-          "match": "NEAR",
-          "weakVolume": false,
-          "below75": false,
-          "notConfirmed": true,
-          "stopPrice": 570.26,
-          "targetPrice": 826.46,
-          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
-        },
         {
           "ticker": "PLTR",
           "name": "Palantir",
-          "price": 212.92,
-          "changePct": 2.11,
-          "ma5": 208.85,
-          "ma25": 187.74,
-          "ma75": 184.57,
-          "volRatio": 1.55,
+          "price": 208.53,
+          "changePct": 0.83,
+          "ma5": 207.42,
+          "ma25": 185.59,
+          "ma75": 184.04,
+          "volRatio": 0.72,
+          "match": "NEAR",
+          "weakVolume": true,
+          "below75": true,
+          "notConfirmed": false,
+          "stopPrice": 175.5,
+          "targetPrice": 307.62,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 거래량 0.72배로 약세, 최근 10거래일 내 75일선 아래 마감 이력"
+        },
+        {
+          "ticker": "MA",
+          "name": "Mastercard",
+          "price": 683.18,
+          "changePct": 0.17,
+          "ma5": 678.79,
+          "ma25": 663.53,
+          "ma75": 625.89,
+          "volRatio": 1.27,
           "match": "NEAR",
           "weakVolume": false,
           "below75": false,
           "notConfirmed": true,
-          "stopPrice": 177.23,
-          "targetPrice": 319.99,
+          "stopPrice": 631.25,
+          "targetPrice": 838.97,
+          "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 캔들이 양봉이 아님"
+        },
+        {
+          "ticker": "CME",
+          "name": "CME Group",
+          "price": 323.66,
+          "changePct": 0.56,
+          "ma5": 320.88,
+          "ma25": 316.32,
+          "ma75": 298.4,
+          "volRatio": 1.14,
+          "match": "NEAR",
+          "weakVolume": false,
+          "below75": false,
+          "notConfirmed": true,
+          "stopPrice": 304.27,
+          "targetPrice": 381.83,
           "reason": "5·25·75 정배열·세 선 우상향, 종가 5일선 위 / 오늘 5일선 회복(눌림 후 양봉 돌파) 미확인"
         }
       ]
@@ -205,7 +205,7 @@
     "TW": {
       "asOfDate": "2026-12-30",
       "asOfBasis": "prev_close",
-      "session": "pre",
+      "session": "open",
       "status": "ok",
       "stale": false,
       "lastError": null,
@@ -213,7 +213,7 @@
       "candidatesCount": 65,
       "analyzedCount": 64,
       "qualifiedCount": 3,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "2603",
@@ -279,7 +279,7 @@
       "candidatesCount": 67,
       "analyzedCount": 55,
       "qualifiedCount": 0,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": []
     },
     "DE": {
@@ -293,7 +293,7 @@
       "candidatesCount": 50,
       "analyzedCount": 49,
       "qualifiedCount": 18,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "SRT3",
@@ -359,7 +359,7 @@
       "candidatesCount": 46,
       "analyzedCount": 45,
       "qualifiedCount": 12,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "SCR",
@@ -425,7 +425,7 @@
       "candidatesCount": 36,
       "analyzedCount": 35,
       "qualifiedCount": 11,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "FAE",
@@ -491,7 +491,7 @@
       "candidatesCount": 58,
       "analyzedCount": 58,
       "qualifiedCount": 2,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "ACES",
@@ -532,7 +532,7 @@
     "VN": {
       "asOfDate": "2026-12-30",
       "asOfBasis": "prev_close",
-      "session": "pre",
+      "session": "open",
       "status": "ok",
       "stale": false,
       "lastError": null,
@@ -540,7 +540,7 @@
       "candidatesCount": 63,
       "analyzedCount": 56,
       "qualifiedCount": 2,
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "picks": [
         {
           "ticker": "VJC",
@@ -586,7 +586,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 89개 중 89개 분석 · 조건 충족 10종목 중 상위 3종목 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 89,
       "qualifiedCount": 10,
       "picks": [
@@ -633,7 +633,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 97개 중 96개 분석 · 조건 충족 33종목 중 상위 3종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 97,
       "qualifiedCount": 33,
       "picks": [
@@ -719,7 +719,7 @@
         }
       ],
       "track": [],
-      "round": 3
+      "round": 4
     },
     {
       "id": "scan-TW-2026-12-30",
@@ -727,7 +727,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 65개 중 64개 분석 · 조건 충족 3종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 65,
       "qualifiedCount": 3,
       "picks": [
@@ -774,7 +774,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 58개 중 58개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 58,
       "qualifiedCount": 2,
       "picks": [
@@ -810,7 +810,7 @@
       "asOfDate": "2026-12-30",
       "source": "scan",
       "note": "후보 63개 중 56개 분석 · 조건 충족 2종목뿐 — 억지로 채우지 않음 · 조회 불가 7개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 63,
       "qualifiedCount": 2,
       "picks": [
@@ -971,6 +971,53 @@
       "round": 3
     },
     {
+      "id": "scan-US-2026-12-29",
+      "market": "US",
+      "asOfDate": "2026-12-29",
+      "source": "scan",
+      "note": "후보 132개 중 130개 분석 · 조건 충족 28종목 중 상위 3종목 · 조회 불가 2개 · 직전 확정 종가 기준",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
+      "candidatesCount": 132,
+      "qualifiedCount": 28,
+      "picks": [
+        {
+          "ticker": "PLTR",
+          "name": "Palantir",
+          "price": 208.53,
+          "stopPrice": 175.5,
+          "targetPrice": 307.62,
+          "changePct": 0.83,
+          "volRatio": 0.72,
+          "ma5": 207.42,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "MA",
+          "name": "Mastercard",
+          "price": 683.18,
+          "stopPrice": 631.25,
+          "targetPrice": 838.97,
+          "changePct": 0.17,
+          "volRatio": 1.27,
+          "ma5": 678.79,
+          "match": "NEAR"
+        },
+        {
+          "ticker": "CME",
+          "name": "CME Group",
+          "price": 323.66,
+          "stopPrice": 304.27,
+          "targetPrice": 381.83,
+          "changePct": 0.56,
+          "volRatio": 1.14,
+          "ma5": 320.88,
+          "match": "NEAR"
+        }
+      ],
+      "track": [],
+      "round": 3
+    },
+    {
       "id": "scan-TW-2026-12-29",
       "market": "TW",
       "asOfDate": "2026-12-29",
@@ -1042,7 +1089,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 50개 중 49개 분석 · 조건 충족 18종목 중 상위 3종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 50,
       "qualifiedCount": 18,
       "picks": [
@@ -1089,7 +1136,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 46개 중 45개 분석 · 조건 충족 12종목 중 상위 3종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 46,
       "qualifiedCount": 12,
       "picks": [
@@ -1136,7 +1183,7 @@
       "asOfDate": "2026-12-29",
       "source": "scan",
       "note": "후보 36개 중 35개 분석 · 조건 충족 11종목 중 상위 3종목 · 조회 불가 1개 · 직전 확정 종가 기준",
-      "updatedAt": "2026-12-31T09:37:33+09:00",
+      "updatedAt": "2026-12-31T11:11:12+09:00",
       "candidatesCount": 36,
       "qualifiedCount": 11,
       "picks": [
