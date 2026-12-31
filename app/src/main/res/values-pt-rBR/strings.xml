@@ -118,6 +118,7 @@
     <string name="bt_round_latest_badge">Mais recente</string>
     <string name="bt_round_picker_close">Fechar</string>
     <string name="bt_round_empty">Nesta rodada nenhuma ação atendeu às condições.</string>
+    <string name="bt_round_retention_note">As últimas %1$d rodadas são mantidas; as mais antigas são removidas automaticamente.</string>
     <string name="bt_basis_rec">Recomendado %1$s %2$s</string>
     <string name="bt_basis_latest">último %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">último %1$s %2$s</string>

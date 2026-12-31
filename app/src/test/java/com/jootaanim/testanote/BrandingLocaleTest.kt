@@ -197,13 +197,13 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.7\""))
-        assertTrue(gradle.contains("versionCode = 8"))
+        assertTrue(gradle.contains("versionName = \"1.0.8\""))
+        assertTrue(gradle.contains("versionCode = 9"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.7", mainStrings["app_version_label"])
-        // 무료 + AdMob 광고 전용(v1.0.7) — 인앱 결제 라이브러리 없음
+        assertEquals("v1.0.8", mainStrings["app_version_label"])
+        // 무료 + AdMob 광고 전용(v1.0.8) — 인앱 결제 라이브러리 없음
         assertFalse("billing 의존성이 남아 있다", gradle.contains("billing"))
     }
 
@@ -339,6 +339,32 @@ class BrandingLocaleTest {
                 assertTrue("$lang bt_round_empty translated", map.getValue("bt_round_empty") != ko.getValue("bt_round_empty"))
             }
         }
+    }
+
+    /** v1.0.8 — 회차 보관 개수 안내(최근 15회차, 초과 시 오래된 회차 자동 삭제) 문구가 10개 언어로 완전하고 스캐너 한도와 같다. */
+    @Test
+    fun roundRetentionNote_inAllTenLocales_andMatchesScannerLimit() {
+        val ko = parseStrings("values-ko")
+        assertEquals(
+            "최근 %1\$d회차까지 보관되며, 초과 시 가장 오래된 회차부터 자동 삭제돼요.",
+            ko["bt_round_retention_note"],
+        )
+        for ((lang, dir) in locales) {
+            val map = parseStrings(dir)
+            val v = map["bt_round_retention_note"]
+            assertTrue("$lang bt_round_retention_note missing", v != null)
+            assertTrue("$lang bt_round_retention_note %1\$d", v!!.contains("%1\$d"))
+            if (lang != "ko" && lang != "en") {
+                assertTrue("$lang bt_round_retention_note translated", v != ko["bt_round_retention_note"])
+            }
+        }
+        // 앱 안내 문구의 보관 한도와 스캐너가 실제로 보존하는 회차 수가 같아야 한다.
+        assertEquals(15, ROUND_HISTORY_LIMIT)
+        val scan = File(root, "tools/scan.py").readText()
+        assertTrue(
+            "tools/scan.py 의 HISTORY_MAX_ROUNDS_PER_MARKET 이 15 가 아니다",
+            Regex("""^HISTORY_MAX_ROUNDS_PER_MARKET\s*=\s*15\b""", RegexOption.MULTILINE).containsMatchIn(scan),
+        )
     }
 
     @Test

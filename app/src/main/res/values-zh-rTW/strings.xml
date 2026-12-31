@@ -118,6 +118,7 @@
     <string name="bt_round_latest_badge">最新</string>
     <string name="bt_round_picker_close">關閉</string>
     <string name="bt_round_empty">此次沒有符合條件的個股。</string>
+    <string name="bt_round_retention_note">最多保留最近 %1$d 次，超過時會自動刪除最舊的次數。</string>
     <string name="bt_basis_rec">推薦日 %1$s %2$s</string>
     <string name="bt_basis_latest">最新 %1$s %2$s（%3$s）</string>
     <string name="bt_basis_latest_nonote">最新 %1$s %2$s</string>

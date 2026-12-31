@@ -118,6 +118,7 @@
     <string name="bt_round_latest_badge">Neueste</string>
     <string name="bt_round_picker_close">Schließen</string>
     <string name="bt_round_empty">In dieser Runde hat keine Aktie die Bedingungen erfüllt.</string>
+    <string name="bt_round_retention_note">Die letzten %1$d Runden werden gespeichert; ältere werden automatisch entfernt.</string>
     <string name="bt_basis_rec">Empfohlen %1$s %2$s</string>
     <string name="bt_basis_latest">zuletzt %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">zuletzt %1$s %2$s</string>

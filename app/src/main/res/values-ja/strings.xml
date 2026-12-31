@@ -118,6 +118,7 @@
     <string name="bt_round_latest_badge">最新</string>
     <string name="bt_round_picker_close">閉じる</string>
     <string name="bt_round_empty">この回は条件を満たした銘柄がありません。</string>
+    <string name="bt_round_retention_note">最新%1$d回分を保存し、超えた場合は最も古い回から自動で削除されます。</string>
     <string name="bt_basis_rec">推奨日 %1$s %2$s</string>
     <string name="bt_basis_latest">最新 %1$s %2$s（%3$s）</string>
     <string name="bt_basis_latest_nonote">最新 %1$s %2$s</string>

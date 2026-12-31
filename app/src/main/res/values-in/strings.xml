@@ -118,6 +118,7 @@
     <string name="bt_round_latest_badge">Terbaru</string>
     <string name="bt_round_picker_close">Tutup</string>
     <string name="bt_round_empty">Tidak ada saham yang memenuhi syarat di putaran ini.</string>
+    <string name="bt_round_retention_note">%1$d putaran terakhir disimpan; putaran yang lebih lama dihapus otomatis.</string>
     <string name="bt_basis_rec">Direkomendasikan %1$s %2$s</string>
     <string name="bt_basis_latest">terbaru %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">terbaru %1$s %2$s</string>

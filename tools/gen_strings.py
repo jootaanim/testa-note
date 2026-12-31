@@ -510,6 +510,7 @@ K("bt_round_stocks_fmt", "%1$d stocks", "종목 %1$d개", "%1$d銘柄", "%1$d �
 K("bt_round_latest_badge", "Latest", "최신", "最新", "最新", "Última", "Mais recente", "Neueste", "Dernier", "Terbaru", "Mới nhất")
 K("bt_round_picker_close", "Close", "닫기", "閉じる", "關閉", "Cerrar", "Fechar", "Schließen", "Fermer", "Tutup", "Đóng")
 K("bt_round_empty", "No stocks met the conditions in this round.", "이 회차는 조건 충족 종목이 없어요.", "この回は条件を満たした銘柄がありません。", "此次沒有符合條件的個股。", "En esta ronda ninguna acción cumplió las condiciones.", "Nesta rodada nenhuma ação atendeu às condições.", "In dieser Runde hat keine Aktie die Bedingungen erfüllt.", "Aucune action ne remplit les conditions pour ce tour.", "Tidak ada saham yang memenuhi syarat di putaran ini.", "Vòng này không có cổ phiếu nào đạt điều kiện.")
+K("bt_round_retention_note", "The latest %1$d rounds are kept; older rounds are removed automatically.", "최근 %1$d회차까지 보관되며, 초과 시 가장 오래된 회차부터 자동 삭제돼요.", "最新%1$d回分を保存し、超えた場合は最も古い回から自動で削除されます。", "最多保留最近 %1$d 次，超過時會自動刪除最舊的次數。", "Se guardan las últimas %1$d rondas; las más antiguas se eliminan automáticamente.", "As últimas %1$d rodadas são mantidas; as mais antigas são removidas automaticamente.", "Die letzten %1$d Runden werden gespeichert; ältere werden automatisch entfernt.", "Les %1$d derniers tours sont conservés ; les plus anciens sont supprimés automatiquement.", "%1$d putaran terakhir disimpan; putaran yang lebih lama dihapus otomatis.", "Giữ lại %1$d vòng gần nhất; các vòng cũ hơn sẽ tự động bị xóa.")
 K("bt_basis_rec", "Recommended %1$s %2$s", "추천일 %1$s %2$s", "推奨日 %1$s %2$s", "推薦日 %1$s %2$s", "Recomendado %1$s %2$s", "Recomendado %1$s %2$s", "Empfohlen %1$s %2$s", "Recommandé le %1$s %2$s", "Direkomendasikan %1$s %2$s", "Khuyến nghị %1$s %2$s")
 K("bt_basis_latest", "latest %1$s %2$s (%3$s)", "최신 %1$s %2$s (%3$s)", "最新 %1$s %2$s（%3$s）", "最新 %1$s %2$s（%3$s）", "último %1$s %2$s (%3$s)", "último %1$s %2$s (%3$s)", "zuletzt %1$s %2$s (%3$s)", "dernier %1$s %2$s (%3$s)", "terbaru %1$s %2$s (%3$s)", "mới nhất %1$s %2$s (%3$s)")
 K("bt_basis_latest_nonote", "latest %1$s %2$s", "최신 %1$s %2$s", "最新 %1$s %2$s", "最新 %1$s %2$s", "último %1$s %2$s", "último %1$s %2$s", "zuletzt %1$s %2$s", "dernier %1$s %2$s", "terbaru %1$s %2$s", "mới nhất %1$s %2$s")
@@ -1355,7 +1356,7 @@ K("toast_picks_fail",
 # 기본 strings.xml 에만 두는 비번역 항목 (단위·버전·광고 ID)
 NON_TRANSLATABLE = {
     "admob_banner_unit_id": "ca-app-pub-4656291081553950/3083008926",
-    "app_version_label": "v1.0.7",
+    "app_version_label": "v1.0.8",
     "unit_kr": "원",
     "unit_jp": "円",
     "unit_us": "$",

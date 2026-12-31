@@ -118,6 +118,7 @@
     <string name="bt_round_latest_badge">Mới nhất</string>
     <string name="bt_round_picker_close">Đóng</string>
     <string name="bt_round_empty">Vòng này không có cổ phiếu nào đạt điều kiện.</string>
+    <string name="bt_round_retention_note">Giữ lại %1$d vòng gần nhất; các vòng cũ hơn sẽ tự động bị xóa.</string>
     <string name="bt_basis_rec">Khuyến nghị %1$s %2$s</string>
     <string name="bt_basis_latest">mới nhất %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">mới nhất %1$s %2$s</string>

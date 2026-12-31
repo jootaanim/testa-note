@@ -57,6 +57,12 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.max
 
+/**
+ * v1.0.8 — 스캐너가 시장별로 보관하는 최근 회차 수(tools/scan.py 의 HISTORY_MAX_ROUNDS_PER_MARKET = 15 와 같은 값).
+ * 초과하면 가장 오래된 회차부터 자동으로 정리되며, 백테스트 탭과 회차 선택 시트의 안내 문구에 쓰인다.
+ */
+const val ROUND_HISTORY_LIMIT = 15
+
 private val STOCK_COLORS = listOf(
     Color(0xFF0E8F84),
     Color(0xFF7C3AED),
@@ -230,6 +236,9 @@ fun BacktestScreen(
                 onNext = { if (currentIndex < snapshots.lastIndex) selectedSnapshotId = snapshots[currentIndex + 1].id },
                 onOpenPicker = { pickerOpen = true },
             )
+            Spacer(Modifier.height(6.dp))
+            // v1.0.8: 회차가 15개를 넘으면 가장 오래된 회차부터 자동 삭제된다는 안내 문구를 선택 바 바로 아래에 둔다.
+            RoundRetentionNote(modifier = Modifier.testTag("bt_round_retention_note"))
             Spacer(Modifier.height(10.dp))
 
             val basisParts = ArrayList<String>()
@@ -919,6 +928,21 @@ private fun RoundSelectorBar(
     }
 }
 
+/**
+ * v1.0.8 — 회차 보관 개수 안내(작은 회색 글씨).
+ * "최근 15회차까지 보관되며, 초과 시 가장 오래된 회차부터 자동 삭제돼요." (10개 언어)
+ */
+@Composable
+private fun RoundRetentionNote(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.bt_round_retention_note, ROUND_HISTORY_LIMIT),
+        color = finColors.sub,
+        fontSize = 11.5.sp,
+        lineHeight = 16.sp,
+        modifier = modifier,
+    )
+}
+
 /** 회차 이동 `‹` / `›` 버튼. */
 @Composable
 private fun RoundArrowButton(
@@ -1019,7 +1043,15 @@ private fun BoxScope.RoundPickerHost(
                     compact = true,
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(6.dp))
+            // v1.0.8: 회차 선택 시트에도 보관 개수(15회차) 안내를 작은 회색 글씨로 표시한다.
+            RoundRetentionNote(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .testTag("bt_round_picker_note"),
+            )
+            Spacer(Modifier.height(10.dp))
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()

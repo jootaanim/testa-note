@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -212,10 +213,13 @@ fun FinButton(
     Box(
         modifier = modifier
             .height(if (compact) 44.dp else 50.dp)
+            // v1.0.8: 글자 폭만큼 좁아져 글자가 버튼 밖으로 삐져나오던 문제(예: 하단 시트 `닫기`)를 막는다.
+            .defaultMinSize(minWidth = if (compact) 60.dp else 72.dp)
             .clip(shape)
             .then(borderModifier)
             .background(bg)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = if (compact) 16.dp else 20.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -225,6 +229,7 @@ fun FinButton(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
     }

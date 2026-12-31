@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -467,7 +468,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.7")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.8")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
@@ -1331,5 +1332,64 @@ class MainActivityTest {
         assertFalse(exists("bt_round_empty"))
         assertShown("bt_stock_H01")
         assertShown("bt_stock_H03")
+    }
+
+    // ───────────── v1.0.8: 회차 15개 보관 안내 + 하단 시트 닫기 버튼 한 줄 수정 ─────────────
+
+    @Test
+    fun backtest_roundRetentionNote_shownUnderSelector_andInsidePickerSheet() {
+        applyHistoryFeed()
+        click("tab_backtest")
+        scrollTo("bt_round_selector")
+        assertShown("bt_round_retention_note")
+        compose.onNodeWithTag("bt_round_retention_note").assertTextContains(
+            "최근 15회차까지 보관되며, 초과 시 가장 오래된 회차부터 자동 삭제돼요.",
+        )
+        // 한 줄 회차 선택 바 바로 아래, 추천일 기준 안내(bt_basis)보다 위에 놓인다
+        val bar = compose.onNodeWithTag("bt_round_selector").getUnclippedBoundsInRoot()
+        val note = compose.onNodeWithTag("bt_round_retention_note").getUnclippedBoundsInRoot()
+        val basis = compose.onNodeWithTag("bt_basis").getUnclippedBoundsInRoot()
+        assertTrue("보관 안내는 선택 바 아래여야 한다", note.top >= bar.bottom - 0.5.dp)
+        assertTrue("보관 안내는 추천일 기준 안내 위여야 한다", note.bottom <= basis.top + 0.5.dp)
+
+        // 회차 선택 하단 시트를 열면 시트 헤더 아래에도 같은 안내 문구가 있다
+        click("bt_round_current")
+        assertShown("bt_round_picker")
+        assertShown("bt_round_picker_note")
+        compose.onNodeWithTag("bt_round_picker_note").assertTextContains(
+            "최근 15회차까지 보관되며, 초과 시 가장 오래된 회차부터 자동 삭제돼요.",
+        )
+        val header = compose.onNodeWithTag("bt_round_picker_close").getUnclippedBoundsInRoot()
+        val pickerNote = compose.onNodeWithTag("bt_round_picker_note").getUnclippedBoundsInRoot()
+        val list = compose.onNodeWithTag("bt_round_picker_list").getUnclippedBoundsInRoot()
+        assertTrue("시트 안내는 헤더(닫기 버튼) 아래여야 한다", pickerNote.top >= header.bottom - 0.5.dp)
+        assertTrue("시트 안내는 회차 목록 위여야 한다", pickerNote.bottom <= list.top + 0.5.dp)
+    }
+
+    @Test
+    fun backtest_pickerCloseButton_singleLine_andTextFitsInsideButton() {
+        applyHistoryFeed()
+        click("tab_backtest")
+        click("bt_round_current")
+        assertShown("bt_round_picker")
+        val button = compose.onNodeWithTag("bt_round_picker_close")
+        button.assertTextEquals("닫기")
+        val b = button.getUnclippedBoundsInRoot()
+        val t = compose.onNodeWithText("닫기", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val bw = (b.right - b.left).value
+        val bh = (b.bottom - b.top).value
+        val tw = (t.right - t.left).value
+        val th = (t.bottom - t.top).value
+        // compact 버튼 높이 44dp, 글자는 한 줄 높이(두 줄로 접히면 30dp 이상)
+        assertEquals("닫기 버튼 높이(compact 44dp)", 44f, bh, 1f)
+        assertTrue("닫기 글자는 한 줄 높이여야 한다: ${th}dp", th <= 24f)
+        assertTrue("닫기 버튼 최소 너비 60dp: ${bw}dp", bw >= 59f)
+        // 글자가 버튼 안쪽에 들어오고 좌우에 여백이 있다
+        assertTrue("글자가 버튼 왼쪽 밖으로 나감: text=${t.left} button=${b.left}", t.left.value >= b.left.value + 4f)
+        assertTrue("글자가 버튼 오른쪽 밖으로 나감: text=${t.right} button=${b.right}", t.right.value <= b.right.value - 4f)
+        assertTrue("좌우 패딩 확보: button=${bw} text=${tw}", bw - tw >= 16f)
+        // 버튼을 누르면 시트만 닫힌다
+        click("bt_round_picker_close")
+        assertFalse(exists("bt_round_picker"))
     }
 }

@@ -118,6 +118,7 @@
     <string name="bt_round_latest_badge">Última</string>
     <string name="bt_round_picker_close">Cerrar</string>
     <string name="bt_round_empty">En esta ronda ninguna acción cumplió las condiciones.</string>
+    <string name="bt_round_retention_note">Se guardan las últimas %1$d rondas; las más antiguas se eliminan automáticamente.</string>
     <string name="bt_basis_rec">Recomendado %1$s %2$s</string>
     <string name="bt_basis_latest">último %1$s %2$s (%3$s)</string>
     <string name="bt_basis_latest_nonote">último %1$s %2$s</string>
