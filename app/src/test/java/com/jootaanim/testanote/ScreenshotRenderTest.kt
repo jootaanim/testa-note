@@ -27,7 +27,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.8/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.9/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.8/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.9/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )

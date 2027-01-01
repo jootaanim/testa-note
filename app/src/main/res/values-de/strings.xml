@@ -7,6 +7,12 @@
     <string name="tab_backtest">Backtest</string>
     <string name="tab_principles">Prinzipien</string>
     <string name="tab_calc">Rechner</string>
+    <string name="share_card_heading">Teilen · Weitere Apps</string>
+    <string name="btn_share_app">App teilen</string>
+    <string name="btn_developer_apps">Weitere Apps des Entwicklers</string>
+    <string name="share_app_message">%1$s — %2$s\n%3$s</string>
+    <string name="share_app_not_found">Keine App zum Teilen verfügbar.</string>
+    <string name="open_link_failed">Seite konnte nicht geöffnet werden.</string>
     <string name="contact_title">Kontakt &amp; App-Info</string>
     <string name="contact_close">Schließen</string>
     <string name="contact_operator_label">Betreiber</string>

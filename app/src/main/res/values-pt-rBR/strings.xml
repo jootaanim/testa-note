@@ -7,6 +7,12 @@
     <string name="tab_backtest">Backtest</string>
     <string name="tab_principles">Princípios</string>
     <string name="tab_calc">Calculadora</string>
+    <string name="share_card_heading">Compartilhar · Mais apps</string>
+    <string name="btn_share_app">Compartilhar este app</string>
+    <string name="btn_developer_apps">Mais apps do desenvolvedor</string>
+    <string name="share_app_message">%1$s — %2$s\n%3$s</string>
+    <string name="share_app_not_found">Nenhum app disponível para compartilhar.</string>
+    <string name="open_link_failed">Não foi possível abrir a página.</string>
     <string name="contact_title">Contato e informações</string>
     <string name="contact_close">Fechar</string>
     <string name="contact_operator_label">Operador</string>

@@ -7,6 +7,12 @@
     <string name="tab_backtest">Backtest</string>
     <string name="tab_principles">Nguyên tắc</string>
     <string name="tab_calc">Máy tính</string>
+    <string name="share_card_heading">Chia sẻ · Ứng dụng khác</string>
+    <string name="btn_share_app">Chia sẻ ứng dụng này</string>
+    <string name="btn_developer_apps">Các ứng dụng khác của nhà phát triển</string>
+    <string name="share_app_message">%1$s — %2$s\n%3$s</string>
+    <string name="share_app_not_found">Không có ứng dụng nào để chia sẻ.</string>
+    <string name="open_link_failed">Không mở được trang.</string>
     <string name="contact_title">Liên hệ &amp; Thông tin ứng dụng</string>
     <string name="contact_close">Đóng</string>
     <string name="contact_operator_label">Nhà phát triển</string>

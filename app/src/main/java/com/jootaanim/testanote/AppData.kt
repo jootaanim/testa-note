@@ -7,6 +7,10 @@ object AppInfo {
     const val CONTACT_URL = "https://jootaanim.github.io/testa-note/contact.html"
     const val PRIVACY_URL = "https://jootaanim.github.io/testa-note/privacy-policy.html"
     const val MARKET_URL_PREFIX = "https://jootaanim.github.io/testa-note/"
+    /** Play 스토어 앱 상세 링크 (applicationId 와 동일). */
+    const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.jootaanim.testanote"
+    /** 개발자의 다른 앱을 모아 둔 페이지. */
+    const val DEVELOPER_URL = "https://jootaanim.github.io/"
 }
 
 private fun day(date: String, prices: Map<String, Double>, tag: DayTag = DayTag.BASE,

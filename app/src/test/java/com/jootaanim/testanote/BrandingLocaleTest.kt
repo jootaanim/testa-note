@@ -197,13 +197,13 @@ class BrandingLocaleTest {
         val gradle = File(root, "app/build.gradle.kts").readText()
         assertTrue(gradle.contains("applicationId = \"com.jootaanim.testanote\""))
         assertTrue(gradle.contains("namespace = \"com.jootaanim.testanote\""))
-        assertTrue(gradle.contains("versionName = \"1.0.8\""))
-        assertTrue(gradle.contains("versionCode = 9"))
+        assertTrue(gradle.contains("versionName = \"1.0.9\""))
+        assertTrue(gradle.contains("versionCode = 10"))
         assertTrue(gradle.contains("ca-app-pub-4656291081553950~6287280434"))
         val mainStrings = enStrings
         assertEquals("ca-app-pub-4656291081553950/3083008926", mainStrings["admob_banner_unit_id"])
-        assertEquals("v1.0.8", mainStrings["app_version_label"])
-        // 무료 + AdMob 광고 전용(v1.0.8) — 인앱 결제 라이브러리 없음
+        assertEquals("v1.0.9", mainStrings["app_version_label"])
+        // 무료 + AdMob 광고 전용(v1.0.9) — 인앱 결제 라이브러리 없음
         assertFalse("billing 의존성이 남아 있다", gradle.contains("billing"))
     }
 

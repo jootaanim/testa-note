@@ -468,7 +468,7 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.8")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.9")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")

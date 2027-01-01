@@ -7,6 +7,12 @@
     <string name="tab_backtest">バックテスト</string>
     <string name="tab_principles">原則</string>
     <string name="tab_calc">計算ツール</string>
+    <string name="share_card_heading">共有・他のアプリ</string>
+    <string name="btn_share_app">アプリを共有する</string>
+    <string name="btn_developer_apps">開発者の他のアプリを見る</string>
+    <string name="share_app_message">%1$s — %2$s\n%3$s</string>
+    <string name="share_app_not_found">共有できるアプリがありません。</string>
+    <string name="open_link_failed">ページを開けませんでした。</string>
     <string name="contact_title">お問い合わせ・アプリ情報</string>
     <string name="contact_close">閉じる</string>
     <string name="contact_operator_label">運営者</string>

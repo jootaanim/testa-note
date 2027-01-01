@@ -5,7 +5,7 @@
 투자 판단과 책임은 본인에게 있습니다.
 
 - 앱 이름: 테스타 투자노트 (기본 영어: Testa Trading Note, 日本語: テスタ投資ノート)
-- 패키지: `com.jootaanim.testanote` · 버전 `1.0.8` (versionCode 9) · minSdk 26 / targetSdk 36
+- 패키지: `com.jootaanim.testanote` · 버전 `1.0.9` (versionCode 10) · minSdk 26 / targetSdk 36
 - 웹: https://jootaanim.github.io/testa-note/ · [문의](https://jootaanim.github.io/testa-note/contact.html) · [개인정보처리방침](https://jootaanim.github.io/testa-note/privacy-policy.html)
 - 문의: 운영자 `psdus` · psdus0331@gmail.com
 
@@ -18,12 +18,13 @@
 | 원칙 | 매수 전 7항목 인터랙티브 체크리스트(진행률·초기화), A. 5·25·75일 정형화 룰, B. 일본 원문 인터뷰 실전 원칙 7가지, 사실 보완 안내, 원문 출처 |
 | 계산기 | 총 계좌·허용 손실 %·진입가·손절가·저항대(선택) → 최대 허용 손실액, 손절폭, 권장 수량, 투입금(%), +1R 본전선, +3R 목표가, 예상 수익금, 저항대 절반 익절 안내 |
 
-- 상단 헤더 ⓘ 버튼 → `문의하기 / 앱 정보` 화면(운영자 psdus, 이메일 mailto·복사, 문의 페이지, 개인정보처리방침, 투자 주의·비공식 안내)
-- 무료 + Google AdMob 광고 전용(v1.0.8) — 인앱 결제·설정 화면 없음
+- 상단 헤더 ⓘ 버튼 → `문의하기 / 앱 정보` 화면 — 제일 상단 카드에 **`앱 공유하기`**(시스템 공유 시트로 앱 이름·간단 소개·Play 스토어 링크 공유) · **`개발자의 다른 앱 보기`**(`https://jootaanim.github.io/` 열기), 그 아래 운영자 psdus, 이메일 mailto·복사, 문의 페이지, 개인정보처리방침, 투자 주의·비공식 안내
+- 무료 + Google AdMob 광고 전용(v1.0.9) — 인앱 결제·설정 화면 없음
 - 10개 언어: en(기본), ko, ja, zh-TW, es, pt-BR, de, fr, id, vi + `locales_config.xml`
 - Google AdMob 배너: 루트 세로 3단 `Column`(본문 weight=1 / 배너 슬롯 / 하단 탭바 60dp) — 배너 로드 전후 모두 본문·탭바를 가리지 않음
 - `갱신` 버튼(v1.0.4)은 먼저 `https://jootaanim.github.io/testa-note/picks.json`을 **캐시 우회 쿼리(`?t=현재시각`) + `Cache-Control: no-cache`** 로 즉시 받아 **유효한 스키마(`schemaVersion: 1`)면 시장별 추천 종목·기준일(`asOfDate`)·기준 종류(`asOfBasis`: `today_close` 당일 종가 / `prev_close` 직전 확정 종가)를 통째로 최신본으로 교체**해 SharedPreferences에 캐시합니다. 이어서 그 시장 추천 종목의 **6개월 일봉**(Yahoo Finance chart JSON API, 한국은 `.KS`→`.KQ` 순)을 조회해 **당일 종가(장마감 후) 또는 장중 현재가** 기준으로 가격·등락률·거래량 배수·고가·저가를 즉시 반영하고, 5·25·75일선을 다시 계산해 **진입 요건(정배열·세 선 우상향·5일선 위)을 충족하면 손절가(최근 눌림 저점)·3:1 목표가를 당일 종가 기준으로 갱신**하며 백테스트 최신일 수익률도 즉시 바뀝니다. 화면에는 `당일 종가`/`장중 시세` 배지, `시세 기준일 YYYY-MM-DD · 당일 종가`, 추천의 `당일 종가 기준`/`직전 확정 종가 기준` 배지가 표시됩니다. 네트워크 실패·깨진 JSON·구버전 스키마·일부 종목 실패 시에는 크래시 없이 **기존 캐시/내장 데이터를 유지**하고 안내 문구와 Android Toast 메시지를 보여 줍니다. 스캔이 실패한 시장은 이전 데이터를 유지하며 화면에 `이전 데이터` 배지와 사유를 표시합니다
 - **상위 5개 기본 표시 + 표시 개수 선택(v1.0.6)**: 종목 탭의 기준일 카드 아래에 `표시 개수` 선택 칩 **3 · 5 · 10 · 전체**를 두고 기본값은 **상위 5개**입니다. 조건 충족 종목이 5개보다 적으면(0~4개) 억지로 채우지 않고 충족한 개수만 보여 주며, 5개를 넘으면 점수(`_tie`) 순 상위 5개만 표시합니다. `전체`를 고르면 저장된 충족 종목 전체를, `3`·`10`은 각각 상위 3개·10개를 표시합니다. 선택한 값은 `TestaStore`(SharedPreferences `pick_count`)에 저장되어 앱을 다시 열어도 유지되고, 선택 칩 아래에 `총 M개 충족 · 상위 N개 표시`(전체 표시면 `총 M개 충족 · 전체 표시`)가 10개 언어로 표시됩니다. 표시 개수는 종목 탭 카드에만 적용되고, 백테스트 탭은 해당 회차에 저장된 추천 종목 전체를 그대로 사용합니다.
+- **문의하기 / 앱 정보 최상단 '앱 공유하기' · '개발자의 다른 앱 보기'(v1.0.9)**: 가이드 14번 — 상단 헤더 ⓘ 로 여는 `문의하기 / 앱 정보` 화면의 **첫 번째 카드**(`share_card`)에 두 버튼을 두었습니다. `앱 공유하기`(`btn_share_app`)는 `Intent.ACTION_SEND`(`text/plain`) 를 시스템 공유 시트(`Intent.createChooser`)로 열어 앱 이름·간단 소개(`app_subtitle`)·`https://play.google.com/store/apps/details?id=com.jootaanim.testanote` 를 공유하고, `개발자의 다른 앱 보기`(`btn_developer_apps`)는 `Intent.ACTION_VIEW` 로 `https://jootaanim.github.io/` 를 엽니다. 두 동작 모두 처리할 앱이 없을 때(`ActivityNotFoundException`) 크래시 없이 안내 Toast 를 보여 줍니다(`AppShare`). 신규 문구 6개(`share_card_heading`·`btn_share_app`·`btn_developer_apps`·`share_app_message`·`share_app_not_found`·`open_link_failed`)를 10개 언어로 추가했습니다. testTag: `share_card`, `share_card_heading`, `btn_share_app`, `btn_developer_apps`.
 - **회차 보관 안내 + 닫기 버튼 한 줄 수정(v1.0.8)**: 백테스트 탭의 한 줄 회차 선택 바 바로 아래와 회차 선택 하단 시트 헤더 아래에 작은 회색 안내 문구 **`최근 15회차까지 보관되며, 초과 시 가장 오래된 회차부터 자동 삭제돼요.`**(`bt_round_retention_note`, 10개 언어, `%1$d` = `ROUND_HISTORY_LIMIT = 15`, `tools/scan.py`의 `HISTORY_MAX_ROUNDS_PER_MARKET = 15`와 동일)를 표시합니다. 또한 `FinButton` 에 최소 너비(compact 60dp / 일반 72dp)·가로 패딩(16/20dp)과 `softWrap = false` 를 넣어, 하단 시트 오른쪽 위 `닫기` 버튼 글자가 버튼 밖으로 삐져나오거나 두 줄로 접히지 않고 한 줄 가운데에 깔끔하게 표시됩니다. testTag: `bt_round_retention_note`, `bt_round_picker_note`.
 - **한 줄 회차 선택기(v1.0.7)**: 백테스트 탭의 회차 선택을 여러 줄로 쌓이던 `FlowRow` 칩에서 **항상 한 줄 높이(52dp)인 선택 바**로 바꿨습니다 — 왼쪽 `‹`(더 이전 회차) · 가운데 `N회차 · MM/dd ▾`(현재 회차 · 최신 배지 · 종목 수) · 오른쪽 `›`(더 최근 회차). 회차가 1개뿐이거나 양 끝이면 해당 화살표를 비활성화합니다. 가운데를 누르면 **전체 회차 선택 목록(최신 회차가 맨 위)** 이 열리고 각 행에 `회차 · 날짜`, `종목 N개`, 최신 회차 배지, 현재 선택된 회차의 파란 체크 강조가 표시되며, 행을 누르면 즉시 그 회차로 전환되고 닫힙니다(바깥 어두운 배경·`닫기`로도 닫힘). **기본 선택은 백테스트 탭 진입 시와 시장 전환 시 모두 가장 최근에 생성한 회차(마지막 `round` · 최신 `asOfDate`)** 이고, 최신 회차에 조건 충족 종목이 없으면(0종목) 그 회차를 최신으로 보여 주며 `이 회차는 조건 충족 종목이 없어요.` 안내만 표시합니다(빈 회차는 종목·차트·일별 카드를 숨김). 화살표 방향은 `‹`=과거, `›`=더 최근입니다. testTag: `bt_round_selector`, `bt_round_prev`, `bt_round_next`, `bt_round_current`, `bt_round_picker`, `bt_round_picker_item_<id>`, `bt_round_picker_close`, `bt_round_picker_scrim`, `bt_round_empty`. 신규 문구 9개(`bt_round_picker_title`·`bt_round_picker_sub`·`bt_round_prev`·`bt_round_next`·`bt_round_open_picker`·`bt_round_stocks_fmt`·`bt_round_latest_badge`·`bt_round_picker_close`·`bt_round_empty`)를 10개 언어로 추가했습니다.
 - **과거 회차 백테스트(v1.0.5)**: `picks.json`의 `history` 배열(회차별 `id`·`market`·`asOfDate`·`round`·`picks`·`track`)을 `PicksFeedParser`가 읽어, `AppData`가 시장별 `snapshots`(오래된 회차 → 최신 회차, `round` 순·중복 제거)를 만듭니다. 각 회차 스냅샷은 추천일 `BASE` 행 + `track`의 일별 종가·고가·저가 `CLOSE` 행(날짜순·중복 날짜 제거)으로 구성되고, `markets`의 최신 추천은 마지막 회차로 합쳐집니다(같은 회차의 `track` 포함). 백테스트 탭의 회차 칩을 누르면 그 회차의 종목·수익률·차트·일별 표가 즉시 바뀌며, 기존 `history` 회차·`track`이 깨져 있어도 정상 회차만 반영해 앱이 멈추지 않습니다. **`↻ 갱신`** 은 그 시장의 최신 추천과 모든 과거 회차 종목을 코드 기준 중복 없이 모아 시세를 조회하므로, 과거 회차를 선택해도 오늘 기준 수익률·차트에 최신(장중/당일 종가) 시세가 반영됩니다(`track`에 같은 날짜 종가가 이미 있어도 최신 시세가 그 날을 덮어씁니다).
@@ -58,7 +59,7 @@ RELEASE_SIGNING_PROPERTIES=/path/to/keystore.properties ./gradlew assembleReleas
 ```
 
 - Robolectric API 35 · 오프라인 캐시 설정은 `app/build.gradle.kts`의 `testOptions` 참고
-- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart 일봉 파싱·5·25·75선/손절·3:1 목표 재계산·오류/비주식 거부), `PicksFeedTest`(picks.json 스키마 검증·`asOfBasis` 파싱·캐시 우회 URL·깨진/구버전 거부·시장별 교체·캐시 복원·내장 데이터 복귀·`history`/`track` 파싱·다중 회차 스냅샷·과거 회차 오늘 시세 반영·다중 회차 시세 수집), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩·캐시 우회 갱신·당일 종가 기준일/손절·목표/백테스트 반영·picks.json 교체/깨진 피드 폴백/stale 배지·표시 개수 기본 5/3·5·10·전체 전환/재시작 유지/4개 이하 미채움/다종목 회차 백테스트·한 줄 회차 선택 바/‹› 이동/열린 회차 목록 최신순·선택 반영/20회차 누적에도 높이 고정/최신 회차 기본·빈 최신 회차 안내), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·인앱 결제 0건·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
+- 테스트: `TestaLogicTest`(계산기·백테스트·링크·포맷), `QuoteFetcherTest`(Yahoo chart 일봉 파싱·5·25·75선/손절·3:1 목표 재계산·오류/비주식 거부), `PicksFeedTest`(picks.json 스키마 검증·`asOfBasis` 파싱·캐시 우회 URL·깨진/구버전 거부·시장별 교체·캐시 복원·내장 데이터 복귀·`history`/`track` 파싱·다중 회차 스냅샷·과거 회차 오늘 시세 반영·다중 회차 시세 수집), `MainActivityTest`(레이아웃 비겹침·광고 ID·종목/시장·계산기·체크리스트·백테스트·문의 화면·갱신 버튼 성공/실패/로딩·캐시 우회 갱신·당일 종가 기준일/손절·목표/백테스트 반영·picks.json 교체/깨진 피드 폴백/stale 배지·표시 개수 기본 5/3·5·10·전체 전환/재시작 유지/4개 이하 미채움/다종목 회차 백테스트·한 줄 회차 선택 바/‹› 이동/열린 회차 목록 최신순·선택 반영/20회차 누적에도 높이 고정/최신 회차 기본·빈 최신 회차 안내), `BrandingLocaleTest`(브랜드명 0건·앱/문서/스토어 문구 내 특정 명칭 0건 스캔·인앱 결제 0건·10개 언어 완전성·일본어 テスタ·면책/비공식 문구), `Rule14ShareTest`(문의하기 / 앱 정보 최상단 공유·개발자 앱 버튼 위치·ACTION_SEND/ACTION_VIEW 인텐트와 정확한 URL·ActivityNotFoundException 안전 처리·10개 언어), `ScreenshotRenderTest`(1080×1920 스크린샷 렌더)
 - 서명 키와 비밀번호는 저장소에 커밋하지 않습니다(`.gitignore`의 `*.jks`, `keystore.properties`).
 
 ## 구조
@@ -71,6 +72,7 @@ app/src/main/java/com/jootaanim/testanote/
   PrinciplesScreen.kt 원칙 탭(체크리스트·룰·출처)
   CalculatorScreen.kt 계산기 탭
   ContactScreen.kt   문의하기 / 앱 정보
+  AppShare.kt        앱 공유하기(ACTION_SEND) · 개발자의 다른 앱 보기(ACTION_VIEW)
   AppData.kt         10개 시장 실제 데이터·원칙·출처
   TestaCalc.kt       포맷·링크·계산기·백테스트 계산
   TestaStore.kt      SharedPreferences 저장(시장·체크리스트·원금·수동 가격·갱신 시세·picks.json 캐시)

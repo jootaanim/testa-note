@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -81,6 +84,37 @@ fun ContactScreen(onClose: () -> Unit, onOpenUrl: (String) -> Unit) {
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            // ── 가이드 14번: 앱 공유하기 · 개발자의 다른 앱 보기 — 문의하기 / 앱 정보 화면의 제일 상단 카드 ──
+            FinCard(padding = 16.dp, modifier = Modifier.testTag("share_card")) {
+                Text(
+                    text = stringResource(R.string.share_card_heading),
+                    color = c.text,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("share_card_heading"),
+                )
+                Spacer(Modifier.height(10.dp))
+                ShareActionRow(
+                    label = stringResource(R.string.btn_share_app),
+                    tag = "btn_share_app",
+                    onClick = {
+                        if (!AppShare.shareApp(context)) {
+                            Toast.makeText(context, R.string.share_app_not_found, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+                Spacer(Modifier.height(8.dp))
+                ShareActionRow(
+                    label = stringResource(R.string.btn_developer_apps),
+                    tag = "btn_developer_apps",
+                    onClick = {
+                        if (!AppShare.openDeveloperApps(context)) {
+                            Toast.makeText(context, R.string.open_link_failed, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+            }
+
             FinCard {
                 Text(
                     text = stringResource(R.string.contact_operator_label),
@@ -218,6 +252,30 @@ private fun BoxDivider() {
             .height(1.dp)
             .background(finColors.line),
     )
+}
+
+@Composable
+private fun ShareActionRow(label: String, tag: String, onClick: () -> Unit) {
+    val c = finColors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.fill)
+            .testTag(tag)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            color = c.text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+        )
+        Text(text = "›", color = c.muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
