@@ -7,14 +7,13 @@
     <string name="tab_backtest">Backtest</string>
     <string name="tab_principles">Prinsip</string>
     <string name="tab_calc">Kalkulator</string>
+    <string name="tab_info">Info app</string>
     <string name="share_card_heading">Bagikan · Aplikasi lain</string>
     <string name="btn_share_app">Bagikan aplikasi ini</string>
     <string name="btn_developer_apps">Aplikasi lain dari pengembang</string>
     <string name="share_app_message">%1$s — %2$s\n%3$s</string>
     <string name="share_app_not_found">Tidak ada aplikasi untuk membagikan.</string>
     <string name="open_link_failed">Tidak bisa membuka halaman.</string>
-    <string name="contact_title">Kontak &amp; Info Aplikasi</string>
-    <string name="contact_close">Tutup</string>
     <string name="contact_operator_label">Operator</string>
     <string name="contact_operator_value">psdus · Pengembang independen</string>
     <string name="contact_operator_desc">Aplikasi informasi investasi &amp; catatan belajar. Bukan penasihat investasi atau pialang.</string>

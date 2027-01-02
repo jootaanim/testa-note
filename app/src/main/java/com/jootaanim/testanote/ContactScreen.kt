@@ -9,15 +9,14 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,216 +36,190 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** 헤더의 ℹ️ 버튼으로 여는 `문의하기 / 앱 정보` 화면. */
+/**
+ * 하단 맨 오른쪽 **`앱정보`** 탭 내용 (v1.0.10 — 규칙 15).
+ *
+ * 예전 헤더 우측 상단의 `i` / `문의` 버튼을 없애고, 앱 정보·문의·공유·개인정보처리방침·
+ * 개발자의 다른 앱 보기를 모두 이 탭 하나에 모았다. 규칙 14 — 첫 카드는 `앱 공유하기` ·
+ * `개발자의 다른 앱 보기`. 위(상태바)·아래(광고 배너·하단 탭바) 여백은 루트 3단 구조가 맡는다.
+ */
 @Composable
-fun ContactScreen(onClose: () -> Unit, onOpenUrl: (String) -> Unit) {
+fun ContactScreen(onOpenUrl: (String) -> Unit) {
     val context = LocalContext.current
-    val res = context.resources
     val c = finColors
     var copied by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(c.ground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp)
+            .padding(top = 4.dp, bottom = 28.dp)
             .testTag("contact_screen"),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
+        // ── 가이드 14번: 앱 공유하기 · 개발자의 다른 앱 보기 — 앱정보 탭의 제일 상단 카드 ──
+        FinCard(padding = 16.dp, modifier = Modifier.testTag("share_card")) {
             Text(
-                text = stringResource(R.string.contact_title),
+                text = stringResource(R.string.share_card_heading),
+                color = c.text,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("share_card_heading"),
+            )
+            Spacer(Modifier.height(10.dp))
+            ShareActionRow(
+                label = stringResource(R.string.btn_share_app),
+                tag = "btn_share_app",
+                onClick = {
+                    if (!AppShare.shareApp(context)) {
+                        Toast.makeText(context, R.string.share_app_not_found, Toast.LENGTH_SHORT).show()
+                    }
+                },
+            )
+            Spacer(Modifier.height(8.dp))
+            ShareActionRow(
+                label = stringResource(R.string.btn_developer_apps),
+                tag = "btn_developer_apps",
+                onClick = {
+                    if (!AppShare.openDeveloperApps(context)) {
+                        Toast.makeText(context, R.string.open_link_failed, Toast.LENGTH_SHORT).show()
+                    }
+                },
+            )
+        }
+
+        FinCard {
+            Text(
+                text = stringResource(R.string.contact_operator_label),
+                color = c.sub,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.contact_operator_value),
                 color = c.text,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.testTag("contact_operator"),
             )
-            FinButton(
-                text = stringResource(R.string.contact_close),
-                onClick = { onClose() },
-                modifier = Modifier.testTag("contact_close"),
-                style = ButtonStyle.SECONDARY,
-                compact = true,
-            )
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            // ── 가이드 14번: 앱 공유하기 · 개발자의 다른 앱 보기 — 문의하기 / 앱 정보 화면의 제일 상단 카드 ──
-            FinCard(padding = 16.dp, modifier = Modifier.testTag("share_card")) {
-                Text(
-                    text = stringResource(R.string.share_card_heading),
-                    color = c.text,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("share_card_heading"),
-                )
-                Spacer(Modifier.height(10.dp))
-                ShareActionRow(
-                    label = stringResource(R.string.btn_share_app),
-                    tag = "btn_share_app",
-                    onClick = {
-                        if (!AppShare.shareApp(context)) {
-                            Toast.makeText(context, R.string.share_app_not_found, Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                )
-                Spacer(Modifier.height(8.dp))
-                ShareActionRow(
-                    label = stringResource(R.string.btn_developer_apps),
-                    tag = "btn_developer_apps",
-                    onClick = {
-                        if (!AppShare.openDeveloperApps(context)) {
-                            Toast.makeText(context, R.string.open_link_failed, Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                )
-            }
-
-            FinCard {
-                Text(
-                    text = stringResource(R.string.contact_operator_label),
-                    color = c.sub,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.contact_operator_value),
-                    color = c.text,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.testTag("contact_operator"),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.contact_operator_desc),
-                    color = c.sub,
-                    fontSize = 13.5.sp,
-                    lineHeight = 20.sp,
-                )
-                Spacer(Modifier.height(16.dp))
-                BoxDivider()
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.contact_email_label),
-                    color = c.sub,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = AppInfo.EMAIL,
-                    color = c.text,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("contact_email"),
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FinButton(
-                        text = stringResource(R.string.contact_email_open),
-                        onClick = { onOpenUrl("mailto:${AppInfo.EMAIL}") },
-                        modifier = Modifier.weight(1f).testTag("btn_email_open"),
-                    )
-                    FinButton(
-                        text = stringResource(R.string.contact_email_copy),
-                        onClick = {
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("email", AppInfo.EMAIL))
-                            copied = true
-                        },
-                        modifier = Modifier.weight(1f).testTag("btn_email_copy"),
-                        style = ButtonStyle.SECONDARY,
-                    )
-                }
-                if (copied) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.contact_email_copied),
-                        color = c.green,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.testTag("contact_email_copied"),
-                    )
-                }
-            }
-
-            FinCard(padding = 16.dp) {
-                LinkRow(
-                    label = stringResource(R.string.contact_web_label),
-                    title = stringResource(R.string.contact_web_title),
-                    url = AppInfo.CONTACT_URL,
-                    onOpenUrl = onOpenUrl,
-                    tag = "btn_contact_page",
-                )
-                Spacer(Modifier.height(10.dp))
-                BoxDivider()
-                Spacer(Modifier.height(10.dp))
-                LinkRow(
-                    label = stringResource(R.string.contact_privacy_label),
-                    title = stringResource(R.string.contact_privacy_title),
-                    url = AppInfo.PRIVACY_URL,
-                    onOpenUrl = onOpenUrl,
-                    tag = "btn_privacy_page",
-                )
-            }
-
-            DisclaimerCard(
-                text = stringResource(R.string.disclaimer_line),
-                modifier = Modifier.testTag("contact_disclaimer"),
-            )
-
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.contact_unofficial),
+                text = stringResource(R.string.contact_operator_desc),
+                color = c.sub,
+                fontSize = 13.5.sp,
+                lineHeight = 20.sp,
+            )
+            Spacer(Modifier.height(16.dp))
+            BoxDivider()
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.contact_email_label),
                 color = c.sub,
                 fontSize = 13.sp,
-                lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.testTag("contact_unofficial"),
             )
-
-            FinCard {
-                Text(
-                    text = stringResource(R.string.contact_note_title),
-                    color = c.text,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = AppInfo.EMAIL,
+                color = c.text,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("contact_email"),
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FinButton(
+                    text = stringResource(R.string.contact_email_open),
+                    onClick = { onOpenUrl("mailto:${AppInfo.EMAIL}") },
+                    modifier = Modifier.weight(1f).testTag("btn_email_open"),
                 )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.contact_note_body),
-                    color = c.sub,
-                    fontSize = 13.5.sp,
-                    lineHeight = 20.sp,
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.app_version_label),
-                    color = c.muted,
-                    fontSize = 12.5.sp,
-                    modifier = Modifier.testTag("contact_version"),
+                FinButton(
+                    text = stringResource(R.string.contact_email_copy),
+                    onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("email", AppInfo.EMAIL))
+                        copied = true
+                    },
+                    modifier = Modifier.weight(1f).testTag("btn_email_copy"),
+                    style = ButtonStyle.SECONDARY,
                 )
             }
+            if (copied) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.contact_email_copied),
+                    color = c.green,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag("contact_email_copied"),
+                )
+            }
+        }
+
+        FinCard(padding = 16.dp) {
+            LinkRow(
+                label = stringResource(R.string.contact_web_label),
+                title = stringResource(R.string.contact_web_title),
+                url = AppInfo.CONTACT_URL,
+                onOpenUrl = onOpenUrl,
+                tag = "btn_contact_page",
+            )
+            Spacer(Modifier.height(10.dp))
+            BoxDivider()
+            Spacer(Modifier.height(10.dp))
+            LinkRow(
+                label = stringResource(R.string.contact_privacy_label),
+                title = stringResource(R.string.contact_privacy_title),
+                url = AppInfo.PRIVACY_URL,
+                onOpenUrl = onOpenUrl,
+                tag = "btn_privacy_page",
+            )
+        }
+
+        DisclaimerCard(
+            text = stringResource(R.string.disclaimer_line),
+            modifier = Modifier.testTag("contact_disclaimer"),
+        )
+
+        Text(
+            text = stringResource(R.string.contact_unofficial),
+            color = c.sub,
+            fontSize = 13.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.testTag("contact_unofficial"),
+        )
+
+        FinCard {
+            Text(
+                text = stringResource(R.string.contact_note_title),
+                color = c.text,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.contact_note_body),
+                color = c.sub,
+                fontSize = 13.5.sp,
+                lineHeight = 20.sp,
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.app_version_label),
+                color = c.muted,
+                fontSize = 12.5.sp,
+                modifier = Modifier.testTag("contact_version"),
+            )
         }
     }
 }
 
 @Composable
 private fun BoxDivider() {
-    androidx.compose.foundation.layout.Box(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)

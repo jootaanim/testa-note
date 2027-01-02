@@ -7,14 +7,13 @@
     <string name="tab_backtest">Backtest</string>
     <string name="tab_principles">Principios</string>
     <string name="tab_calc">Calculadora</string>
+    <string name="tab_info">Info app</string>
     <string name="share_card_heading">Compartir · Más apps</string>
     <string name="btn_share_app">Compartir esta app</string>
     <string name="btn_developer_apps">Más apps del desarrollador</string>
     <string name="share_app_message">%1$s — %2$s\n%3$s</string>
     <string name="share_app_not_found">No hay ninguna app disponible para compartir.</string>
     <string name="open_link_failed">No se pudo abrir la página.</string>
-    <string name="contact_title">Contacto e información</string>
-    <string name="contact_close">Cerrar</string>
     <string name="contact_operator_label">Operador</string>
     <string name="contact_operator_value">psdus · Desarrollador independiente</string>
     <string name="contact_operator_desc">App de información de inversión y diario de aprendizaje. No es asesor ni bróker.</string>

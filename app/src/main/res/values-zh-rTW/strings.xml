@@ -7,14 +7,13 @@
     <string name="tab_backtest">回測</string>
     <string name="tab_principles">原則</string>
     <string name="tab_calc">計算機</string>
+    <string name="tab_info">應用資訊</string>
     <string name="share_card_heading">分享 · 更多應用程式</string>
     <string name="btn_share_app">分享此應用程式</string>
     <string name="btn_developer_apps">查看開發者的其他應用程式</string>
     <string name="share_app_message">%1$s — %2$s\n%3$s</string>
     <string name="share_app_not_found">沒有可分享的應用程式。</string>
     <string name="open_link_failed">無法開啟頁面。</string>
-    <string name="contact_title">聯絡我們 / 應用程式資訊</string>
-    <string name="contact_close">關閉</string>
     <string name="contact_operator_label">營運者</string>
     <string name="contact_operator_value">psdus · 個人開發者</string>
     <string name="contact_operator_desc">投資資訊與學習記錄應用程式，並非投資顧問公司或證券商。</string>

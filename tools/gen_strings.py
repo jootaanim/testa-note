@@ -47,6 +47,8 @@ K("tab_stocks", "Stocks", "종목", "銘柄", "個股", "Acciones", "Ações", "
 K("tab_backtest", "Backtest", "백테스트", "バックテスト", "回測", "Backtest", "Backtest", "Backtest", "Backtest", "Backtest", "Backtest")
 K("tab_principles", "Principles", "원칙", "原則", "原則", "Principios", "Princípios", "Prinzipien", "Principes", "Prinsip", "Nguyên tắc")
 K("tab_calc", "Calculator", "계산기", "計算ツール", "計算機", "Calculadora", "Calculadora", "Rechner", "Calculateur", "Kalkulator", "Máy tính")
+# v1.0.10 — 하단 우측 "앱정보" 탭(규칙 15: 헤더 i/문의 버튼 제거 후 앱 정보·문의를 이 탭으로 이동)
+K("tab_info", "App info", "앱정보", "アプリ情報", "應用資訊", "Info app", "Info app", "App-Info", "Infos app", "Info app", "Thông tin")
 
 # ───────────── 앱 공유 · 개발자의 다른 앱 보기 (가이드 14번, 문의하기 / 앱 정보 화면 최상단) ─────────────
 K("share_card_heading",
@@ -117,10 +119,6 @@ K("open_link_failed",
   "Không mở được trang.")
 
 # ───────────── 문의하기 / 앱 정보 ─────────────
-K("contact_title", "Contact & App info", "문의하기 / 앱 정보", "お問い合わせ・アプリ情報", "聯絡我們 / 應用程式資訊",
-  "Contacto e información", "Contato e informações", "Kontakt & App-Info", "Contact et infos", "Kontak & Info Aplikasi",
-  "Liên hệ & Thông tin ứng dụng")
-K("contact_close", "Close", "닫기", "閉じる", "關閉", "Cerrar", "Fechar", "Schließen", "Fermer", "Tutup", "Đóng")
 K("contact_operator_label", "Operator", "운영자", "運営者", "營運者", "Operador", "Operador", "Betreiber", "Éditeur", "Operator", "Nhà phát triển")
 K("contact_operator_value", "psdus · Independent developer", "psdus · 개인 개발자", "psdus・個人開発者", "psdus · 個人開發者",
   "psdus · Desarrollador independiente", "psdus · Desenvolvedor independente", "psdus · Einzelentwickler",
@@ -1424,7 +1422,7 @@ K("toast_picks_fail",
 # 기본 strings.xml 에만 두는 비번역 항목 (단위·버전·광고 ID)
 NON_TRANSLATABLE = {
     "admob_banner_unit_id": "ca-app-pub-4656291081553950/3083008926",
-    "app_version_label": "v1.0.9",
+    "app_version_label": "v1.0.10",
     "unit_kr": "원",
     "unit_jp": "円",
     "unit_us": "$",

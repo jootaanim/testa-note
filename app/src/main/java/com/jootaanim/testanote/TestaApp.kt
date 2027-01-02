@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +24,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -53,6 +49,8 @@ enum class AppTab(val key: String, val labelRes: Int) {
     BACKTEST("backtest", R.string.tab_backtest),
     PRINCIPLES("principles", R.string.tab_principles),
     CALC("calc", R.string.tab_calc),
+    // v1.0.10 — 하단 맨 오른쪽 '앱정보' 탭(규칙 15: 헤더 i/문의 버튼 제거 후 앱 정보·문의를 이 탭으로 이동)
+    INFO("info", R.string.tab_info),
 }
 
 /** 갱신 버튼의 IO 조회 결과(네트워크만 — 캐시·화면 반영은 메인 스레드에서 한다). */
@@ -74,7 +72,6 @@ fun TestaApp(
     var tab by remember { mutableStateOf(AppTab.STOCKS) }
     var filter by remember { mutableStateOf(StockFilter.ALL) }
     var pickCount by remember { mutableStateOf(store.pickCount()) }
-    var showContact by remember { mutableStateOf(false) }
     var checks by remember { mutableStateOf((1..TestaStore.CHECK_COUNT).map { store.isChecked(it) }) }
     var liveVersion by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
@@ -183,7 +180,7 @@ fun TestaApp(
                         .testTag("content_host"),
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        AppHeader(onInfo = { showContact = true })
+                        AppHeader()
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                             when (tab) {
                                 AppTab.STOCKS -> StocksScreen(
@@ -249,6 +246,8 @@ fun TestaApp(
                                     onStopChange = { calcStop = it },
                                     onResistChange = { calcResist = it },
                                 )
+                                // v1.0.10 — 앱 정보·문의·공유·개인정보처리방침을 모은 '앱정보' 탭
+                                AppTab.INFO -> ContactScreen(onOpenUrl = openUrl)
                             }
                         }
                     }
@@ -258,19 +257,13 @@ fun TestaApp(
                 // 3) 하단 탭바 — 본문·배너 아래 전용 줄.
                 BottomBar(current = tab, onSelect = { tab = it })
             }
-
-            if (showContact) {
-                ContactScreen(
-                    onClose = { showContact = false },
-                    onOpenUrl = openUrl,
-                )
-            }
         }
     }
 }
 
+/** 헤더 — 앱 이름·부제만 표시한다(규칙 15: 우측 상단 i / 문의 버튼 없음). */
 @Composable
-private fun AppHeader(onInfo: () -> Unit) {
+private fun AppHeader() {
     val c = finColors
     Row(
         modifier = Modifier
@@ -298,29 +291,6 @@ private fun AppHeader(onInfo: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .clip(CircleShape)
-                .background(c.card)
-                .clickable(onClick = onInfo)
-                .testTag("btn_info"),
-            contentAlignment = Alignment.Center,
-        ) {
-            InfoGlyph(color = c.text)
-        }
-    }
-}
-
-@Composable
-private fun InfoGlyph(color: Color) {
-    Canvas(modifier = Modifier.size(22.dp)) {
-        val s = size.width / 24f
-        val stroke = Stroke(width = 2f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        drawCircle(color = color, radius = 9f * s, center = Offset(12f * s, 12f * s), style = stroke)
-        drawLine(color, Offset(12f * s, 11f * s), Offset(12f * s, 16.5f * s), strokeWidth = 2f * s, cap = StrokeCap.Round)
-        drawCircle(color = color, radius = 1.2f * s, center = Offset(12f * s, 7.8f * s))
     }
 }
 
@@ -349,9 +319,12 @@ private fun BottomBar(current: AppTab, onSelect: (AppTab) -> Unit) {
                     Text(
                         text = res.getString(t.labelRes),
                         color = tint,
-                        fontSize = 11.sp,
+                        fontSize = 10.5.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("tab_label_${t.key}"),
                     )
                 }
             }
@@ -408,6 +381,12 @@ private fun TabIcon(tab: AppTab, tint: Color) {
                         drawCircle(tint, radius = 1.15f * s, center = Offset(x * s, y * s))
                     }
                 }
+            }
+            AppTab.INFO -> {
+                // 정보(i) 원형 아이콘
+                drawCircle(tint, radius = 9f * s, center = Offset(12f * s, 12f * s), style = stroke)
+                drawLine(tint, Offset(12f * s, 11f * s), Offset(12f * s, 16.5f * s), strokeWidth = 2f * s, cap = StrokeCap.Round)
+                drawCircle(tint, radius = 1.2f * s, center = Offset(12f * s, 7.8f * s))
             }
         }
     }

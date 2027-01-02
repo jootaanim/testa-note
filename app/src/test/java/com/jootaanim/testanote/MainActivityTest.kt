@@ -146,6 +146,10 @@ class MainActivityTest {
         assertTrue(compose.onNodeWithTag("content_host").getUnclippedBoundsInRoot().bottom <= compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot().top + 0.5.dp)
         click("tab_calc")
         assertTrue(compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot().bottom <= compose.onNodeWithTag("bottom_bar").getUnclippedBoundsInRoot().top + 0.5.dp)
+        click("tab_info")
+        assertShown("contact_screen")
+        assertTrue(compose.onNodeWithTag("content_host").getUnclippedBoundsInRoot().bottom <= compose.onNodeWithTag("banner_slot").getUnclippedBoundsInRoot().top + 0.5.dp)
+        assertTrue(compose.onNodeWithTag("bottom_bar").getUnclippedBoundsInRoot().bottom.value <= 640f + 0.5f)
     }
 
     @Test
@@ -454,11 +458,13 @@ class MainActivityTest {
         compose.onNodeWithTag("bt_port_return").assertTextContains("+2.98%")
     }
 
-    // ───────────── 문의하기 / 앱 정보 ─────────────
+    // ───────────── 문의하기 / 앱 정보 (v1.0.10 — 하단 '앱정보' 탭) ─────────────
 
     @Test
     fun contactScreen_showsOperatorEmailDisclaimerUnofficialAndCopy() {
-        click("btn_info")
+        // v1.0.10 — 헤더 i 버튼 대신 하단 맨 오른쪽 '앱정보' 탭으로 연다.
+        assertFalse("헤더 i 버튼 없음(규칙 15)", exists("btn_info"))
+        click("tab_info")
         assertShown("contact_screen")
         compose.onNodeWithTag("contact_operator").assertTextContains("psdus", substring = true)
         compose.onNodeWithTag("contact_email").assertTextContains("psdus0331@gmail.com")
@@ -468,15 +474,17 @@ class MainActivityTest {
         assertShown("btn_email_open")
         assertShown("btn_contact_page")
         assertShown("btn_privacy_page")
-        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.9")
+        compose.onNodeWithTag("contact_version").assertTextContains("v1.0.10")
 
         click("btn_email_copy")
         assertShown("contact_email_copied")
 
-        click("contact_close")
-        compose.waitForIdle()
-        assertFalse(exists("contact_screen"))
+        // 다른 탭으로 갔다가 돌아와도 '앱정보' 탭이 그대로 열린다
+        click("tab_stocks")
         assertShown("stocks_screen")
+        assertFalse(exists("contact_screen"))
+        click("tab_info")
+        assertShown("contact_screen")
     }
 
     // ───────────── 공개 시세 갱신 버튼 ─────────────

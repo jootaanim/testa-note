@@ -64,7 +64,8 @@ fun AdBannerSlot(modifier: Modifier = Modifier) {
         val skip = isAdTestEnvironment() || AdBannerTestOverride.forceLoaded
         if (!skip) {
             try {
-                MobileAds.initialize(context.applicationContext) {}
+                // 규칙 13 — MAX_AD_CONTENT_RATING_G 설정을 MobileAds.initialize 바로 직전에 적용한다.
+                AdSafety.configureThenInitialize(initialize = { MobileAds.initialize(context.applicationContext) {} })
                 val widthDp = context.resources.configuration.screenWidthDp
                 val view = AdView(context).apply {
                     adUnitId = context.getString(R.string.admob_banner_unit_id)

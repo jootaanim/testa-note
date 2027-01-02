@@ -27,7 +27,7 @@ import java.io.FileOutputStream
 
 /**
  * Robolectric API 35 · 1080×1920(xhdpi 360×640dp) 환경에서 핵심 화면을 실제로 렌더해 PNG 로 저장한다.
- * 저장 위치: downloads/testa-note-store-v1.0.9/screenshots/
+ * 저장 위치: downloads/testa-note-store-v1.0.10/screenshots/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ko-w360dp-h640dp-xxhdpi")
@@ -44,7 +44,7 @@ class ScreenshotRenderTest {
             val env = System.getenv("SCREENSHOT_OUT_DIR")
             val candidates = listOfNotNull(
                 env?.takeIf { it.isNotBlank() }?.let { File(it) },
-                File("/workspace/downloads/testa-note-store-v1.0.9/screenshots")
+                File("/workspace/downloads/testa-note-store-v1.0.10/screenshots")
                     .takeIf { File("/workspace/downloads").isDirectory },
                 File("build/screenshots"),
             )
@@ -248,14 +248,14 @@ class ScreenshotRenderTest {
         compose.waitForIdle()
         capture("04_calculator.png")
 
-        // 05 문의하기 / 앱 정보 (보너스 검수용)
-        compose.onNodeWithTag("btn_info").performClick()
+        // 05 앱정보 탭(v1.0.10) — 헤더 i 버튼 없이 하단 '앱정보' 탭, 첫 카드에 앱 공유하기·개발자의 다른 앱 보기
+        compose.onNodeWithTag("tab_info").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("contact_screen").fetchSemanticsNode()
         capture("05_contact.png")
 
         // 06 v1.0.5 — '갱신' 전: history 피드(1·2·3회차)가 적용된 백테스트에서 1회차 선택 화면
-        compose.onNodeWithTag("contact_close").performClick()
+        compose.onNodeWithTag("tab_stocks").performClick()
         compose.waitForIdle()
         TestaStore(ctx).savePicksFeed(sampleFeed(), 1_700_000_000_000L)
         compose.activityRule.scenario.recreate()
@@ -332,5 +332,19 @@ class ScreenshotRenderTest {
         compose.onNodeWithTag("bt_round_picker").fetchSemanticsNode()
         compose.waitForIdle()
         capture("02_bt_picker_open.png")
+    }
+
+    /** v1.0.10 — 영어(360dp)에서도 하단 5탭 라벨이 한 줄로 잘리지 않고 헤더에 i 버튼이 없는지 육안 검수용. */
+    @Test
+    @Config(sdk = [35], qualifiers = "en-rUS-w360dp-h640dp-xxhdpi")
+    fun renderEnglishMainAndInfoTabs() {
+        compose.onNodeWithTag("stocks_screen").fetchSemanticsNode()
+        runCatching { compose.onNodeWithTag("stocks_intro").performScrollTo() }
+        compose.waitForIdle()
+        capture("01_stocks_en.png")
+        compose.onNodeWithTag("tab_info").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("contact_screen").fetchSemanticsNode()
+        capture("05_contact_en.png")
     }
 }

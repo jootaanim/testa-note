@@ -67,7 +67,8 @@ class Rule14ShareTest {
     }
 
     private fun openContact() {
-        compose.onNodeWithTag("btn_info").performClick()
+        // v1.0.10 — 헤더 i 버튼 대신 하단 맨 오른쪽 '앱정보' 탭(v1.0.10)으로 연다.
+        compose.onNodeWithTag("tab_info").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("contact_screen").assertIsDisplayed()
     }
@@ -92,14 +93,14 @@ class Rule14ShareTest {
         compose.onNodeWithText("앱 공유하기").assertIsDisplayed()
         compose.onNodeWithText("개발자의 다른 앱 보기").assertIsDisplayed()
 
-        // 스크롤 전 좌표 기준 — 제목/닫기 줄 아래 · 운영자 카드 위에 첫 번째 카드로 놓인다.
+        // 스크롤 전 좌표 기준 — 헤더 아래 · 앱정보 탭의 첫 번째 카드로 놓인다.
+        val header = compose.onNodeWithTag("header_title").getUnclippedBoundsInRoot()
         val heading = compose.onNodeWithTag("share_card_heading").getUnclippedBoundsInRoot()
         val share = compose.onNodeWithTag("btn_share_app").getUnclippedBoundsInRoot()
         val dev = compose.onNodeWithTag("btn_developer_apps").getUnclippedBoundsInRoot()
         val operator = compose.onNodeWithTag("contact_operator").getUnclippedBoundsInRoot()
-        val close = compose.onNodeWithTag("contact_close").getUnclippedBoundsInRoot()
 
-        assertTrue("공유 카드가 닫기 버튼 줄 아래: close=${close.bottom}, heading=${heading.top}", heading.top.value >= close.bottom.value - 0.5f)
+        assertTrue("공유 카드가 헤더 아래: header=${header.bottom}, heading=${heading.top}", heading.top.value >= header.bottom.value - 0.5f)
         assertTrue("앱 공유하기가 카드 제목 아래: heading=${heading.bottom}, share=${share.top}", share.top.value >= heading.bottom.value - 0.5f)
         assertTrue("앱 공유하기가 개발자 앱 보기보다 위: share=${share.top}, dev=${dev.top}", share.top < dev.top)
         assertTrue("개발자 앱 보기가 운영자 카드보다 위: dev=${dev.bottom}, operator=${operator.top}", dev.bottom.value <= operator.top.value + 0.5f)
